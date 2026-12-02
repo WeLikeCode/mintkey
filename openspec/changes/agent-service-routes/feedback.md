@@ -10,17 +10,17 @@ verification round, turns them into a fix unit and checks that each one was addr
 <!-- l4:feedback-index:start -->
 | ID | Status | Kind | Where | Feedback |
 |----|--------|------|-------|----------|
-| FB-001 | taken | behaviour |  | Unknown agent keys on the agent routes cannot slow the MCP server's key checks |
-| FB-002 | taken | behaviour |  | The target check of an agent-supplied URL is bounded in time and holds no database connection |
-| FB-003 | taken | behaviour |  | service.credential.set matches its schema |
-| FB-004 | taken | behaviour |  | Invalid field values answer 422, never 500 or a silent 200 |
+| FB-001 | addressed | behaviour |  | Unknown agent keys on the agent routes cannot slow the MCP server's key checks |
+| FB-002 | addressed | behaviour |  | The target check of an agent-supplied URL is bounded in time and holds no database connection |
+| FB-003 | addressed | behaviour |  | service.credential.set matches its schema |
+| FB-004 | addressed | behaviour |  | Invalid field values answer 422, never 500 or a silent 200 |
 <!-- l4:feedback-index:end -->
 
 ---
 
 ## FB-001: Unknown agent keys on the agent routes cannot slow the MCP server's key checks
 
-- **Status:** taken
+- **Status:** addressed
 - **Kind:** behaviour
 - **Lesson:** no
 - **By:** CiprianSpot, 2026-11-27T23:02:12Z
@@ -34,13 +34,13 @@ Today every Bearer mk_agent_* string, of any length, reaches a full Argon2id ver
 
 ### Outcome
 <!-- written by the harness -->
-Taken in round 2 into agent-service-routes-fix-1
+Addressed in round 8 at 6f5fce5fef: agent_principal.py require_agent_key_shape and agent_verify_capacity().locked() -> 503 auth_unavailable; agent.py router dependency
 
 ---
 
 ## FB-002: The target check of an agent-supplied URL is bounded in time and holds no database connection
 
-- **Status:** taken
+- **Status:** addressed
 - **Kind:** behaviour
 - **Lesson:** no
 - **By:** CiprianSpot, 2026-11-27T23:02:12Z
@@ -54,13 +54,13 @@ Today the check runs after set_tenant_context (create) or after the FOR UPDATE (
 
 ### Outcome
 <!-- written by the harness -->
-Taken in round 6 into agent-service-routes-fix-5
+Addressed in round 8 at 6f5fce5fef: agent_services.py _check_target wait_for; create checks before set_tenant_context; update commits before check
 
 ---
 
 ## FB-003: service.credential.set matches its schema
 
-- **Status:** taken
+- **Status:** addressed
 - **Kind:** behaviour
 - **Lesson:** no
 - **By:** CiprianSpot, 2026-11-27T23:02:13Z
@@ -74,13 +74,13 @@ The event is emitted with target_type credential while the definition this unit 
 
 ### Outcome
 <!-- written by the harness -->
-Taken in round 2 into agent-service-routes-fix-1
+Addressed in round 8 at 6f5fce5fef: agent_services.py credential.set emitted with target_type="service", target_id=service.id
 
 ---
 
 ## FB-004: Invalid field values answer 422, never 500 or a silent 200
 
-- **Status:** taken
+- **Status:** addressed
 - **Kind:** behaviour
 - **Lesson:** no
 - **By:** CiprianSpot, 2026-11-27T23:02:13Z
@@ -94,4 +94,4 @@ Today an over-long display_name reaches the database and raises a DataError (500
 
 ### Outcome
 <!-- written by the harness -->
-Taken in round 2 into agent-service-routes-fix-1
+Addressed in round 8 at 6f5fce5fef: agent_services.py _check_display_name (1-256) and _refuse_null validators
