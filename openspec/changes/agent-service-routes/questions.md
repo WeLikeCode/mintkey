@@ -12,12 +12,12 @@ Do not change question IDs. Commit and push to the l4/… branch to resume the r
 | ID | Status | Blocking | Kind | Question |
 |----|--------|----------|------|----------|
 | Q-001 | answered | 6.1 | technical | tests/unit/admin_api/test_agent_routes_isolation.py:295 needs tests/acceptance/openapi_snapshot.json unfrozen to add "agent": "/v1/agent" |
-| Q-002 | open | none | verdict | Criterion C-4b7e8c8f (agent-service-credential › A credential is written, never read, and bound to its target › a bearer credential): accept as satisfied? |
-| Q-003 | open | none | verdict | Criterion C-3be566fb (agent-service-credential › A credential is written, never read, and bound to its target › header and query names): accept as satisfied? |
-| Q-004 | open | none | verdict | Criterion C-08831467 (agent-service-credential › A credential is written, never read, and bound to its target › bad values, other owners, a failing vault, an unsupported scheme): accept as satisfied? |
-| Q-005 | open | none | verdict | Criterion C-6d26cd39 (agent-service-credential › A credential is written, never read, and bound to its target › the row is locked before the vault write): accept as satisfied? |
-| Q-006 | open | none | verdict | Criterion C-50c7880c (agent-service-credential › service.credential.set matches its schema — feedback FB-003 › service.credential.set matches its schema): accept as satisfied? |
-| Q-007 | open | none | verdict | Hold H-0567faca: scope: `packages/python/mintkey-models/mintkey_models/egress.py` changes module `python`, which the spec does not name |
+| Q-002 | answered | none | verdict | Criterion C-4b7e8c8f (agent-service-credential › A credential is written, never read, and bound to its target › a bearer credential): accept as satisfied? |
+| Q-003 | answered | none | verdict | Criterion C-3be566fb (agent-service-credential › A credential is written, never read, and bound to its target › header and query names): accept as satisfied? |
+| Q-004 | answered | none | verdict | Criterion C-08831467 (agent-service-credential › A credential is written, never read, and bound to its target › bad values, other owners, a failing vault, an unsupported scheme): accept as satisfied? |
+| Q-005 | answered | none | verdict | Criterion C-6d26cd39 (agent-service-credential › A credential is written, never read, and bound to its target › the row is locked before the vault write): accept as satisfied? |
+| Q-006 | answered | none | verdict | Criterion C-50c7880c (agent-service-credential › service.credential.set matches its schema — feedback FB-003 › service.credential.set matches its schema): accept as satisfied? |
+| Q-007 | answered | none | verdict | Hold H-0567faca: scope: `packages/python/mintkey-models/mintkey_models/egress.py` changes module `python`, which the spec does not name |
 <!-- l4:index:end -->
 
 ---
