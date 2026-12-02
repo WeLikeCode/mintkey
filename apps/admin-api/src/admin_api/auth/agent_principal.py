@@ -164,9 +164,15 @@ async def require_agent_principal(request: Request) -> AgentPrincipal:
         # queue this check behind it (and never touch the internal one).
         raise AgentApiError(503, dict(_AUTH_UNAVAILABLE_BODY))
 
+    # Take the slot before opening any session. When a slot is free this
+    # acquire does not yield, so a burst cannot all pass the check above and
+    # then queue behind each other for a slot (feedback FB-006). A request
+    # that gets here while another request takes the last slot is the one
+    # that sees ``locked()`` and is refused above.
+    await capacity.acquire()
     row: Any | None = None
     try:
-        with internal.verify_capacity_scope(capacity):
+        with internal.verify_capacity_scope(capacity, held=True):
             async with AsyncSessionLocal() as session:
                 row, response = await internal.check_agent_key(session, api_key)
                 await session.commit()
@@ -180,6 +186,8 @@ async def require_agent_principal(request: Request) -> AgentPrincipal:
     except Exception as exc:
         logger.warning("agent key check unavailable (%s)", type(exc).__name__)
         raise AgentApiError(503, dict(_VERIFY_UNAVAILABLE_BODY)) from exc
+    finally:
+        capacity.release()
 
     if row is None:
         # Defensive: check_agent_key returns either a row or a response.
