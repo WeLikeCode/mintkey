@@ -9,7 +9,7 @@ names that must be absent), not equality with a fixed set.
 
 ## 1. The role registry
 
-- [ ] 1.1 Tests first, new file `apps/mcp-server/tests/test_roles_registry.py`, covering the three scenarios of "The role
+- [x] 1.1 Tests first, new file `apps/mcp-server/tests/test_roles_registry.py`, covering the three scenarios of "The role
   registry decides which tools an agent sees and may call" (a fake session records the `audit_emit` call patched at
   `mcp_server.policy.roles`). Red stubs `apps/mcp-server/src/mcp_server/policy/roles.py` with every name of the spec. Then
   fill it in.
