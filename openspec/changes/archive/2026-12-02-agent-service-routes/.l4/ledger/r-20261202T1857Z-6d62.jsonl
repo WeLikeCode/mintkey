@@ -100,3 +100,8 @@
 {"ts": "2026-12-02T19:13:15.361341Z", "run_id": "r-20261202T1857Z-6d62", "unit": "openspec:agent-service-routes", "seq": 100, "type": "step.timed", "phase": "verify", "round": 8, "seconds": 942.5}
 {"ts": "2026-12-02T19:13:15.362241Z", "run_id": "r-20261202T1857Z-6d62", "unit": "openspec:agent-service-routes", "seq": 101, "type": "phase.changed", "from": "verifying", "to": "verified", "trigger": "verify_pass", "exit_code": null}
 {"ts": "2026-12-02T19:13:19.211567Z", "run_id": "r-20261202T1857Z-6d62", "unit": "openspec:agent-service-routes", "seq": 102, "type": "pr.labels", "number": 467, "labels": ["l4:verified"]}
+{"ts": "2026-12-02T19:13:29.334992Z", "run_id": "r-20261202T1857Z-6d62", "unit": "openspec:agent-service-routes", "seq": 103, "type": "pr.ready", "url": "<forge>/WeLikeCode/mintkey/pull/467", "number": 467, "head": "dac79dca9bd0d7087c1a60c03f18d4e7a5f06b62"}
+{"ts": "2026-12-02T19:13:29.336167Z", "run_id": "r-20261202T1857Z-6d62", "unit": "openspec:agent-service-routes", "seq": 104, "type": "phase.changed", "from": "verified", "to": "in_review", "trigger": "hand_off_pushed", "exit_code": 0}
+{"ts": "2026-12-02T19:13:33.664773Z", "run_id": "r-20261202T1857Z-6d62", "unit": "openspec:agent-service-routes", "seq": 105, "type": "pr.labels", "number": 467, "labels": ["l4:in_review"]}
+{"ts": "2026-12-02T19:13:35.368317Z", "run_id": "r-20261202T1857Z-6d62", "unit": "openspec:agent-service-routes", "seq": 106, "type": "lock.released"}
+{"ts": "2026-12-02T19:13:35.368948Z", "run_id": "r-20261202T1857Z-6d62", "unit": "openspec:agent-service-routes", "seq": 107, "type": "run.finished", "exit_code": 0}
