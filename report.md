@@ -6,8 +6,8 @@
 - Merge: human
 - Activated by: the+github@ciprianiacobescu.com (agent: CLAUDECODE)
 - No promotion target is set. Promotion was not performed.
-- Written: 2026-12-02T19:30:20Z
-- Stopped: unit_escalated (openspec:agent-service-routes): feedback round limit reached (5)
+- Written: 2026-12-02T21:35:04Z
+- Stopped: unit_escalated (openspec:agent-service-routes): feedback round limit reached (6)
 
 ## Units
 
@@ -65,8 +65,9 @@
 - Pull request: <forge>/WeLikeCode/mintkey/pull/467
 - Merge commit: none
 - Post-merge check: not run
-- Usage: $31.84, 7 run(s), 1 attempt(s)
+- Usage: $38.47, 9 run(s), 1 attempt(s)
 - Delegate decisions:
+  - agent-service-routes-fix-6/Q-001 (ambiguous): answer by the delegate (claude-fable-5-1 via claude-code), $1.58
   - agent-service-routes-fix-1/Q-001 (ambiguous): answer by the delegate (claude-fable-5-1 via claude-code), $1.34
   - Q-001 (technical): escalated by the delegate (claude-fable-5-1 via claude-code), $1.05: the answer would unfreeze tests/acceptance/openapi_snapshot.json of task 6.1 (delegate.unfreeze is false)
 
@@ -104,6 +105,6 @@
 
 ## Usage
 
-- Cost: $84.61
+- Cost: $91.25
 - Of which the readiness review: $13.32
-- Runs that dispatched a unit: 37
+- Runs that dispatched a unit: 39
