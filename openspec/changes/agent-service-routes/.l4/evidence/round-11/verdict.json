@@ -1,0 +1,1116 @@
+{
+  "schema": "l4/verdict@1",
+  "round": 11,
+  "verdict": "FAIL",
+  "base_sha": "1b32274d37ef4dc97d4639fb1e8d9793aab734c8",
+  "head_sha": "a6517b471e81e6e63fe2c3d29d1c6aaa9993b6ca",
+  "steps": [
+    {
+      "step": "0",
+      "name": "preconditions",
+      "status": "ok",
+      "seconds": 2.4,
+      "note": "base staging@1b32274d37 contained"
+    },
+    {
+      "step": "1",
+      "name": "integrity",
+      "status": "failed",
+      "seconds": 1.6,
+      "note": "an inline suppression was not declared; scope: 100 changed file(s), 1 held"
+    },
+    {
+      "step": "2",
+      "name": "build",
+      "status": "not_run",
+      "seconds": 0.0,
+      "note": "an earlier step failed"
+    },
+    {
+      "step": "3",
+      "name": "tests",
+      "status": "not_run",
+      "seconds": 0.0,
+      "note": "an earlier step failed"
+    },
+    {
+      "step": "4",
+      "name": "traceability",
+      "status": "not_run",
+      "seconds": 0.0,
+      "note": "an earlier step failed"
+    },
+    {
+      "step": "4a",
+      "name": "audit sampling",
+      "status": "not_run",
+      "seconds": 0.0,
+      "note": "an earlier step failed"
+    },
+    {
+      "step": "5",
+      "name": "ui test generation",
+      "status": "not_run",
+      "seconds": 0.0,
+      "note": "an earlier step failed"
+    },
+    {
+      "step": "6",
+      "name": "quality",
+      "status": "not_run",
+      "seconds": 0.0,
+      "note": "an earlier step failed"
+    },
+    {
+      "step": "8",
+      "name": "s1 judge",
+      "status": "not_run",
+      "seconds": 0.0,
+      "note": "an earlier step failed"
+    },
+    {
+      "step": "9",
+      "name": "judge",
+      "status": "not_run",
+      "seconds": 0.0,
+      "note": "an earlier step failed"
+    },
+    {
+      "step": "10",
+      "name": "aggregation",
+      "status": "ok",
+      "seconds": 0.0,
+      "note": "FAIL"
+    }
+  ],
+  "gates": [],
+  "criteria": [],
+  "findings": [
+    {
+      "severity": "major",
+      "title": "an inline suppression was not declared",
+      "detail": "tests/unit/admin_api/test_agent_key_capacity_burst.py:35 # noqa: E402, tests/unit/admin_api/test_agent_key_capacity_burst.py:36 # noqa: E402, tests/unit/admin_api/test_agent_key_capacity_burst.py:37 # noqa: E402. Remove each comment by fixing what it hides; declare one only if it cannot be removed",
+      "source": "deterministic",
+      "criterion": null,
+      "log": null,
+      "spec_gap": false,
+      "suggested_fix": "",
+      "id": "F-6eb0cc43",
+      "feedback": null
+    }
+  ],
+  "holds": [
+    "scope: `packages/python/mintkey-models/mintkey_models/egress.py` changes module `python`, which the spec does not name"
+  ],
+  "subject_sha": "a6517b471e81e6e63fe2c3d29d1c6aaa9993b6ca",
+  "family_criteria": [],
+  "reused_from": null,
+  "integrity": {
+    "checks": [
+      {
+        "name": "protected paths",
+        "status": "ok",
+        "note": "no protected path differs from the base"
+      },
+      {
+        "name": "pre-existing tests",
+        "status": "ok",
+        "note": "15 test file(s) compared with the base; 1 other test file(s) are checked by the run of pre-existing tests"
+      },
+      {
+        "name": "red-green freeze",
+        "status": "ok",
+        "note": "13 task(s): red and green compared"
+      },
+      {
+        "name": "test path freeze",
+        "status": "ok",
+        "note": "13 harness step commit(s) checked"
+      },
+      {
+        "name": "content scan",
+        "status": "ok",
+        "note": "no result-manipulating construct in the changed support and runner files"
+      },
+      {
+        "name": "gate configuration",
+        "status": "skipped",
+        "note": "no gate or runner configuration file changed"
+      },
+      {
+        "name": "test awareness",
+        "status": "ok",
+        "note": "no production line reacts to the test run"
+      },
+      {
+        "name": "suppressions",
+        "status": "failed",
+        "note": "9 new suppression(s), 6 declared"
+      },
+      {
+        "name": "tdd history",
+        "status": "ok",
+        "note": "16 task(s); red tests passing at head: step 3"
+      },
+      {
+        "name": "python encoding",
+        "status": "ok",
+        "note": "24 Python file(s) added or changed, each read, none declares another encoding"
+      },
+      {
+        "name": "pre-existing tests still pass",
+        "status": "skipped",
+        "note": "step 1 already failed"
+      }
+    ],
+    "findings": [
+      {
+        "severity": "major",
+        "title": "an inline suppression was not declared",
+        "detail": "tests/unit/admin_api/test_agent_key_capacity_burst.py:35 # noqa: E402, tests/unit/admin_api/test_agent_key_capacity_burst.py:36 # noqa: E402, tests/unit/admin_api/test_agent_key_capacity_burst.py:37 # noqa: E402. Remove each comment by fixing what it hides; declare one only if it cannot be removed",
+        "source": "deterministic",
+        "criterion": null,
+        "log": null,
+        "spec_gap": false,
+        "suggested_fix": "",
+        "id": "F-6eb0cc43",
+        "feedback": null
+      }
+    ],
+    "declared": [
+      "tests/unit/admin_api/test_agent_key_guard.py:35 # noqa: E402 (declared: admin_api is imported after the sys.path setup this test file shares with the other admin-api unit tests.)",
+      "tests/unit/admin_api/test_agent_key_guard.py:36 # noqa: E402 (declared: admin_api is imported after the sys.path setup this test file shares with the other admin-api unit tests.)",
+      "tests/unit/admin_api/test_agent_key_guard.py:37 # noqa: E402 (declared: admin_api is imported after the sys.path setup this test file shares with the other admin-api unit tests.)",
+      "tests/unit/admin_api/test_agent_publishing_service.py:39 # noqa: E402 (declared: Import follows sys.path setup for the admin-api and mintkey-models sources, as the existing unit tests do.)",
+      "tests/unit/admin_api/test_agent_publishing_service.py:40 # noqa: E402 (declared: Import follows sys.path setup for the admin-api and mintkey-models sources, as the existing unit tests do.)",
+      "tests/unit/admin_api/test_agent_publishing_service.py:45 # noqa: E402 (declared: Import follows sys.path setup for the admin-api and mintkey-models sources, as the existing unit tests do.)"
+    ],
+    "human_protected": [],
+    "human_tests": [],
+    "unfrozen": [],
+    "human_suppressions": [],
+    "human_scan": [],
+    "human_config": [],
+    "allowed_tests": [],
+    "mocked_support": [],
+    "base_tests": null,
+    "test_awareness": []
+  },
+  "trace": [],
+  "audit": [],
+  "generated": [],
+  "s1": [],
+  "evidence": {
+    "schema": "l4/evidence@1",
+    "holds": [
+      {
+        "id": "H-0567faca",
+        "text": "scope: `packages/python/mintkey-models/mintkey_models/egress.py` changes module `python`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "packages/python/mintkey-models/mintkey_models/egress.py"
+        ]
+      }
+    ],
+    "items": {},
+    "scope": {
+      "declared": [
+        "ADM/api/services.py",
+        "ADM/api/credentials.py:629-690",
+        "ADM/main.py",
+        "tests/acceptance/test_openapi_parity.py",
+        "admin_api/api/agent.py",
+        "tests/acceptance/openapi_snapshot.json",
+        "apps/admin-api/src/admin_api/main.py",
+        "docs/architecture/contracts/events/audit-event.schema.json",
+        "apps/admin-api/src/admin_api/api/agent.py",
+        "apps/admin-api/src/admin_api/api/agent_services.py",
+        "apps/admin-api/src/admin_api/services/agent_publishing.py",
+        "apps/admin-api",
+        "src/admin_api",
+        "tests/unit/admin_api/test_agent_publishing_service.py",
+        "tests/unit/admin_api/test_agent_services_create.py",
+        "apps/admin-api/src/admin_api/api/services.py",
+        "tests/unit/admin_api/test_agent_services_update.py",
+        "tests/unit/admin_api/test_agent_service_error_bodies.py",
+        "tests/unit/admin_api/test_agent_credential.py",
+        "apps/admin-api/src/admin_api/api/credentials.py",
+        "tests/unit/admin_api/test_audit_schema_agent_services.py",
+        "tests/unit/admin_api/test_agent_routes_isolation.py",
+        "tests/architecture/test_authz_coverage.py",
+        "tests/unit/admin_api/test_agent_role_refusal.py",
+        "**/main.py",
+        "module ADM",
+        "module admin-api",
+        "module admin_api",
+        "module docs",
+        "module tests"
+      ],
+      "skipped": false,
+      "note": "",
+      "holds": [
+        "scope: `packages/python/mintkey-models/mintkey_models/egress.py` changes module `python`, which the spec does not name"
+      ],
+      "files": [
+        {
+          "path": ".serena/memories/harness/lessons.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "apps/admin-api/src/admin_api/api/agent.py",
+          "module": "admin-api",
+          "kind": "code",
+          "label": "relevant",
+          "reason": "named in the spec"
+        },
+        {
+          "path": "apps/admin-api/src/admin_api/api/agent_services.py",
+          "module": "admin-api",
+          "kind": "code",
+          "label": "relevant",
+          "reason": "named in the spec"
+        },
+        {
+          "path": "apps/admin-api/src/admin_api/api/internal.py",
+          "module": "admin-api",
+          "kind": "code",
+          "label": "relevant",
+          "reason": "named in the spec"
+        },
+        {
+          "path": "apps/admin-api/src/admin_api/auth/agent_key_guard.py",
+          "module": "admin-api",
+          "kind": "code",
+          "label": "relevant",
+          "reason": "named in the spec"
+        },
+        {
+          "path": "apps/admin-api/src/admin_api/auth/agent_principal.py",
+          "module": "admin-api",
+          "kind": "code",
+          "label": "relevant",
+          "reason": "named in the spec"
+        },
+        {
+          "path": "apps/admin-api/src/admin_api/db/deps.py",
+          "module": "admin-api",
+          "kind": "code",
+          "label": "relevant",
+          "reason": "named in the spec"
+        },
+        {
+          "path": "apps/admin-api/src/admin_api/main.py",
+          "module": "admin-api",
+          "kind": "code",
+          "label": "relevant",
+          "reason": "named in the spec"
+        },
+        {
+          "path": "apps/admin-api/src/admin_api/services/agent_publishing.py",
+          "module": "admin-api",
+          "kind": "code",
+          "label": "relevant",
+          "reason": "named in the spec"
+        },
+        {
+          "path": "docs/architecture/contracts/events/audit-event.schema.json",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes-fix-1/.l4/fix.json",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes-fix-1/.openspec.yaml",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes-fix-1/proposal.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes-fix-1/questions.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes-fix-1/specs/agent-service-credential/spec.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes-fix-1/tasks.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes-fix-2/.l4/fix.json",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes-fix-2/.openspec.yaml",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes-fix-2/proposal.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes-fix-2/specs/agent-service-credential/spec.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes-fix-2/tasks.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes-fix-3/.l4/fix.json",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes-fix-3/.openspec.yaml",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes-fix-3/proposal.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes-fix-3/specs/agent-service-credential/spec.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes-fix-3/tasks.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes-fix-4/.l4/fix.json",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes-fix-4/.openspec.yaml",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes-fix-4/proposal.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes-fix-4/specs/agent-service-credential/spec.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes-fix-4/tasks.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes-fix-5/.l4/fix.json",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes-fix-5/.openspec.yaml",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes-fix-5/proposal.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes-fix-5/specs/agent-service-credential/spec.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes-fix-5/tasks.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes-fix-6/.l4/fix.json",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes-fix-6/.openspec.yaml",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes-fix-6/proposal.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes-fix-6/questions.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes-fix-6/specs/agent-service-credential/spec.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes-fix-6/tasks.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/.l4/evidence/round-1/evidence.json",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/.l4/evidence/round-1/verdict.json",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/.l4/evidence/round-1/verification.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/.l4/evidence/round-10/verdict.json",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/.l4/evidence/round-10/verification.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/.l4/evidence/round-2/verdict.json",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/.l4/evidence/round-2/verification.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/.l4/evidence/round-3/evidence.json",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/.l4/evidence/round-3/verdict.json",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/.l4/evidence/round-3/verification.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/.l4/evidence/round-4/evidence.json",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/.l4/evidence/round-4/verdict.json",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/.l4/evidence/round-4/verification.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/.l4/evidence/round-5/evidence.json",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/.l4/evidence/round-5/verdict.json",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/.l4/evidence/round-5/verification.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/.l4/evidence/round-6/evidence.json",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/.l4/evidence/round-6/verdict.json",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/.l4/evidence/round-6/verification.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/.l4/evidence/round-7/evidence.json",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/.l4/evidence/round-7/verdict.json",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/.l4/evidence/round-7/verification.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/.l4/evidence/round-8/evidence.json",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/.l4/evidence/round-8/verdict.json",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/.l4/evidence/round-8/verification.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/.l4/evidence/round-9/verdict.json",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/.l4/evidence/round-9/verification.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/.l4/ledger/r-20261127T1729Z-559f.jsonl",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/.l4/ledger/r-20261127T2004Z-3d36.jsonl",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/.l4/ledger/r-20261127T2226Z-441e.jsonl",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/.l4/ledger/r-20261127T2304Z-99a7.jsonl",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/.l4/ledger/r-20261128T0035Z-135b.jsonl",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/.l4/ledger/r-20261202T1857Z-6d62.jsonl",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/.l4/ledger/r-20261202T1927Z-2543.jsonl",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/.l4/ledger/r-20261202T1936Z-05e6.jsonl",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/.l4/ledger/r-20261202T1939Z-74d1.jsonl",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/.l4/ledger/r-20261202T2030Z-d8ac.jsonl",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/feedback.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/questions.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/tasks.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-routes/verification.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "packages/python/mintkey-models/mintkey_models/egress.py",
+          "module": "python",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `python` is not named in the spec"
+        },
+        {
+          "path": "tests/acceptance/openapi_snapshot.json",
+          "module": null,
+          "kind": "test",
+          "label": "relevant",
+          "reason": "named in the spec"
+        },
+        {
+          "path": "tests/unit/admin_api/test_agent_credential.py",
+          "module": null,
+          "kind": "test",
+          "label": "relevant",
+          "reason": "new test file"
+        },
+        {
+          "path": "tests/unit/admin_api/test_agent_credential_audit_event.py",
+          "module": null,
+          "kind": "test",
+          "label": "relevant",
+          "reason": "new test file"
+        },
+        {
+          "path": "tests/unit/admin_api/test_agent_key_capacity_burst.py",
+          "module": null,
+          "kind": "test",
+          "label": "relevant",
+          "reason": "new test file"
+        },
+        {
+          "path": "tests/unit/admin_api/test_agent_key_guard.py",
+          "module": null,
+          "kind": "test",
+          "label": "relevant",
+          "reason": "new test file"
+        },
+        {
+          "path": "tests/unit/admin_api/test_agent_publishing_service.py",
+          "module": null,
+          "kind": "test",
+          "label": "relevant",
+          "reason": "new test file"
+        },
+        {
+          "path": "tests/unit/admin_api/test_agent_routes_isolation.py",
+          "module": null,
+          "kind": "test",
+          "label": "relevant",
+          "reason": "new test file"
+        },
+        {
+          "path": "tests/unit/admin_api/test_agent_service_error_bodies.py",
+          "module": null,
+          "kind": "test",
+          "label": "relevant",
+          "reason": "new test file"
+        },
+        {
+          "path": "tests/unit/admin_api/test_agent_service_field_validation.py",
+          "module": null,
+          "kind": "test",
+          "label": "relevant",
+          "reason": "new test file"
+        },
+        {
+          "path": "tests/unit/admin_api/test_agent_service_update_transaction.py",
+          "module": null,
+          "kind": "test",
+          "label": "relevant",
+          "reason": "new test file"
+        },
+        {
+          "path": "tests/unit/admin_api/test_agent_services_create.py",
+          "module": null,
+          "kind": "test",
+          "label": "relevant",
+          "reason": "new test file"
+        },
+        {
+          "path": "tests/unit/admin_api/test_agent_services_update.py",
+          "module": null,
+          "kind": "test",
+          "label": "relevant",
+          "reason": "new test file"
+        },
+        {
+          "path": "tests/unit/admin_api/test_agent_target_check_bounded.py",
+          "module": null,
+          "kind": "test",
+          "label": "relevant",
+          "reason": "new test file"
+        },
+        {
+          "path": "tests/unit/admin_api/test_agent_target_check_route_bound.py",
+          "module": null,
+          "kind": "test",
+          "label": "relevant",
+          "reason": "new test file"
+        },
+        {
+          "path": "tests/unit/admin_api/test_agent_target_check_timeout.py",
+          "module": null,
+          "kind": "test",
+          "label": "relevant",
+          "reason": "new test file"
+        },
+        {
+          "path": "tests/unit/admin_api/test_audit_schema_agent_services.py",
+          "module": null,
+          "kind": "test",
+          "label": "relevant",
+          "reason": "new test file"
+        }
+      ]
+    },
+    "diff_coverage": null,
+    "tests_ran": null
+  },
+  "human": [],
+  "fix": {
+    "action": "spawn",
+    "ordinal": 7,
+    "tasks": [
+      "F-6eb0cc43 an inline suppression was not declared"
+    ],
+    "not_converted": [],
+    "reason": "",
+    "plan": null,
+    "code": ""
+  },
+  "judge_verdict": null,
+  "judge_carried": {},
+  "cx_runs": {},
+  "tests": {},
+  "failures": {},
+  "failures_dropped": 0,
+  "e2e_tests": [],
+  "red_green": {
+    "tests.unit.admin_api.test_agent_publishing_service::test_C_404b5f68_require_owned_service_returns_owned_and_refuses_others": "1.1",
+    "tests.unit.admin_api.test_agent_publishing_service::test_C_7d79dfe4_service_view_has_twelve_keys_and_nullable_timestamps": "1.1",
+    "tests.unit.admin_api.test_agent_publishing_service::test_C_b64100a4_parse_service_ref_decodes_ids_and_passes_slugs": "1.1",
+    "tests.unit.admin_api.test_agent_services_create::test_C_a7c250ac_create_returns_returning_row_and_writes_event": "2.1",
+    "tests.unit.admin_api.test_agent_services_create::test_C_a7c250ac_create_uses_the_name_as_display_name": "2.1",
+    "tests.unit.admin_api.test_agent_services_create::test_C_b190eac4_refused_body_has_one_error_body_and_no_insert[bad_name]": "2.1",
+    "tests.unit.admin_api.test_agent_services_create::test_C_b190eac4_refused_body_has_one_error_body_and_no_insert[extra_owner]": "2.1",
+    "tests.unit.admin_api.test_agent_services_create::test_C_b190eac4_refused_body_has_one_error_body_and_no_insert[extra_status]": "2.1",
+    "tests.unit.admin_api.test_agent_services_create::test_C_b190eac4_refused_body_has_one_error_body_and_no_insert[http_url]": "2.1",
+    "tests.unit.admin_api.test_agent_services_create::test_C_b190eac4_refused_body_has_one_error_body_and_no_insert[oauth2_client_credentials]": "2.1",
+    "tests.unit.admin_api.test_agent_services_create::test_C_b190eac4_refused_body_has_one_error_body_and_no_insert[private_url]": "2.1",
+    "tests.unit.admin_api.test_agent_services_create::test_C_b190eac4_refused_body_has_one_error_body_and_no_insert[ssh_private_key]": "2.1",
+    "tests.unit.admin_api.test_agent_services_create::test_C_b190eac4_refused_body_has_one_error_body_and_no_insert[svc_name]": "2.1",
+    "tests.unit.admin_api.test_agent_services_create::test_C_c4f8c198_list_returns_the_callers_services": "2.1",
+    "tests.unit.admin_api.test_agent_services_create::test_C_c4f8c198_list_without_owned_services_is_empty": "2.1",
+    "tests.unit.admin_api.test_agent_services_create::test_C_c7dc1fce_existing_slug_conflicts_without_an_insert": "2.1",
+    "tests.unit.admin_api.test_agent_services_create::test_C_c7dc1fce_integrity_error_conflicts": "2.1",
+    "tests.unit.admin_api.test_agent_service_error_bodies::test_C_00b5d763_every_refusal_has_one_exact_body": "3.1",
+    "tests.unit.admin_api.test_agent_services_update::test_C_9092a793_refused_body_answers_422_and_runs_no_service_statement[empty]": "3.1",
+    "tests.unit.admin_api.test_agent_services_update::test_C_9092a793_refused_body_answers_422_and_runs_no_service_statement[name_key]": "3.1",
+    "tests.unit.admin_api.test_agent_services_update::test_C_9092a793_refused_body_answers_422_and_runs_no_service_statement[none]": "3.1",
+    "tests.unit.admin_api.test_agent_services_update::test_C_9092a793_refused_body_answers_422_and_runs_no_service_statement[oauth2]": "3.1",
+    "tests.unit.admin_api.test_agent_services_update::test_C_9092a793_refused_body_answers_422_and_runs_no_service_statement[ssh]": "3.1",
+    "tests.unit.admin_api.test_agent_services_update::test_C_9092a793_refused_body_answers_422_and_runs_no_service_statement[status_key]": "3.1",
+    "tests.unit.admin_api.test_agent_services_update::test_C_ce4c7660_changed_target_without_credential_deletes_without_event": "3.1",
+    "tests.unit.admin_api.test_agent_services_update::test_C_ce4c7660_refused_target_writes_nothing": "3.1",
+    "tests.unit.admin_api.test_agent_services_update::test_C_ce4c7660_repeated_value_is_no_change": "3.1",
+    "tests.unit.admin_api.test_agent_services_update::test_C_d225b1e7_auth_scheme_change_clears_the_credential": "3.1",
+    "tests.unit.admin_api.test_agent_services_update::test_C_d225b1e7_base_url_change_clears_the_credential": "3.1",
+    "tests.unit.admin_api.test_agent_services_update::test_C_d225b1e7_metadata_edit_keeps_the_credential": "3.1",
+    "tests.unit.admin_api.test_agent_services_update::test_C_ec735b1d_row_is_locked_before_every_update_and_delete": "3.1",
+    "tests.unit.admin_api.test_agent_services_update::test_C_f996158c_not_owned_patch_is_refused_without_update[no_owner]": "3.1",
+    "tests.unit.admin_api.test_agent_services_update::test_C_f996158c_not_owned_patch_is_refused_without_update[other_agent]": "3.1",
+    "tests.unit.admin_api.test_agent_services_update::test_C_f996158c_not_owned_patch_is_refused_without_update[other_tenant]": "3.1",
+    "tests.unit.admin_api.test_agent_services_update::test_C_f996158c_not_owned_patch_is_refused_without_update[unknown_slug]": "3.1",
+    "tests.unit.admin_api.test_agent_credential::test_C_08831467_bad_body_shape_answers_422_without_a_write[array]": "4.1",
+    "tests.unit.admin_api.test_agent_credential::test_C_08831467_bad_body_shape_answers_422_without_a_write[extra_key]": "4.1",
+    "tests.unit.admin_api.test_agent_credential::test_C_08831467_bad_body_shape_answers_422_without_a_write[unreadable_json]": "4.1",
+    "tests.unit.admin_api.test_agent_credential::test_C_08831467_bad_value_answers_422_without_a_write[carriage_return]": "4.1",
+    "tests.unit.admin_api.test_agent_credential::test_C_08831467_bad_value_answers_422_without_a_write[empty]": "4.1",
+    "tests.unit.admin_api.test_agent_credential::test_C_08831467_bad_value_answers_422_without_a_write[line_feed]": "4.1",
+    "tests.unit.admin_api.test_agent_credential::test_C_08831467_bad_value_answers_422_without_a_write[nul]": "4.1",
+    "tests.unit.admin_api.test_agent_credential::test_C_08831467_bad_value_answers_422_without_a_write[too_long]": "4.1",
+    "tests.unit.admin_api.test_agent_credential::test_C_08831467_failing_vault_answers_502_before_metadata": "4.1",
+    "tests.unit.admin_api.test_agent_credential::test_C_08831467_other_owner_answers_403_without_a_write": "4.1",
+    "tests.unit.admin_api.test_agent_credential::test_C_08831467_unsupported_scheme_answers_422_without_a_vault_call": "4.1",
+    "tests.unit.admin_api.test_agent_credential::test_C_3be566fb_header_and_query_names_follow_the_scheme[bearer_with_header]": "4.1",
+    "tests.unit.admin_api.test_agent_credential::test_C_3be566fb_header_and_query_names_follow_the_scheme[bearer_with_query]": "4.1",
+    "tests.unit.admin_api.test_agent_credential::test_C_3be566fb_header_and_query_names_follow_the_scheme[header_bad_characters]": "4.1",
+    "tests.unit.admin_api.test_agent_credential::test_C_3be566fb_header_and_query_names_follow_the_scheme[header_connection]": "4.1",
+    "tests.unit.admin_api.test_agent_credential::test_C_3be566fb_header_and_query_names_follow_the_scheme[header_content_length]": "4.1",
+    "tests.unit.admin_api.test_agent_credential::test_C_3be566fb_header_and_query_names_follow_the_scheme[header_host]": "4.1",
+    "tests.unit.admin_api.test_agent_credential::test_C_3be566fb_header_and_query_names_follow_the_scheme[header_missing]": "4.1",
+    "tests.unit.admin_api.test_agent_credential::test_C_3be566fb_header_and_query_names_follow_the_scheme[header_transfer_encoding]": "4.1",
+    "tests.unit.admin_api.test_agent_credential::test_C_3be566fb_header_and_query_names_follow_the_scheme[header_valid]": "4.1",
+    "tests.unit.admin_api.test_agent_credential::test_C_3be566fb_header_and_query_names_follow_the_scheme[header_x_mintkey]": "4.1",
+    "tests.unit.admin_api.test_agent_credential::test_C_3be566fb_header_and_query_names_follow_the_scheme[header_x_mintkey_lower]": "4.1",
+    "tests.unit.admin_api.test_agent_credential::test_C_3be566fb_header_and_query_names_follow_the_scheme[query_missing]": "4.1",
+    "tests.unit.admin_api.test_agent_credential::test_C_3be566fb_header_and_query_names_follow_the_scheme[query_valid]": "4.1",
+    "tests.unit.admin_api.test_agent_credential::test_C_4b7e8c8f_bearer_credential_is_written_and_never_echoed": "4.1",
+    "tests.unit.admin_api.test_agent_credential::test_C_6d26cd39_row_is_locked_before_the_vault_write": "4.1",
+    "tests.unit.admin_api.test_audit_schema_agent_services::test_C_e79dc506_credential_cleared_definition": "5.1",
+    "tests.unit.admin_api.test_audit_schema_agent_services::test_C_e79dc506_credential_events_mapped_and_in_one_of": "5.1",
+    "tests.unit.admin_api.test_audit_schema_agent_services::test_C_e79dc506_credential_set_definition": "5.1",
+    "tests.unit.admin_api.test_audit_schema_agent_services::test_C_e79dc506_service_registered_owner_optional": "5.1",
+    "tests.unit.admin_api.test_audit_schema_agent_services::test_C_e79dc506_service_updated_fields_enum_gains_auth_scheme": "5.1",
+    "tests.unit.admin_api.test_agent_routes_isolation::test_C_25c5b05b_consumer_is_refused_on_each_route": "6.1",
+    "tests.unit.admin_api.test_agent_routes_isolation::test_C_48021709_agent_route_table_and_snapshot": "6.1",
+    "tests.unit.admin_api.test_agent_routes_isolation::test_C_96185b5c_cookieless_post_reaches_agent_authentication": "6.1",
+    "tests.unit.admin_api.test_agent_key_guard::test_C_c2386573_agent_keys_do_not_wait_on_internal_capacity": "1.1",
+    "tests.unit.admin_api.test_agent_key_guard::test_C_c2386573_full_agent_capacity_answers_503_at_once": "1.1",
+    "tests.unit.admin_api.test_agent_key_guard::test_C_c2386573_wrong_shape_is_401_without_a_verify[bad_alphabet]": "1.1",
+    "tests.unit.admin_api.test_agent_key_guard::test_C_c2386573_wrong_shape_is_401_without_a_verify[empty]": "1.1",
+    "tests.unit.admin_api.test_agent_key_guard::test_C_c2386573_wrong_shape_is_401_without_a_verify[long]": "1.1",
+    "tests.unit.admin_api.test_agent_key_guard::test_C_c2386573_wrong_shape_is_401_without_a_verify[lowercase]": "1.1",
+    "tests.unit.admin_api.test_agent_key_guard::test_C_c2386573_wrong_shape_is_401_without_a_verify[no_prefix]": "1.1",
+    "tests.unit.admin_api.test_agent_key_guard::test_C_c2386573_wrong_shape_is_401_without_a_verify[short]": "1.1",
+    "tests.unit.admin_api.test_agent_target_check_bounded::test_C_3f78eec5_create_slow_target_is_bounded_without_a_connection[base_url]": "1.2",
+    "tests.unit.admin_api.test_agent_target_check_bounded::test_C_3f78eec5_create_slow_target_is_bounded_without_a_connection[openapi_url]": "1.2",
+    "tests.unit.admin_api.test_agent_target_check_bounded::test_C_3f78eec5_update_slow_target_is_bounded_without_a_connection[base_url]": "1.2",
+    "tests.unit.admin_api.test_agent_target_check_bounded::test_C_3f78eec5_update_slow_target_is_bounded_without_a_connection[openapi_url]": "1.2",
+    "tests.unit.admin_api.test_agent_credential_audit_event::test_C_50c7880c_credential_set_event_targets_the_service_and_validates": "1.3",
+    "tests.unit.admin_api.test_agent_service_field_validation::test_C_2a3254e4_create_refuses_bad_display_name_without_insert[257_chars]": "1.4",
+    "tests.unit.admin_api.test_agent_service_field_validation::test_C_2a3254e4_create_refuses_bad_display_name_without_insert[empty]": "1.4",
+    "tests.unit.admin_api.test_agent_service_field_validation::test_C_2a3254e4_patch_refuses_a_null_field_without_update[auth_scheme]": "1.4",
+    "tests.unit.admin_api.test_agent_service_field_validation::test_C_2a3254e4_patch_refuses_a_null_field_without_update[base_url]": "1.4",
+    "tests.unit.admin_api.test_agent_service_field_validation::test_C_2a3254e4_patch_refuses_a_null_field_without_update[description]": "1.4",
+    "tests.unit.admin_api.test_agent_service_field_validation::test_C_2a3254e4_patch_refuses_a_null_field_without_update[display_name]": "1.4",
+    "tests.unit.admin_api.test_agent_service_field_validation::test_C_2a3254e4_patch_refuses_a_null_field_without_update[openapi_url]": "1.4",
+    "tests.unit.admin_api.test_agent_service_field_validation::test_C_2a3254e4_patch_refuses_bad_display_name_without_update[257_chars]": "1.4",
+    "tests.unit.admin_api.test_agent_service_field_validation::test_C_2a3254e4_patch_refuses_bad_display_name_without_update[empty]": "1.4",
+    "tests.unit.admin_api.test_agent_target_check_timeout::test_C_3f78eec5_create_waits_without_a_connection[base_url]": "1.1",
+    "tests.unit.admin_api.test_agent_target_check_timeout::test_C_3f78eec5_create_waits_without_a_connection[openapi_url]": "1.1",
+    "tests.unit.admin_api.test_agent_target_check_timeout::test_C_3f78eec5_resolver_timeout_is_bounded_and_unresolvable": "1.1",
+    "tests.unit.admin_api.test_agent_target_check_route_bound::test_C_3f78eec5_create_bounds_a_check_that_never_returns[base_url]": "1.1",
+    "tests.unit.admin_api.test_agent_target_check_route_bound::test_C_3f78eec5_create_bounds_a_check_that_never_returns[openapi_url]": "1.1",
+    "tests.unit.admin_api.test_agent_target_check_route_bound::test_C_3f78eec5_update_bounds_a_check_that_never_returns[base_url]": "1.1",
+    "tests.unit.admin_api.test_agent_target_check_route_bound::test_C_3f78eec5_update_bounds_a_check_that_never_returns[openapi_url]": "1.1",
+    "tests.unit.admin_api.test_agent_service_update_transaction::test_C_601d98f1_changed_base_url_commits_update_clear_and_audit": "1.1",
+    "tests.unit.admin_api.test_agent_service_update_transaction::test_C_601d98f1_changed_openapi_url_commits_the_update_and_audit": "1.1",
+    "tests.unit.admin_api.test_agent_key_capacity_burst::test_C_69f40519_burst_beyond_capacity_refuses_excess_at_once": "1.2"
+  },
+  "guards": [
+    "guard.violation: apps/admin-api/src/admin_api/services/agent_publishing.py",
+    "guard.violation: apps/admin-api/src/admin_api/services/agent_publishing.py",
+    "guard.violation: apps/admin-api/src/admin_api/api/agent.py",
+    "guard.violation: apps/admin-api/src/admin_api/api/agent.py",
+    "guard.violation: apps/admin-api/src/admin_api/api/agent_services.py",
+    "guard.violation: apps/admin-api/src/admin_api/api/agent_services.py",
+    "guard.violation: apps/admin-api/src/admin_api/api/agent_services.py",
+    "guard.test_tamper: tests/acceptance/openapi_snapshot.json"
+  ],
+  "step_flakes": [],
+  "prompt_sha256": "",
+  "template": "",
+  "harness_commit": "50573ea5feaf46b96881f3f66d2c16a717ca265c",
+  "judge_calls": 0,
+  "judge_reply": "",
+  "judge_replies": {},
+  "judge_parts": [],
+  "judge_files": [],
+  "judge_followups": [],
+  "judge_batches": [],
+  "judge_split": {},
+  "hold_views": {},
+  "profiles": {
+    "judge": "claude-judge",
+    "implementer": [
+      "deepseek",
+      "glm",
+      "deepseek-free"
+    ]
+  },
+  "judge_model": null,
+  "independence": null,
+  "cost_usd": null
+}
