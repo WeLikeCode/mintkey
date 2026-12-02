@@ -130,3 +130,4 @@
 {"at":"2026-12-02T20:31:02Z","run":"r-20261202T2030Z-d8ac","type":"unit.dispatched","unit":"openspec:agent-service-routes"}
 {"at":"2026-12-02T21:35:04Z","attempt":1,"cost_usd":38.468917,"runs":9,"type":"plan.charged","unit":"openspec:agent-service-routes"}
 {"at":"2026-12-02T21:35:04Z","detail":"feedback round limit reached (6)","reason":"unit_escalated","type":"plan.stopped","unit":"openspec:agent-service-routes"}
+{"actor":"agent","at":"2026-12-02T21:39:10Z","by":"the+github@ciprianiacobescu.com","extend":{},"harness_version":"0.4.62","marker":"CLAUDECODE","reason":"agent-service-routes retried after withdrawing two feedback items whose fixes were verified in the code.","type":"plan.resumed"}
