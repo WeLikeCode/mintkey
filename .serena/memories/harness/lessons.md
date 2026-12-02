@@ -3,7 +3,7 @@
 ## L-e7230fe4 · Guard rule repeated: red scope
 - **Source:** 2 runs
 - **Dedupe key:** guard-violation-red-scope
-- **Reinforced:** 2 · 2026-12-02
+- **Reinforced:** 3 · 2026-12-02
 The guard rule `red scope` was triggered in 2 separate runs. Do not touch the files it protects; the harness reverts the change and the run loses time.
 
 ## L-f63ee119 · Guard rule repeated: test path freeze
