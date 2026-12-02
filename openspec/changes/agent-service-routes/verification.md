@@ -1,9 +1,9 @@
-# Verification: openspec:agent-service-routes: FAIL (round 9)
+# Verification: openspec:agent-service-routes: FAIL (round 10)
 
 traceability: not checked (an earlier step failed)
 
 - Base: `1b32274d37ef4dc97d4639fb1e8d9793aab734c8`
-- Head: `08550debcf06b1dcc279d4ce66658244149ec9e6`
+- Head: `09ca8cccd5ddec6dd10a6a857ed41c4b062b25c5`
 - Implementer profiles: deepseek, glm, deepseek-free
 - Judge: claude-judge, 0 call(s), prompt sha256 `-`
 
@@ -11,7 +11,7 @@ traceability: not checked (an earlier step failed)
 
 | Step | Name | Status | Seconds | Note |
 |---|---|---|---|---|
-| 0 | preconditions | failed | 3.0 | base staging@1b32274d37 contained; Feedback FB-005 (behaviour): A PATCH that changes a service's target answers 200 and stores the change; Feedback FB-006 (behaviour): Requests beyond the agent routes' key-check capacity are refused at once |
+| 0 | preconditions | failed | 1.9 | base staging@1b32274d37 contained; Feedback FB-005 (behaviour): A PATCH that changes a service's target answers 200 and stores the change; Feedback FB-006 (behaviour): Requests beyond the agent routes' key-check capacity are refused at once |
 | 1 | integrity | not_run | 0.0 | an earlier step failed |
 | 2 | build | not_run | 0.0 | an earlier step failed |
 | 3 | tests | not_run | 0.0 | an earlier step failed |
@@ -34,7 +34,9 @@ None judged.
 
 ## Fix unit
 
-Escalated: feedback round limit reached (5)
+Fix unit 6 is created for these tasks:
+- F-4975c7d2 Feedback FB-005 (behaviour): A PATCH that changes a service's target answers 200 and stores the c...
+- F-24975456 Feedback FB-006 (behaviour): Requests beyond the agent routes' key-check capacity are refused at...
 
 ## New tests (red then green, `task.red_ok` in the ledger)
 
