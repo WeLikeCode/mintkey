@@ -14,8 +14,8 @@ verification round, turns them into a fix unit and checks that each one was addr
 | FB-002 | addressed | behaviour |  | The target check of an agent-supplied URL is bounded in time and holds no database connection |
 | FB-003 | addressed | behaviour |  | service.credential.set matches its schema |
 | FB-004 | addressed | behaviour |  | Invalid field values answer 422, never 500 or a silent 200 |
-| FB-005 | submitted | behaviour |  | A PATCH that changes a service's target answers 200 and stores the change |
-| FB-006 | submitted | behaviour |  | Requests beyond the agent routes' key-check capacity are refused at once |
+| FB-005 | taken | behaviour |  | A PATCH that changes a service's target answers 200 and stores the change |
+| FB-006 | taken | behaviour |  | Requests beyond the agent routes' key-check capacity are refused at once |
 <!-- l4:feedback-index:end -->
 
 ---
@@ -102,7 +102,7 @@ Addressed in round 8 at 6f5fce5fef: agent_services.py _check_display_name (1-256
 
 ## FB-005: A PATCH that changes a service's target answers 200 and stores the change
 
-- **Status:** submitted
+- **Status:** taken
 - **Kind:** behaviour
 - **Lesson:** no
 - **By:** CiprianSpot, 2026-12-02T19:25:40Z
@@ -116,12 +116,13 @@ Read and reproduced with the same session pattern: the update path calls session
 
 ### Outcome
 <!-- written by the harness -->
+Taken in round 10 into agent-service-routes-fix-6
 
 ---
 
 ## FB-006: Requests beyond the agent routes' key-check capacity are refused at once
 
-- **Status:** submitted
+- **Status:** taken
 - **Kind:** behaviour
 - **Lesson:** no
 - **By:** CiprianSpot, 2026-12-02T19:25:40Z
@@ -135,3 +136,4 @@ Ran with stubbed sessions: 20 concurrent unknown well-formed keys, 4 slots, 0.3 
 
 ### Outcome
 <!-- written by the harness -->
+Taken in round 10 into agent-service-routes-fix-6
