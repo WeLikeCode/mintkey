@@ -133,3 +133,7 @@
 {"actor":"agent","at":"2026-12-02T21:39:10Z","by":"the+github@ciprianiacobescu.com","extend":{},"harness_version":"0.4.62","marker":"CLAUDECODE","reason":"agent-service-routes retried after withdrawing two feedback items whose fixes were verified in the code.","type":"plan.resumed"}
 {"at":"2026-12-02T21:41:16Z","attempt":1,"cost_usd":38.468917,"runs":10,"type":"plan.charged","unit":"openspec:agent-service-routes"}
 {"at":"2026-12-02T21:41:16Z","run":"r-20261202T2141Z-910e","type":"unit.dispatched","unit":"openspec:agent-service-routes"}
+{"at":"2026-12-02T22:01:40Z","by":"person","merge_commit":"a3233d7ed471530fbb1f4639d39337e402f83e46","pr":"<forge>/WeLikeCode/mintkey/pull/467","type":"unit.merged","unit":"openspec:agent-service-routes"}
+{"at":"2026-12-02T22:01:40Z","detail":"13 gate(s) passed; skipped (not configured): build, e2e","profile":"all","revision":"a3233d7ed471530fbb1f4639d39337e402f83e46","status":"pass","type":"unit.postcheck","unit":"openspec:agent-service-routes"}
+{"at":"2026-12-02T22:01:40Z","revision":"a3233d7ed471530fbb1f4639d39337e402f83e46","type":"unit.integrated","unit":"openspec:agent-service-routes"}
+{"at":"2026-12-02T22:01:40Z","attempt":1,"cost_usd":42.638191,"runs":10,"type":"plan.charged","unit":"openspec:agent-service-routes"}

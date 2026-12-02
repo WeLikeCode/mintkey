@@ -1,0 +1,15 @@
+{
+  "confirmed_at": "2026-12-02T22:01:40Z",
+  "integrated_revision": "a3233d7ed471530fbb1f4639d39337e402f83e46",
+  "merge_commit": "a3233d7ed471530fbb1f4639d39337e402f83e46",
+  "plan_digest": "04a35d5f4509a2d9",
+  "plan_id": "agent-governance",
+  "postcheck": "pass",
+  "pr": "<forge>/WeLikeCode/mintkey/pull/467",
+  "receipt_id": "agent-governance/openspec:agent-service-routes/1",
+  "repository": "https://github.com/WeLikeCode/mintkey",
+  "reviewed_head": null,
+  "spec_digest": "83f3a2f434086c40",
+  "target": "staging",
+  "unit_id": "openspec:agent-service-routes"
+}
