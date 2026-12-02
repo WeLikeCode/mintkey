@@ -1,0 +1,14 @@
+{
+  "schema": "l4/fix-unit@1",
+  "parent": "openspec:agent-service-routes",
+  "round": 6,
+  "findings": [
+    "F-4975c7d2",
+    "F-24975456"
+  ],
+  "chores": [],
+  "test_chores": [],
+  "refactors": [],
+  "retakes": [],
+  "repairs": []
+}

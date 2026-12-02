@@ -27,6 +27,9 @@ import hashlib
 import logging
 import os
 import uuid
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import datetime
 from threading import Lock
 from time import monotonic
@@ -73,6 +76,21 @@ _ph = argon2.PasswordHasher()
 _VERIFY_CONCURRENCY = max(1, int(os.getenv("MINTKEY_AGENT_KEY_VERIFY_CONCURRENCY", "4")))
 _verify_semaphore = asyncio.Semaphore(_VERIFY_CONCURRENCY)
 
+# The capacity a verify uses for the current request. The internal endpoint
+# leaves it unset and uses the shared semaphore above; the agent routes set it
+# to their own capacity so a burst on /v1/agent/ cannot occupy the internal
+# endpoint's slots (feedback FB-001).
+_verify_capacity: ContextVar[asyncio.Semaphore | None] = ContextVar(
+    "mintkey_agent_key_verify_capacity", default=None
+)
+
+# True when the caller already holds a slot of the capacity for this request.
+# The agent routes acquire their slot before opening any session, so the
+# shared key check must not acquire it a second time (feedback FB-006).
+_capacity_already_held: ContextVar[bool] = ContextVar(
+    "mintkey_agent_key_capacity_already_held", default=False
+)
+
 
 async def _verify_argon2(stored_hash: str, secret: str) -> None:
     """Run an Argon2id verify off the event loop, memory-bounded by a semaphore.
@@ -80,8 +98,37 @@ async def _verify_argon2(stored_hash: str, secret: str) -> None:
     Raises the same exceptions as argon2.PasswordHasher.verify
     (e.g. VerifyMismatchError) so callers keep their existing error handling.
     """
-    async with _verify_semaphore:
+    capacity = _verify_capacity.get()
+    if capacity is None:
+        capacity = _verify_semaphore
+    if _capacity_already_held.get():
+        # The agent route took its slot before opening the key-check session;
+        # acquiring again here would count one request against two slots.
         await asyncio.to_thread(_ph.verify, stored_hash, secret)
+        return
+    async with capacity:
+        await asyncio.to_thread(_ph.verify, stored_hash, secret)
+
+
+@contextmanager
+def verify_capacity_scope(
+    capacity: asyncio.Semaphore, *, held: bool = False
+) -> Iterator[None]:
+    """Make ``capacity`` the verify capacity for the current request.
+
+    The agent principal uses this to run the shared key check under the agent
+    routes' own bounded semaphore, never the internal endpoint's
+    (feedback FB-001). When ``held`` is true the caller has already acquired a
+    slot of ``capacity`` for this request, so the verify leaves it alone
+    (feedback FB-006).
+    """
+    token = _verify_capacity.set(capacity)
+    held_token = _capacity_already_held.set(held)
+    try:
+        yield
+    finally:
+        _capacity_already_held.reset(held_token)
+        _verify_capacity.reset(token)
 
 INVALID_KEY_RESPONSE: dict[str, object] = {
     "type": "https://mintkey.internal/errors/invalid-agent-key",
