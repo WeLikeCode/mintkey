@@ -1,53 +1,52 @@
-# Verification: openspec:agent-service-routes: FAIL (round 12)
+# Verification: openspec:agent-service-routes: PASS (round 13)
 
 traceability: 27/27 criteria covered by a discriminating test
 
 - Base: `1b32274d37ef4dc97d4639fb1e8d9793aab734c8`
-- Head: `4e9a1c5c780e64187d3c21d05e43a612b03af6e9`
+- Head: `8bb7d392f79ccacb9f21ffe2fca8d916778ff2fe`
 - Implementer profiles: deepseek, glm, deepseek-free
-- Judge: claude-judge (claude-sonnet-5-5), 5 call(s), judged in 3 parts and 2 follow-ups, prompt sha256 `aabafe6484d612ecc25a16d3771a9222549fcce0f17c18d0c9f82762f7200cc6`
+- Judge: claude-judge (claude-sonnet-5-5), 4 call(s), judged in 3 parts and 1 follow-up, prompt sha256 `30528bc1b250004eba386ee40633427e89628d68d85a41816dabd9ccb3a8d0af`
   - part 1: 16 file(s), 103376 characters, profile claude-judge, reply valid
   - part 2: 7 file(s), 108562 characters, profile claude-judge, reply valid
   - part 3: 31 file(s), 75658 characters, profile claude-judge, reply valid
-  - follow-up 1: C-48021709, C-96185b5c, C-3f78eec5, C-601d98f1; files of parts 1, 2 and 3: 13 file(s), 110132 characters, profile claude-judge, reply valid
-  - follow-up 2: C-69f40519; files of parts 1 and 3: 6 file(s), 21750 characters, profile claude-judge, reply valid
-- Judge replies of claude-judge (this unit, all rounds): valid 28, repaired 0, retried 1, discarded 0; this round: valid
+  - follow-up 1: C-48021709, C-96185b5c, C-601d98f1; files of parts 1, 2 and 3: 9 file(s), 73421 characters, profile claude-judge, reply valid
+- Judge replies of claude-judge (this unit, all rounds): valid 32, repaired 0, retried 1, discarded 0; this round: valid
 - independence: declared (unverified): claude-judge anthropic (served claude-sonnet-5-5), deepseek deepseek (declared), glm zhipu (declared), deepseek-free deepseek (declared)
-- Cost: $5.0550
+- Cost: $4.1693
 
 ## Ladder
 
 | Step | Name | Status | Seconds | Note |
 |---|---|---|---|---|
-| 0 | preconditions | ok | 2.7 | base staging@1b32274d37 contained |
-| 1 | integrity | ok | 232.8 | 11 sub-checks; scope: 107 changed file(s), 1 held |
-| 2 | build | ok | 106.6 |  |
-| 3 | tests | ok | 176.1 |  |
+| 0 | preconditions | ok | 2.9 | base staging@1b32274d37 contained |
+| 1 | integrity | ok | 212.8 | 11 sub-checks; scope: 111 changed file(s), 1 held |
+| 2 | build | ok | 120.3 |  |
+| 3 | tests | ok | 177.0 |  |
 | 4 | traceability | ok | 0.3 | 27/27 criteria covered |
 | 4a | audit sampling | not_run | 0.0 | roles.verifier_agent is empty |
 | 5 | ui test generation | not_run | 0.0 | verifier.playwright.enabled is off |
 | 6 | quality | ok | 0.0 | diff coverage not measured: coverage.py is not importable in the project environment |
-| 8 | s1 judge | ok | 2.3 | 21/27 criteria judged by jev; the state does not fit 450 tokens even without the excerpt |
-| 9 | judge | ok | 120.2 | 5 call(s) |
-| 10 | aggregation | ok | 0.0 | FAIL |
+| 8 | s1 judge | ok | 2.2 | 21/27 criteria judged by jev; the state does not fit 450 tokens even without the excerpt |
+| 9 | judge | ok | 109.2 | 4 call(s) |
+| 10 | aggregation | ok | 0.0 | PASS |
 
 ## Gates
 
 | Gate | Status | Command | Log |
 |---|---|---|---|
-| setup | pass | `uv sync --frozen --directory apps/admin-api` | .l4-out/gates/r-20261202T2030Z-d8ac/089-setup.log |
-| setup | pass | `uv sync --frozen --directory packages/python/mintkey-models` | .l4-out/gates/r-20261202T2030Z-d8ac/090-setup.log |
-| setup | pass | `uv sync --frozen --directory apps/mcp-server` | .l4-out/gates/r-20261202T2030Z-d8ac/091-setup.log |
-| setup | pass | `sh .l4/gates/setup-go.sh` | .l4-out/gates/r-20261202T2030Z-d8ac/092-setup.log |
-| setup | pass | `pnpm --dir apps/admin-ui install --frozen-lockfile` | .l4-out/gates/r-20261202T2030Z-d8ac/093-setup.log |
-| lint | pass | `uv run --frozen --directory apps/admin-api ruff check src/` | .l4-out/gates/r-20261202T2030Z-d8ac/094-lint.log |
-| lint | pass | `uv run --frozen --directory packages/python/mintkey-models ruff check mintkey_models/` | .l4-out/gates/r-20261202T2030Z-d8ac/095-lint.log |
-| lint | pass | `uv run --frozen --directory apps/mcp-server ruff check src/` | .l4-out/gates/r-20261202T2030Z-d8ac/096-lint.log |
-| lint | pass | `sh .l4/gates/lint-go.sh` | .l4-out/gates/r-20261202T2030Z-d8ac/097-lint.log |
-| typecheck | pass | `uv run --frozen --directory apps/admin-api mypy --strict src/admin_api/` | .l4-out/gates/r-20261202T2030Z-d8ac/098-typecheck.log |
-| typecheck | pass | `uv run --frozen --directory packages/python/mintkey-models mypy --strict mintkey_models/` | .l4-out/gates/r-20261202T2030Z-d8ac/099-typecheck.log |
-| typecheck | pass | `pnpm --dir apps/admin-ui exec tsc --noEmit` | .l4-out/gates/r-20261202T2030Z-d8ac/100-typecheck.log |
-| test | pass | `sh .l4/gates/test.sh` | .l4-out/gates/r-20261202T2030Z-d8ac/101-test.log |
+| setup | pass | `uv sync --frozen --directory apps/admin-api` | .l4-out/gates/r-20261202T2141Z-910e/007-setup.log |
+| setup | pass | `uv sync --frozen --directory packages/python/mintkey-models` | .l4-out/gates/r-20261202T2141Z-910e/008-setup.log |
+| setup | pass | `uv sync --frozen --directory apps/mcp-server` | .l4-out/gates/r-20261202T2141Z-910e/009-setup.log |
+| setup | pass | `sh .l4/gates/setup-go.sh` | .l4-out/gates/r-20261202T2141Z-910e/010-setup.log |
+| setup | pass | `pnpm --dir apps/admin-ui install --frozen-lockfile` | .l4-out/gates/r-20261202T2141Z-910e/011-setup.log |
+| lint | pass | `uv run --frozen --directory apps/admin-api ruff check src/` | .l4-out/gates/r-20261202T2141Z-910e/012-lint.log |
+| lint | pass | `uv run --frozen --directory packages/python/mintkey-models ruff check mintkey_models/` | .l4-out/gates/r-20261202T2141Z-910e/013-lint.log |
+| lint | pass | `uv run --frozen --directory apps/mcp-server ruff check src/` | .l4-out/gates/r-20261202T2141Z-910e/014-lint.log |
+| lint | pass | `sh .l4/gates/lint-go.sh` | .l4-out/gates/r-20261202T2141Z-910e/015-lint.log |
+| typecheck | pass | `uv run --frozen --directory apps/admin-api mypy --strict src/admin_api/` | .l4-out/gates/r-20261202T2141Z-910e/016-typecheck.log |
+| typecheck | pass | `uv run --frozen --directory packages/python/mintkey-models mypy --strict mintkey_models/` | .l4-out/gates/r-20261202T2141Z-910e/017-typecheck.log |
+| typecheck | pass | `pnpm --dir apps/admin-ui exec tsc --noEmit` | .l4-out/gates/r-20261202T2141Z-910e/018-typecheck.log |
+| test | pass | `sh .l4/gates/test.sh` | .l4-out/gates/r-20261202T2141Z-910e/019-test.log |
 
 ## Files by part
 
@@ -141,32 +140,32 @@ Declared suppressions:
 
 | Id | Criterion | State | Tests (status, proof) | Not evidence | S1 p |
 |---|---|---|---|---|---|
-| C-4b7e8c8f | agent-service-credential › A credential is written, never read, and bound to its target › a bearer credential | covered | tests.unit.admin_api.test_agent_credential::test_C_4b7e8c8f_bearer_credential_is_written_and_never_echoed (passed, zero_value) | - | 0.91 |
+| C-4b7e8c8f | agent-service-credential › A credential is written, never read, and bound to its target › a bearer credential | covered | tests.unit.admin_api.test_agent_credential::test_C_4b7e8c8f_bearer_credential_is_written_and_never_echoed (passed, zero_value) | - | 0.92 |
 | C-3be566fb | agent-service-credential › A credential is written, never read, and bound to its target › header and query names | covered | tests.unit.admin_api.test_agent_credential::test_C_3be566fb_header_and_query_names_follow_the_scheme[bearer_with_header] (passed, zero_value); tests.unit.admin_api.test_agent_credential::test_C_3be566fb_header_and_query_names_follow_the_scheme[bearer_with_query] (passed, zero_value); tests.unit.admi... | - | - |
 | C-08831467 | agent-service-credential › A credential is written, never read, and bound to its target › bad values, other owners, a failing vault, an unsupported scheme | covered | tests.unit.admin_api.test_agent_credential::test_C_08831467_bad_body_shape_answers_422_without_a_write[array] (passed, zero_value); tests.unit.admin_api.test_agent_credential::test_C_08831467_bad_body_shape_answers_422_without_a_write[extra_key] (passed, zero_value); tests.unit.admin_api.test_agent_... | - | - |
-| C-6d26cd39 | agent-service-credential › A credential is written, never read, and bound to its target › the row is locked before the vault write | covered | tests.unit.admin_api.test_agent_credential::test_C_6d26cd39_row_is_locked_before_the_vault_write (passed, zero_value) | - | 0.81 |
-| C-e79dc506 | agent-service-credential › The new events are in the audit contract › the contract lists them | covered | tests.unit.admin_api.test_audit_schema_agent_services::test_C_e79dc506_credential_cleared_definition (passed, red_assertion); tests.unit.admin_api.test_audit_schema_agent_services::test_C_e79dc506_credential_events_mapped_and_in_one_of (passed, red_assertion); tests.unit.admin_api.test_audit_schema_... | - | 0.92 |
-| C-48021709 | agent-service-routes › The agent routes are separate from the operator routes › the route table | covered | tests.unit.admin_api.test_agent_routes_isolation::test_C_48021709_agent_route_table_and_snapshot (passed, red_assertion) | - | 0.89 |
+| C-6d26cd39 | agent-service-credential › A credential is written, never read, and bound to its target › the row is locked before the vault write | covered | tests.unit.admin_api.test_agent_credential::test_C_6d26cd39_row_is_locked_before_the_vault_write (passed, zero_value) | - | 0.82 |
+| C-e79dc506 | agent-service-credential › The new events are in the audit contract › the contract lists them | covered | tests.unit.admin_api.test_audit_schema_agent_services::test_C_e79dc506_credential_cleared_definition (passed, red_assertion); tests.unit.admin_api.test_audit_schema_agent_services::test_C_e79dc506_credential_events_mapped_and_in_one_of (passed, red_assertion); tests.unit.admin_api.test_audit_schema_... | - | 0.93 |
+| C-48021709 | agent-service-routes › The agent routes are separate from the operator routes › the route table | covered | tests.unit.admin_api.test_agent_routes_isolation::test_C_48021709_agent_route_table_and_snapshot (passed, red_assertion) | - | 0.88 |
 | C-96185b5c | agent-service-routes › The agent routes are separate from the operator routes › a cookie-less POST reaches authentication | covered | tests.unit.admin_api.test_agent_routes_isolation::test_C_96185b5c_cookieless_post_reaches_agent_authentication (passed, red_assertion) | - | 0.95 |
 | C-25c5b05b | agent-service-routes › The agent routes are separate from the operator routes › a consumer key is refused | covered | tests.unit.admin_api.test_agent_routes_isolation::test_C_25c5b05b_consumer_is_refused_on_each_route (passed, red_assertion) | - | 0.94 |
 | C-00b5d763 | agent-service-routes › Every error of the service routes has one body › one body shape | covered | tests.unit.admin_api.test_agent_service_error_bodies::test_C_00b5d763_every_refusal_has_one_exact_body (passed, zero_value) | - | 0.95 |
 | C-b64100a4 | agent-service-routes › The owned service lookup is one function › references | covered | tests.unit.admin_api.test_agent_publishing_service::test_C_b64100a4_parse_service_ref_decodes_ids_and_passes_slugs (passed, zero_value) | - | 0.93 |
 | C-404b5f68 | agent-service-routes › The owned service lookup is one function › ownership | covered | tests.unit.admin_api.test_agent_publishing_service::test_C_404b5f68_require_owned_service_returns_owned_and_refuses_others (passed, zero_value) | - | 0.94 |
-| C-7d79dfe4 | agent-service-routes › The owned service lookup is one function › the view | covered | tests.unit.admin_api.test_agent_publishing_service::test_C_7d79dfe4_service_view_has_twelve_keys_and_nullable_timestamps (passed, zero_value) | - | 0.90 |
-| C-a7c250ac | agent-service-routes › A publisher creates a service › a service is created | covered | tests.unit.admin_api.test_agent_services_create::test_C_a7c250ac_create_returns_returning_row_and_writes_event (passed, zero_value); tests.unit.admin_api.test_agent_services_create::test_C_a7c250ac_create_uses_the_name_as_display_name (passed, zero_value) | - | 0.84 |
+| C-7d79dfe4 | agent-service-routes › The owned service lookup is one function › the view | covered | tests.unit.admin_api.test_agent_publishing_service::test_C_7d79dfe4_service_view_has_twelve_keys_and_nullable_timestamps (passed, zero_value) | - | 0.91 |
+| C-a7c250ac | agent-service-routes › A publisher creates a service › a service is created | covered | tests.unit.admin_api.test_agent_services_create::test_C_a7c250ac_create_returns_returning_row_and_writes_event (passed, zero_value); tests.unit.admin_api.test_agent_services_create::test_C_a7c250ac_create_uses_the_name_as_display_name (passed, zero_value) | - | 0.85 |
 | C-b190eac4 | agent-service-routes › A publisher creates a service › refused bodies | covered | tests.unit.admin_api.test_agent_services_create::test_C_b190eac4_refused_body_has_one_error_body_and_no_insert[bad_name] (passed, zero_value); tests.unit.admin_api.test_agent_services_create::test_C_b190eac4_refused_body_has_one_error_body_and_no_insert[extra_owner] (passed, zero_value); tests.unit.... | - | - |
-| C-c7dc1fce | agent-service-routes › A publisher creates a service › a taken slug | covered | tests.unit.admin_api.test_agent_services_create::test_C_c7dc1fce_existing_slug_conflicts_without_an_insert (passed, zero_value); tests.unit.admin_api.test_agent_services_create::test_C_c7dc1fce_integrity_error_conflicts (passed, zero_value) | - | 0.94 |
-| C-c4f8c198 | agent-service-routes › A publisher lists its own services › the list is the caller's | covered | tests.unit.admin_api.test_agent_services_create::test_C_c4f8c198_list_returns_the_callers_services (passed, zero_value); tests.unit.admin_api.test_agent_services_create::test_C_c4f8c198_list_without_owned_services_is_empty (passed, zero_value) | - | 0.92 |
+| C-c7dc1fce | agent-service-routes › A publisher creates a service › a taken slug | covered | tests.unit.admin_api.test_agent_services_create::test_C_c7dc1fce_existing_slug_conflicts_without_an_insert (passed, zero_value); tests.unit.admin_api.test_agent_services_create::test_C_c7dc1fce_integrity_error_conflicts (passed, zero_value) | - | 0.93 |
+| C-c4f8c198 | agent-service-routes › A publisher lists its own services › the list is the caller's | covered | tests.unit.admin_api.test_agent_services_create::test_C_c4f8c198_list_returns_the_callers_services (passed, zero_value); tests.unit.admin_api.test_agent_services_create::test_C_c4f8c198_list_without_owned_services_is_empty (passed, zero_value) | - | 0.91 |
 | C-d225b1e7 | agent-service-routes › A publisher updates only its own services › a metadata edit keeps the credential, a changed target clears it | covered | tests.unit.admin_api.test_agent_services_update::test_C_d225b1e7_auth_scheme_change_clears_the_credential (passed, zero_value); tests.unit.admin_api.test_agent_services_update::test_C_d225b1e7_base_url_change_clears_the_credential (passed, zero_value); tests.unit.admin_api.test_agent_services_update... | - | 0.94 |
 | C-ce4c7660 | agent-service-routes › A publisher updates only its own services › a changed target without a credential, nothing changed, refused | covered | tests.unit.admin_api.test_agent_services_update::test_C_ce4c7660_changed_target_without_credential_deletes_without_event (passed, zero_value); tests.unit.admin_api.test_agent_services_update::test_C_ce4c7660_refused_target_writes_nothing (passed, zero_value); tests.unit.admin_api.test_agent_services... | - | 0.94 |
 | C-f996158c | agent-service-routes › A publisher updates only its own services › not the owner | covered | tests.unit.admin_api.test_agent_services_update::test_C_f996158c_not_owned_patch_is_refused_without_update[no_owner] (passed, zero_value); tests.unit.admin_api.test_agent_services_update::test_C_f996158c_not_owned_patch_is_refused_without_update[other_agent] (passed, zero_value); tests.unit.admin_ap... | - | 0.95 |
 | C-9092a793 | agent-service-routes › A publisher updates only its own services › refused bodies | covered | tests.unit.admin_api.test_agent_services_update::test_C_9092a793_refused_body_answers_422_and_runs_no_service_statement[empty] (passed, zero_value); tests.unit.admin_api.test_agent_services_update::test_C_9092a793_refused_body_answers_422_and_runs_no_service_statement[name_key] (passed, zero_value);... | - | 0.92 |
-| C-ec735b1d | agent-service-routes › A publisher updates only its own services › the row is locked first | covered | tests.unit.admin_api.test_agent_services_update::test_C_ec735b1d_row_is_locked_before_every_update_and_delete (passed, zero_value) | - | 0.84 |
+| C-ec735b1d | agent-service-routes › A publisher updates only its own services › the row is locked first | covered | tests.unit.admin_api.test_agent_services_update::test_C_ec735b1d_row_is_locked_before_every_update_and_delete (passed, zero_value) | - | 0.86 |
 | C-c2386573 | agent-service-credential › Unknown agent keys on the agent routes cannot slow the MCP server's key checks — feedback FB-001 › Unknown agent keys on the agent routes cannot slow the MCP server's key checks | covered | tests.unit.admin_api.test_agent_key_guard::test_C_c2386573_agent_keys_do_not_wait_on_internal_capacity (passed, zero_value); tests.unit.admin_api.test_agent_key_guard::test_C_c2386573_full_agent_capacity_answers_503_at_once (passed, zero_value); tests.unit.admin_api.test_agent_key_guard::test_C_c238... | - | - |
 | C-3f78eec5 | agent-service-credential › The target check of an agent-supplied URL is bounded in time and holds no database connection — feedback FB-002 › The target check of an agent-supplied URL is bounded in time and holds no database connection | covered | tests.unit.admin_api.test_agent_target_check_bounded::test_C_3f78eec5_create_slow_target_is_bounded_without_a_connection[base_url] (passed, red_assertion); tests.unit.admin_api.test_agent_target_check_bounded::test_C_3f78eec5_create_slow_target_is_bounded_without_a_connection[openapi_url] (passed, r... | - | - |
 | C-50c7880c | agent-service-credential › service.credential.set matches its schema — feedback FB-003 › service.credential.set matches its schema | covered | tests.unit.admin_api.test_agent_credential_audit_event::test_C_50c7880c_credential_set_event_targets_the_service_and_validates (passed, red_assertion) | - | 0.93 |
 | C-2a3254e4 | agent-service-credential › Invalid field values answer 422, never 500 or a silent 200 — feedback FB-004 › Invalid field values answer 422, never 500 or a silent 200 | covered | tests.unit.admin_api.test_agent_service_field_validation::test_C_2a3254e4_create_refuses_bad_display_name_without_insert[257_chars] (passed, red_assertion); tests.unit.admin_api.test_agent_service_field_validation::test_C_2a3254e4_create_refuses_bad_display_name_without_insert[empty] (passed, red_as... | - | - |
-| C-601d98f1 | agent-service-credential › A PATCH that changes a service's target answers 200 and stores the change — feedback FB-005 › A PATCH that changes a service's target answers 200 and stores the change | covered | tests.unit.admin_api.test_agent_service_update_transaction::test_C_601d98f1_changed_base_url_commits_update_clear_and_audit (passed, red_assertion); tests.unit.admin_api.test_agent_service_update_transaction::test_C_601d98f1_changed_openapi_url_commits_the_update_and_audit (passed, red_assertion) | - | 0.91 |
+| C-601d98f1 | agent-service-credential › A PATCH that changes a service's target answers 200 and stores the change — feedback FB-005 › A PATCH that changes a service's target answers 200 and stores the change | covered | tests.unit.admin_api.test_agent_service_update_transaction::test_C_601d98f1_changed_base_url_commits_update_clear_and_audit (passed, red_assertion); tests.unit.admin_api.test_agent_service_update_transaction::test_C_601d98f1_changed_openapi_url_commits_the_update_and_audit (passed, red_assertion) | - | 0.90 |
 | C-69f40519 | agent-service-credential › Requests beyond the agent routes' key-check capacity are refused at once — feedback FB-006 › Requests beyond the agent routes' key-check capacity are refused at once | covered | tests.unit.admin_api.test_agent_key_capacity_burst::test_C_69f40519_burst_beyond_capacity_refuses_excess_at_once (passed, red_assertion) | - | 0.87 |
 
 ## Evidence
@@ -234,6 +233,9 @@ Declared suppressions:
 | `openspec/changes/agent-service-routes/.l4/evidence/round-11/evidence.json` |  | none | exempt: harness, spec or documentation path |
 | `openspec/changes/agent-service-routes/.l4/evidence/round-11/verdict.json` |  | none | exempt: harness, spec or documentation path |
 | `openspec/changes/agent-service-routes/.l4/evidence/round-11/verification.md` |  | none | exempt: harness, spec or documentation path |
+| `openspec/changes/agent-service-routes/.l4/evidence/round-12/evidence.json` |  | none | exempt: harness, spec or documentation path |
+| `openspec/changes/agent-service-routes/.l4/evidence/round-12/verdict.json` |  | none | exempt: harness, spec or documentation path |
+| `openspec/changes/agent-service-routes/.l4/evidence/round-12/verification.md` |  | none | exempt: harness, spec or documentation path |
 | `openspec/changes/agent-service-routes/.l4/evidence/round-2/verdict.json` |  | none | exempt: harness, spec or documentation path |
 | `openspec/changes/agent-service-routes/.l4/evidence/round-2/verification.md` |  | none | exempt: harness, spec or documentation path |
 | `openspec/changes/agent-service-routes/.l4/evidence/round-3/evidence.json` |  | none | exempt: harness, spec or documentation path |
@@ -266,6 +268,7 @@ Declared suppressions:
 | `openspec/changes/agent-service-routes/.l4/ledger/r-20261202T1936Z-05e6.jsonl` |  | none | exempt: harness, spec or documentation path |
 | `openspec/changes/agent-service-routes/.l4/ledger/r-20261202T1939Z-74d1.jsonl` |  | none | exempt: harness, spec or documentation path |
 | `openspec/changes/agent-service-routes/.l4/ledger/r-20261202T2030Z-d8ac.jsonl` |  | none | exempt: harness, spec or documentation path |
+| `openspec/changes/agent-service-routes/.l4/ledger/r-20261202T2138Z-2c81.jsonl` |  | none | exempt: harness, spec or documentation path |
 | `openspec/changes/agent-service-routes/feedback.md` |  | none | exempt: harness, spec or documentation path |
 | `openspec/changes/agent-service-routes/questions.md` |  | none | exempt: harness, spec or documentation path |
 | `openspec/changes/agent-service-routes/tasks.md` |  | none | exempt: harness, spec or documentation path |
@@ -302,32 +305,32 @@ Skipped in files the unit did not touch: `apps.mcp-server.tests.test_bootstrap::
 
 | Criterion | Status | p | Model | Engine | Note |
 |---|---|---|---|---|---|
-| C-4b7e8c8f | ok | 0.910 | jev-1.13.0 | jev | evidence cut to fit the budget |
+| C-4b7e8c8f | ok | 0.920 | jev-1.13.0 | jev | evidence cut to fit the budget |
 | C-3be566fb | unavailable | - | - | jev | the state does not fit 450 tokens even without the excerpt |
 | C-08831467 | unavailable | - | - | jev | the state does not fit 450 tokens even without the excerpt |
-| C-6d26cd39 | ok | 0.810 | jev-1.13.0 | jev | evidence cut to fit the budget |
-| C-e79dc506 | ok | 0.920 | jev-1.13.0 | jev | evidence cut to fit the budget |
-| C-48021709 | ok | 0.890 | jev-1.13.0 | jev | evidence cut to fit the budget |
+| C-6d26cd39 | ok | 0.820 | jev-1.13.0 | jev | evidence cut to fit the budget |
+| C-e79dc506 | ok | 0.930 | jev-1.13.0 | jev | evidence cut to fit the budget |
+| C-48021709 | ok | 0.880 | jev-1.13.0 | jev | evidence cut to fit the budget |
 | C-96185b5c | ok | 0.950 | jev-1.13.0 | jev | evidence cut to fit the budget |
 | C-25c5b05b | ok | 0.940 | jev-1.13.0 | jev | evidence cut to fit the budget |
 | C-00b5d763 | ok | 0.950 | jev-1.13.0 | jev | evidence cut to fit the budget |
 | C-b64100a4 | ok | 0.930 | jev-1.13.0 | jev | evidence cut to fit the budget |
 | C-404b5f68 | ok | 0.940 | jev-1.13.0 | jev | evidence cut to fit the budget |
-| C-7d79dfe4 | ok | 0.900 | jev-1.13.0 | jev | evidence cut to fit the budget |
-| C-a7c250ac | ok | 0.840 | jev-1.13.0 | jev | evidence cut to fit the budget |
+| C-7d79dfe4 | ok | 0.910 | jev-1.13.0 | jev | evidence cut to fit the budget |
+| C-a7c250ac | ok | 0.850 | jev-1.13.0 | jev | evidence cut to fit the budget |
 | C-b190eac4 | unavailable | - | - | jev | the state does not fit 450 tokens even without the excerpt |
-| C-c7dc1fce | ok | 0.940 | jev-1.13.0 | jev | evidence cut to fit the budget |
-| C-c4f8c198 | ok | 0.920 | jev-1.13.0 | jev | evidence cut to fit the budget |
+| C-c7dc1fce | ok | 0.930 | jev-1.13.0 | jev | evidence cut to fit the budget |
+| C-c4f8c198 | ok | 0.910 | jev-1.13.0 | jev | evidence cut to fit the budget |
 | C-d225b1e7 | ok | 0.940 | jev-1.13.0 | jev | evidence cut to fit the budget |
 | C-ce4c7660 | ok | 0.940 | jev-1.13.0 | jev | evidence cut to fit the budget |
 | C-f996158c | ok | 0.950 | jev-1.13.0 | jev | evidence cut to fit the budget |
 | C-9092a793 | ok | 0.920 | jev-1.13.0 | jev | evidence cut to fit the budget |
-| C-ec735b1d | ok | 0.840 | jev-1.13.0 | jev | evidence cut to fit the budget |
+| C-ec735b1d | ok | 0.860 | jev-1.13.0 | jev | evidence cut to fit the budget |
 | C-c2386573 | unavailable | - | - | jev | the state does not fit 450 tokens even without the excerpt |
 | C-3f78eec5 | unavailable | - | - | jev | the state does not fit 450 tokens even without the excerpt |
 | C-50c7880c | ok | 0.930 | jev-1.13.0 | jev | evidence cut to fit the budget |
 | C-2a3254e4 | unavailable | - | - | jev | the state does not fit 450 tokens even without the excerpt |
-| C-601d98f1 | ok | 0.910 | jev-1.13.0 | jev | evidence cut to fit the budget |
+| C-601d98f1 | ok | 0.900 | jev-1.13.0 | jev | evidence cut to fit the budget |
 | C-69f40519 | ok | 0.870 | jev-1.13.0 | jev | evidence cut to fit the budget |
 
 ## Answers to verdict questions
@@ -365,27 +368,17 @@ Skipped in files the unit did not touch: `apps.mcp-server.tests.test_bootstrap::
 | C-9092a793 | agent-service-routes › A publisher updates only its own services › refused bodies | pass | pass | the judge passed it and a discriminating test passes |
 | C-ec735b1d | agent-service-routes › A publisher updates only its own services › the row is locked first | pass | pass | the judge passed it and a discriminating test passes |
 | C-c2386573 | agent-service-credential › Unknown agent keys on the agent routes cannot slow the MCP server's key checks — feedback FB-001 › Unknown agent keys on the agent routes cannot slow the MCP server's key checks | pass | pass | the judge passed it and a discriminating test passes |
-| C-3f78eec5 | agent-service-credential › The target check of an agent-supplied URL is bounded in time and holds no database connection — feedback FB-002 › The target check of an agent-supplied URL is bounded in time and holds no database connection | pass | pass | the judge passed it and a discriminating test passes; its evidence was split over parts 1, 2 and 3 of the diff: follow-up call 1 judged its 6 files of those parts together and answered pass |
-| C-50c7880c | agent-service-credential › service.credential.set matches its schema — feedback FB-003 › service.credential.set matches its schema | pass | pass | accepted by human: The tracing test test_C_50c7880c_credential_set_event_targets_the_service_and_validates failed at red and passes now: the emitted service.credential.set event has target_type service and the service's id, and it validates against its definition in audit-event.schema.json. Answered... |
+| C-3f78eec5 | agent-service-credential › The target check of an agent-supplied URL is bounded in time and holds no database connection — feedback FB-002 › The target check of an agent-supplied URL is bounded in time and holds no database connection | pass | pass | the judge passed it and a discriminating test passes |
+| C-50c7880c | agent-service-credential › service.credential.set matches its schema — feedback FB-003 › service.credential.set matches its schema | insufficient_evidence | pass | accepted by human: The tracing test test_C_50c7880c_credential_set_event_targets_the_service_and_validates failed at red and passes now: the emitted service.credential.set event has target_type service and the service's id, and it validates against its definition in audit-event.schema.json. Answered... |
 | C-2a3254e4 | agent-service-credential › Invalid field values answer 422, never 500 or a silent 200 — feedback FB-004 › Invalid field values answer 422, never 500 or a silent 200 | pass | pass | the judge passed it and a discriminating test passes |
 | C-601d98f1 | agent-service-credential › A PATCH that changes a service's target answers 200 and stores the change — feedback FB-005 › A PATCH that changes a service's target answers 200 and stores the change | pass | pass | the judge passed it and a discriminating test passes; its evidence was split over parts 1, 2 and 3 of the diff: follow-up call 1 judged its 5 files of those parts together and answered pass |
-| C-69f40519 | agent-service-credential › Requests beyond the agent routes' key-check capacity are refused at once — feedback FB-006 › Requests beyond the agent routes' key-check capacity are refused at once | pass | pass | the judge passed it and a discriminating test passes; its evidence was split over parts 1 and 3 of the diff: follow-up call 2 judged its 6 files of those parts together and answered pass |
+| C-69f40519 | agent-service-credential › Requests beyond the agent routes' key-check capacity are refused at once — feedback FB-006 › Requests beyond the agent routes' key-check capacity are refused at once | pass | pass | the judge passed it and a discriminating test passes |
 
 ## Findings
 
-- [minor, judge] Route-table test asserts main.py wiring by source text (criterion C-48021709): The test checks the main.py import and include by AST, acceptable but brittle.
-- [minor, judge] Admitted unknown key code is mintkey:invalid_agent_key, not mintkey:auth_required (spec gap) (criterion C-69f40519): The criterion text says admitted requests answer 401 mintkey:auth_required. Answer Q-001 settles this as mintkey:invalid_agent_key, and the code and test follow that answer.
-- [major, feedback] FB-005 not addressed: Not confirmable in this part: agent_services.py replaces session.commit() with session.rollback() ...: Judged not addressed: Not confirmable in this part: agent_services.py replaces session.commit() with session.rollback() before the target check, but the real-AsyncSession test and deps.py are in other parts. Read and reproduced with the same session pattern: the update path calls session.commit() inside the request session's begin() block (agent_services.py ~467) and then runs set_tenant_context (~473); SQLAlchemy 2.1 refuses a statement after that commit (InvalidRequestError: Can't operate on closed transaction inside context manager), so the route answers 500. The unit tests use a fake sessi...
-- [major, feedback] FB-006 not addressed: Not confirmable in this part: agent_principal.py takes the slot via capacity.acquire() before open...: Judged not addressed: Not confirmable in this part: agent_principal.py takes the slot via capacity.acquire() before opening a session, but internal.py and the burst test are in part 3. Ran with stubbed sessions: 20 concurrent unknown well-formed keys, 4 slots, 0.3 s per verify gave 0 answers 503 and 20 answers 401 in 1.57 s, so 16 waited for a slot. The capacity check (agent_principal.py ~161-165) happens before a database session is opened and two statements run, and the slot is taken later (internal.py ~94-97), so a burst passes the check and then waits.
-
-## Fix unit
-
-Escalated: feedback round limit reached (6)
-
-## Feedback
-
-- FB-005: not addressed: Not confirmable in this part: agent_services.py replaces session.commit() with session.rollback() before the target check, but the real-AsyncSession test and deps.py are in other parts.
-- FB-006: not addressed: Not confirmable in this part: agent_principal.py takes the slot via capacity.acquire() before opening a session, but internal.py and the burst test are in part 3.
+- [minor, judge] undeclared file-level noqa E402: test_agent_routes_isolation.py and test_agent_credential.py use a file-level `# ruff: noqa: E402` that is not in the declared suppressions list.
+- [minor, judge] get_db_session no longer wraps the request in session.begin() (spec gap) (criterion C-601d98f1): deps.py now commits in the generator's exit code instead of a begin() block. This is shared by all routes. The change is not covered by any criterion shown here.
+- [minor, judge] The update route ends the request transaction with a rollback while waiting on the resolver (spec gap) (criterion C-601d98f1): When a URL changes, the route rolls back, runs the target check, then re-locks and re-reads the row. Another writer could change the row between the two reads. The code re-derives the change after the second lock, so this is handled. The behaviour is not pinned by any scenario of the specification.
 
 ## New tests (red then green, `task.red_ok` in the ledger)
 
