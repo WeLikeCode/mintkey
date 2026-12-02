@@ -126,3 +126,5 @@
 {"actor":"agent","at":"2026-12-02T19:37:36Z","by":"the+github@ciprianiacobescu.com","extend":{},"harness_version":"0.4.62","marker":"CLAUDECODE","reason":"The escalated unit agent-service-routes was retried for one more feedback round (FB-005, FB-006); the plan goes on.","type":"plan.resumed"}
 {"at":"2026-12-02T19:39:29Z","attempt":1,"cost_usd":31.837434,"runs":8,"type":"plan.charged","unit":"openspec:agent-service-routes"}
 {"at":"2026-12-02T19:39:29Z","run":"r-20261202T1939Z-74d1","type":"unit.dispatched","unit":"openspec:agent-service-routes"}
+{"at":"2026-12-02T20:31:02Z","attempt":1,"cost_usd":33.413947,"runs":9,"type":"plan.charged","unit":"openspec:agent-service-routes"}
+{"at":"2026-12-02T20:31:02Z","run":"r-20261202T2030Z-d8ac","type":"unit.dispatched","unit":"openspec:agent-service-routes"}
