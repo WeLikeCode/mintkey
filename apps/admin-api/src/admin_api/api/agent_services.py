@@ -464,7 +464,12 @@ async def _update_agent_service(
     if "base_url" in changed or "openapi_url" in changed:
         # The resolver may be slow: end this transaction, which releases the
         # row lock and the pooled connection, before waiting on it (FB-002).
-        await session.commit()
+        # Roll it back, not forward: nothing has been written yet, and a
+        # commit here would close the request transaction that get_db_session
+        # owns (FB-005). The tenant context and the lock are re-established
+        # below, and all writes then land in the one transaction that
+        # get_db_session commits when the response is ready.
+        await session.rollback()
         if "base_url" in changed and body.base_url is not None:
             await _check_target(body.base_url, "base_url")
         if "openapi_url" in changed and body.openapi_url is not None:
@@ -547,7 +552,7 @@ async def _update_agent_service(
         )
 
     await audit_emit(
-        session=session,
+        session,
         tenant_id=principal.tenant_id,
         event_type="service.updated",
         actor_id=principal.agent_id,
@@ -559,7 +564,7 @@ async def _update_agent_service(
 
     if credential_cleared:
         await audit_emit(
-            session=session,
+            session,
             tenant_id=principal.tenant_id,
             event_type="service.credential.cleared",
             actor_id=principal.agent_id,
