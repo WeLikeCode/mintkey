@@ -14,6 +14,8 @@ verification round, turns them into a fix unit and checks that each one was addr
 | FB-002 | addressed | behaviour |  | The target check of an agent-supplied URL is bounded in time and holds no database connection |
 | FB-003 | addressed | behaviour |  | service.credential.set matches its schema |
 | FB-004 | addressed | behaviour |  | Invalid field values answer 422, never 500 or a silent 200 |
+| FB-005 | submitted | behaviour |  | A PATCH that changes a service's target answers 200 and stores the change |
+| FB-006 | submitted | behaviour |  | Requests beyond the agent routes' key-check capacity are refused at once |
 <!-- l4:feedback-index:end -->
 
 ---
@@ -95,3 +97,41 @@ Today an over-long display_name reaches the database and raises a DataError (500
 ### Outcome
 <!-- written by the harness -->
 Addressed in round 8 at 6f5fce5fef: agent_services.py _check_display_name (1-256) and _refuse_null validators
+
+---
+
+## FB-005: A PATCH that changes a service's target answers 200 and stores the change
+
+- **Status:** submitted
+- **Kind:** behaviour
+- **Lesson:** no
+- **By:** CiprianSpot, 2026-12-02T19:25:40Z
+
+### Feedback
+Read and reproduced with the same session pattern: the update path calls session.commit() inside the request session's begin() block (agent_services.py ~467) and then runs set_tenant_context (~473); SQLAlchemy 2.1 refuses a statement after that commit (InvalidRequestError: Can't operate on closed transaction inside context manager), so the route answers 500. The unit tests use a fake session whose commit() only counts.
+
+### When / Then
+- **When:** an agent PATCHes a service it owns with a changed base_url or openapi_url, with the route's request session opened as get_db_session opens it (one transaction begun for the request)
+- **Then:** the answer is 200 with the updated service, and the update, the clear of a stored credential when the target changed, and the audit events are stored together in one transaction; a test drives this path through a real AsyncSession that begins its transaction the way get_db_session does, not only a fake session
+
+### Outcome
+<!-- written by the harness -->
+
+---
+
+## FB-006: Requests beyond the agent routes' key-check capacity are refused at once
+
+- **Status:** submitted
+- **Kind:** behaviour
+- **Lesson:** no
+- **By:** CiprianSpot, 2026-12-02T19:25:40Z
+
+### Feedback
+Ran with stubbed sessions: 20 concurrent unknown well-formed keys, 4 slots, 0.3 s per verify gave 0 answers 503 and 20 answers 401 in 1.57 s, so 16 waited for a slot. The capacity check (agent_principal.py ~161-165) happens before a database session is opened and two statements run, and the slot is taken later (internal.py ~94-97), so a burst passes the check and then waits.
+
+### When / Then
+- **When:** more requests with well-formed but unknown agent keys reach /v1/agent/ at the same time than the agent routes' verification capacity
+- **Then:** each request that finds the capacity in use answers 503 mintkey:auth_unavailable without waiting for a slot, and holds no database connection while it is refused; requests within the capacity answer 401 mintkey:auth_required as now
+
+### Outcome
+<!-- written by the harness -->
