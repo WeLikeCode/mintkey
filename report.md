@@ -2,12 +2,12 @@
 
 - Status: stopped
 - Repository: https://github.com/WeLikeCode/mintkey
-- Target: staging at 128a5a77e2907c2a6a03faffcb462d2c4528e5ae
+- Target: staging at 1b32274d37ef4dc97d4639fb1e8d9793aab734c8
 - Merge: human
 - Activated by: the+github@ciprianiacobescu.com (agent: CLAUDECODE)
 - No promotion target is set. Promotion was not performed.
-- Written: 2026-11-28T02:47:32Z
-- Stopped: limit_cost: $80.68 spent of $80.00
+- Written: 2026-12-02T19:30:20Z
+- Stopped: unit_escalated (openspec:agent-service-routes): feedback round limit reached (5)
 
 ## Units
 
@@ -65,7 +65,7 @@
 - Pull request: <forge>/WeLikeCode/mintkey/pull/467
 - Merge commit: none
 - Post-merge check: not run
-- Usage: $27.91, 5 run(s), 1 attempt(s)
+- Usage: $31.84, 7 run(s), 1 attempt(s)
 - Delegate decisions:
   - agent-service-routes-fix-1/Q-001 (ambiguous): answer by the delegate (claude-fable-5-1 via claude-code), $1.34
   - Q-001 (technical): escalated by the delegate (claude-fable-5-1 via claude-code), $1.05: the answer would unfreeze tests/acceptance/openapi_snapshot.json of task 6.1 (delegate.unfreeze is false)
@@ -104,6 +104,6 @@
 
 ## Usage
 
-- Cost: $80.68
+- Cost: $84.61
 - Of which the readiness review: $13.32
-- Runs that dispatched a unit: 35
+- Runs that dispatched a unit: 37
