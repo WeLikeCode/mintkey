@@ -185,3 +185,7 @@
 {"at":"2026-12-03T20:17:29Z","run":"r-20261203T2017Z-abdf","type":"unit.dispatched","unit":"openspec:agent-access-requests"}
 {"at":"2026-12-03T21:10:24Z","attempt":1,"cost_usd":15.974359,"runs":11,"type":"plan.charged","unit":"openspec:agent-access-requests"}
 {"at":"2026-12-03T21:10:24Z","run":"r-20261203T2110Z-47b6","type":"unit.dispatched","unit":"openspec:agent-access-requests"}
+{"at":"2026-12-03T21:33:58Z","by":"person","merge_commit":"b56d2c2b8c14dd34b9896402a848a07441c4d748","pr":"<forge>/WeLikeCode/mintkey/pull/482","type":"unit.merged","unit":"openspec:agent-access-requests"}
+{"at":"2026-12-03T21:33:58Z","detail":"13 gate(s) passed; skipped (not configured): build, e2e","profile":"all","revision":"b56d2c2b8c14dd34b9896402a848a07441c4d748","status":"pass","type":"unit.postcheck","unit":"openspec:agent-access-requests"}
+{"at":"2026-12-03T21:33:58Z","revision":"b56d2c2b8c14dd34b9896402a848a07441c4d748","type":"unit.integrated","unit":"openspec:agent-access-requests"}
+{"at":"2026-12-03T21:33:58Z","attempt":1,"cost_usd":15.974359,"runs":11,"type":"plan.charged","unit":"openspec:agent-access-requests"}
