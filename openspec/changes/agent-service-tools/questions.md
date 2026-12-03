@@ -11,7 +11,7 @@ Do not change question IDs. Commit and push to the l4/… branch to resume the r
 <!-- l4:index:start -->
 | ID | Status | Blocking | Kind | Question |
 |----|--------|----------|------|----------|
-| Q-001 | open | 2.1 | technical | apps/mcp-server/tests/test_service_publishing_tools.py:570 (also 496, 502, 530, 538, 546): REST POST calls send no agent key yet expect forwarding |
+| Q-001 | answered | 2.1 | technical | apps/mcp-server/tests/test_service_publishing_tools.py:570 (also 496, 502, 530, 538, 546): REST POST calls send no agent key yet expect forwarding |
 <!-- l4:index:end -->
 
 ---
