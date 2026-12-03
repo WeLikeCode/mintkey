@@ -20,7 +20,7 @@ Do not change question IDs. Commit and push to the l4/… branch to resume the r
 
 ## Q-001: Scenarios "the contract lists the tools" and "the contract lists the tools" conflict
 
-- **Status:** open
+- **Status:** answered
 - **Blocking tasks:** 1.1, 2.1, 3.1, 3.2, 4.1, 4.2, 4.3, 5.1
 - **Kind:** ambiguous
 - **Asked:** intake lint (L4-ODD-004)
@@ -38,11 +38,12 @@ Which behaviour is wanted? Answer below and set Status to answered. If one scena
 
 ### Answer
 <!-- write below this line -->
+Both scenarios hold; they do not conflict. Each checks different entries of the same file: this change's scenario checks its five access-request tools, and the agent-service-tools scenario checks the four service tools that are already in tools.yaml. After this change tools.yaml lists all nine tools, each with its own role and input schema. Keep both scenarios unchanged; nothing is deleted. Answered by the repository owner's delegate.
 ---
 
 ## Q-002: Scenarios "the contract lists them" and "the contract lists it" conflict
 
-- **Status:** open
+- **Status:** answered
 - **Blocking tasks:** 1.1, 2.1, 3.1, 3.2, 4.1, 4.2, 4.3, 5.1
 - **Kind:** ambiguous
 - **Asked:** intake lint (L4-ODD-004)
@@ -60,11 +61,12 @@ Which behaviour is wanted? Answer below and set Status to answered. If one scena
 
 ### Answer
 <!-- write below this line -->
+Both scenarios hold; they do not conflict. Each checks different definitions in the same audit-event schema: this change's scenario checks its five access-request event definitions, and the agent-principal scenario checks the agent.operation.denied definition that is already there. After this change the schema holds all of them. Keep both scenarios unchanged; nothing is deleted. Answered by the repository owner's delegate.
 ---
 
 ## Q-003: Scenarios "the contract lists them" and "the contract lists them" conflict
 
-- **Status:** open
+- **Status:** answered
 - **Blocking tasks:** 1.1, 2.1, 3.1, 3.2, 4.1, 4.2, 4.3, 5.1
 - **Kind:** ambiguous
 - **Asked:** intake lint (L4-ODD-004)
@@ -82,3 +84,4 @@ Which behaviour is wanted? Answer below and set Status to answered. If one scena
 
 ### Answer
 <!-- write below this line -->
+Both scenarios hold; they do not conflict. Each checks different definitions in the same audit-event schema: this change's scenario checks its five access-request event definitions, and the agent-service-credential scenario checks the two service credential event definitions and owner_agent_id that are already there. After this change the schema holds all of them. Keep both scenarios unchanged; nothing is deleted. Answered by the repository owner's delegate.
