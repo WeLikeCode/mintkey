@@ -175,3 +175,4 @@
 {"at":"2026-12-03T17:20:37Z","run":"r-20261203T1720Z-17a8","type":"unit.dispatched","unit":"openspec:agent-access-requests"}
 {"at":"2026-12-03T18:43:12Z","attempt":1,"cost_usd":7.232716,"runs":8,"type":"plan.charged","unit":"openspec:agent-access-requests"}
 {"at":"2026-12-03T18:43:12Z","run":"r-20261203T1843Z-4fc0","type":"unit.dispatched","unit":"openspec:agent-access-requests"}
+{"at":"2026-12-03T19:41:58Z","detail":"awaiting_human: no new answers (open: Q-008) (escalated to a person: Q-008)","reason":"unit_awaiting_human","type":"plan.waiting","unit":"openspec:agent-access-requests"}
