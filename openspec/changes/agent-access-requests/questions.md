@@ -248,6 +248,7 @@ Take option 1: edit apps/mcp-server/tests/test_jsonrpc.py and, in test_tools_lis
 ## Q-009: tests/unit/admin_api/test_access_requests_decide.py:817 — blocked_grants assertion makes the gate fail (Q-006 answer not applied)
 
 - **Status:** open
+- **Escalated by:** the delegate (claude-fable-5-1 via claude-code): the answer would unfreeze tests/unit/admin_api/test_access_requests_decide.py of task 5.1 (delegate.unfreeze is false)
 - **Blocking tasks:** 5.1
 - **Kind:** technical
 - **Asked:** 2026-12-03T20:02Z by deepseek, run r-20261203T1945Z-c877, task 5.1
