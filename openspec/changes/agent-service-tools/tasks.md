@@ -9,14 +9,14 @@ names that must be absent), not equality with a fixed set.
 
 ## 1. The role registry
 
-- [ ] 1.1 Tests first, new file `apps/mcp-server/tests/test_roles_registry.py`, covering the three scenarios of "The role
+- [x] 1.1 Tests first, new file `apps/mcp-server/tests/test_roles_registry.py`, covering the three scenarios of "The role
   registry decides which tools an agent sees and may call" (a fake session records the `audit_emit` call patched at
   `mcp_server.policy.roles`). Red stubs `apps/mcp-server/src/mcp_server/policy/roles.py` with every name of the spec. Then
   fill it in.
 
 ## 2. The forwarding client and the tools
 
-- [ ] 2.1 Tests first, new file `apps/mcp-server/tests/test_service_publishing_tools.py`, covering the four scenarios of "The
+- [x] 2.1 Tests first, new file `apps/mcp-server/tests/test_service_publishing_tools.py`, covering the four scenarios of "The
   publisher tools reach admin-api with the caller's key" (JSON-RPC through `create_app()` and `httpx.ASGITransport` as
   `test_tools_list_trim.py` does; REST by the same client with `Authorization: Bearer mk_agent_x`, and once with only `X-API-Key: mk_agent_x`; the scenario
   "the key forms and a detail that never echoes a value" captures log records with `caplog`). Then add
@@ -31,6 +31,6 @@ names that must be absent), not equality with a fixed set.
 
 ## 3. The contract
 
-- [ ] 3.1 Tests first, new file `apps/mcp-server/tests/test_service_tools_contract.py` (`yaml.safe_load` of
+- [x] 3.1 Tests first, new file `apps/mcp-server/tests/test_service_tools_contract.py` (`yaml.safe_load` of
   `docs/architecture/contracts/mcp/tools.yaml`; the `TOOLS` list imported from `mcp_server.tools.jsonrpc`), covering the
   scenario of "The contract lists the four tools"; it fails before the change. Then add the four entries to the file.

@@ -1585,6 +1585,123 @@ tools:
       - code: "unavailable"
         message: "Vault Adapter or Postgres unreachable."
 
+  # =========================================================================
+  # Publisher service tools (agent-service-tools)
+  # ---------------------------------------------------------------------------
+  # The publisher role creates, updates and lists its own services and writes
+  # their credential. REST paths follow the /v1/tools/<name without mintkey_>
+  # convention; the MCP server forwards the caller's own agent key to the
+  # admin-api /v1/agent/services routes.
+  # =========================================================================
+
+  # =========================================================================
+  - name: "mintkey_service_create"
+    description: |
+      Create a service the calling publisher agent owns and can publish a
+      credential for.
+      REST: POST /v1/tools/service_create -> POST /v1/agent/services
+    x-mintkey-role: "publisher"
+    x-mintkey-status: "implemented"
+    input_schema:
+      $schema: "https://json-schema.org/draft/2020-12/schema"
+      type: object
+      additionalProperties: false
+      required: [name, base_url, auth_scheme]
+      properties:
+        name:
+          type: string
+        base_url:
+          type: string
+        auth_scheme:
+          type: string
+        display_name:
+          type: string
+        description:
+          type: string
+        openapi_url:
+          type: string
+    errors:
+      - code: "invalid_argument"
+        message: "A required argument is missing, an unknown argument was sent, or `service_id` is malformed."
+      - code: "unavailable"
+        message: "Admin API is unreachable or answered 5xx."
+
+  # =========================================================================
+  - name: "mintkey_service_update"
+    description: |
+      Update metadata on one of the calling publisher agent's services.
+      REST: POST /v1/tools/service_update -> PATCH /v1/agent/services/<service_id>
+    x-mintkey-role: "publisher"
+    x-mintkey-status: "implemented"
+    input_schema:
+      $schema: "https://json-schema.org/draft/2020-12/schema"
+      type: object
+      additionalProperties: false
+      required: [service_id]
+      properties:
+        service_id:
+          type: string
+        base_url:
+          type: string
+        auth_scheme:
+          type: string
+        display_name:
+          type: string
+        description:
+          type: string
+        openapi_url:
+          type: string
+    errors:
+      - code: "invalid_argument"
+        message: "A required argument is missing, an unknown argument was sent, or `service_id` is malformed."
+      - code: "unavailable"
+        message: "Admin API is unreachable or answered 5xx."
+
+  # =========================================================================
+  - name: "mintkey_service_set_credential"
+    description: |
+      Write the credential the calling publisher agent's service is called
+      with. The value is sensitive and is never echoed in a response or log.
+      REST: POST /v1/tools/service_set_credential -> PUT /v1/agent/services/<service_id>/credential
+    x-mintkey-role: "publisher"
+    x-mintkey-status: "implemented"
+    input_schema:
+      $schema: "https://json-schema.org/draft/2020-12/schema"
+      type: object
+      additionalProperties: false
+      required: [service_id, value]
+      properties:
+        service_id:
+          type: string
+        value:
+          type: string
+          x-mintkey-sensitive: true
+        header_name:
+          type: string
+        query_param:
+          type: string
+    errors:
+      - code: "invalid_argument"
+        message: "A required argument is missing, an unknown argument was sent, or `service_id` is malformed."
+      - code: "unavailable"
+        message: "Admin API is unreachable or answered 5xx."
+
+  # =========================================================================
+  - name: "mintkey_list_my_services"
+    description: |
+      List the services the calling publisher agent owns.
+      REST: GET /v1/tools/list_my_services -> GET /v1/agent/services
+    x-mintkey-role: "publisher"
+    x-mintkey-status: "implemented"
+    input_schema:
+      $schema: "https://json-schema.org/draft/2020-12/schema"
+      type: object
+      additionalProperties: false
+      properties: {}
+    errors:
+      - code: "unavailable"
+        message: "Admin API is unreachable or answered 5xx."
+
 # ---------------------------------------------------------------------------
 # Tenant or agent deletion mid-session (per ADR-0016.7)
 # ---------------------------------------------------------------------------
