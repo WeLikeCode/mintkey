@@ -191,3 +191,5 @@
 {"at":"2026-12-03T21:33:58Z","attempt":1,"cost_usd":15.974359,"runs":11,"type":"plan.charged","unit":"openspec:agent-access-requests"}
 {"at":"2026-12-03T21:36:13Z","attempt":1,"cost_usd":0.0,"runs":1,"type":"plan.charged","unit":"openspec:admin-ui-agent-governance"}
 {"at":"2026-12-03T21:36:13Z","run":"r-20261203T2136Z-d5a6","type":"unit.dispatched","unit":"openspec:admin-ui-agent-governance"}
+{"at":"2026-12-03T21:39:17Z","attempt":1,"cost_usd":1.646558,"runs":2,"type":"plan.charged","unit":"openspec:admin-ui-agent-governance"}
+{"at":"2026-12-03T21:39:17Z","run":"r-20261203T2139Z-28d7","type":"unit.dispatched","unit":"openspec:admin-ui-agent-governance"}
