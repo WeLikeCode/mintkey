@@ -60,6 +60,7 @@ No, not in this change. The proposal lists a picker for the new owner under Out 
 ## Q-003: apps/admin-ui/tests/test_services_governance.test.ts:22 — the signed-request mock removes signedFetch that apiWrite requires
 
 - **Status:** open
+- **Escalated by:** the delegate (claude-fable-5-1 via claude-code): the answer would unfreeze apps/admin-ui/tests/test_services_governance.test.ts of task 4.1 (delegate.unfreeze is false)
 - **Blocking tasks:** 4.1
 - **Kind:** technical
 - **Asked:** 2026-12-03T23:44Z by deepseek, run r-20261203T2139Z-28d7, task 4.1
