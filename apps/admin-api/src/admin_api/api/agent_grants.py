@@ -156,3 +156,22 @@ async def create_agent_grant(
         status_code=201 if record.created else 200,
         content=grant_view(record, now),
     )
+
+
+async def _revoke_agent_grant(
+    grant_id: str,
+    request: Request,
+    principal: AgentPrincipal = Depends(require_publisher_principal),
+    session: AsyncSession = Depends(get_db_session, scope="function"),
+) -> JSONResponse:
+    """Revoke one grant of an owned service (task 2.2; implemented below)."""
+    raise NotImplementedError
+
+
+async def _list_agent_grants(
+    request: Request,
+    principal: AgentPrincipal = Depends(require_publisher_principal),
+    session: AsyncSession = Depends(get_db_session, scope="function"),
+) -> JSONResponse:
+    """List the live grants of an owned service (task 2.2; implemented below)."""
+    raise NotImplementedError
