@@ -183,3 +183,5 @@
 {"at":"2026-12-03T20:17:27Z","by":"harness","reason":"the cause is gone: openspec:agent-access-requests is awaiting_human","type":"plan.resumed"}
 {"at":"2026-12-03T20:17:29Z","attempt":1,"cost_usd":9.399251,"runs":10,"type":"plan.charged","unit":"openspec:agent-access-requests"}
 {"at":"2026-12-03T20:17:29Z","run":"r-20261203T2017Z-abdf","type":"unit.dispatched","unit":"openspec:agent-access-requests"}
+{"at":"2026-12-03T21:10:24Z","attempt":1,"cost_usd":15.974359,"runs":11,"type":"plan.charged","unit":"openspec:agent-access-requests"}
+{"at":"2026-12-03T21:10:24Z","run":"r-20261203T2110Z-47b6","type":"unit.dispatched","unit":"openspec:agent-access-requests"}
