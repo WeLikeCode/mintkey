@@ -1,0 +1,210 @@
+{
+  "schema": "l4/evidence@1",
+  "holds": [],
+  "items": {},
+  "scope": {
+    "declared": [
+      "ADM/api/permissions.py",
+      "CL/004-services.yaml",
+      "MCP/tools/jsonrpc.py",
+      "MCP/tools/discovery.py",
+      "admin_api/api/agent.py",
+      "apps/admin-api/src/admin_api/api/agent.py",
+      "apps/mcp-server/src/mcp_server/tools/jsonrpc.py",
+      "apps/mcp-server/src/mcp_server/main.py",
+      "docs/architecture/contracts/mcp/tools.yaml",
+      "apps/admin-api/src/admin_api/api/agent_grants.py",
+      "apps/admin-api/src/admin_api/services/agent_grants.py",
+      "apps/mcp-server/src/mcp_server/tools/agent_forward.py",
+      "apps/mcp-server/src/mcp_server/tools/access_grants.py",
+      "tests/acceptance/openapi_snapshot.json",
+      "apps/admin-api",
+      "src/admin_api",
+      "apps/mcp-server",
+      "apps/mcp-server/tests/test_tools_list_trim.py",
+      "tests/unit/admin_api/test_agent_grants_service.py",
+      "tests/unit/admin_api/test_agent_grants_create.py",
+      "tests/unit/admin_api/test_agent_grants_revoke_list.py",
+      "tests/unit/admin_api/test_agent_grants_isolation.py",
+      "tests/unit/admin_api/test_agent_routes_isolation.py",
+      "apps/admin-api/src/admin_api/main.py",
+      "tests/unit/admin_api/test_agent_role_refusal.py",
+      "apps/mcp-server/tests/test_agent_forward.py",
+      "apps/mcp-server/tests/test_agent_grant_tools.py",
+      "apps/mcp-server/tests/test_jsonrpc.py",
+      "**/^[A-Za-z0-9_.:-]{1,64}$",
+      "**/service_publishing.py",
+      "**/main.py",
+      "module ADM",
+      "module CL",
+      "module MCP",
+      "module admin-api",
+      "module admin_api",
+      "module docs",
+      "module mcp-server",
+      "module tests",
+      "module tools"
+    ],
+    "skipped": false,
+    "note": "",
+    "holds": [],
+    "files": [
+      {
+        "path": "apps/admin-api/src/admin_api/api/agent.py",
+        "module": "admin-api",
+        "kind": "code",
+        "label": "relevant",
+        "reason": "named in the spec"
+      },
+      {
+        "path": "apps/admin-api/src/admin_api/api/agent_grants.py",
+        "module": "admin-api",
+        "kind": "code",
+        "label": "relevant",
+        "reason": "named in the spec"
+      },
+      {
+        "path": "apps/admin-api/src/admin_api/services/agent_grants.py",
+        "module": "admin-api",
+        "kind": "code",
+        "label": "relevant",
+        "reason": "named in the spec"
+      },
+      {
+        "path": "apps/admin-api/src/admin_api/services/agent_publishing.py",
+        "module": "admin-api",
+        "kind": "code",
+        "label": "relevant",
+        "reason": "named in the spec"
+      },
+      {
+        "path": "apps/mcp-server/src/mcp_server/main.py",
+        "module": "mcp-server",
+        "kind": "code",
+        "label": "relevant",
+        "reason": "named in the spec"
+      },
+      {
+        "path": "apps/mcp-server/src/mcp_server/tools/access_grants.py",
+        "module": "mcp-server",
+        "kind": "code",
+        "label": "relevant",
+        "reason": "named in the spec"
+      },
+      {
+        "path": "apps/mcp-server/src/mcp_server/tools/agent_forward.py",
+        "module": "mcp-server",
+        "kind": "code",
+        "label": "relevant",
+        "reason": "named in the spec"
+      },
+      {
+        "path": "apps/mcp-server/src/mcp_server/tools/jsonrpc.py",
+        "module": "mcp-server",
+        "kind": "code",
+        "label": "relevant",
+        "reason": "named in the spec"
+      },
+      {
+        "path": "apps/mcp-server/tests/test_agent_forward.py",
+        "module": null,
+        "kind": "test",
+        "label": "relevant",
+        "reason": "new test file"
+      },
+      {
+        "path": "apps/mcp-server/tests/test_agent_grant_tools.py",
+        "module": null,
+        "kind": "test",
+        "label": "relevant",
+        "reason": "new test file"
+      },
+      {
+        "path": "apps/mcp-server/tests/test_tools_list_trim.py",
+        "module": null,
+        "kind": "test",
+        "label": "relevant",
+        "reason": "named in the spec"
+      },
+      {
+        "path": "docs/architecture/contracts/mcp/tools.yaml",
+        "module": null,
+        "kind": "exempt",
+        "label": null,
+        "reason": "exempt: harness, spec or documentation path"
+      },
+      {
+        "path": "openspec/changes/agent-granted-access/.l4/ledger/r-20261203T0322Z-04ba.jsonl",
+        "module": null,
+        "kind": "exempt",
+        "label": null,
+        "reason": "exempt: harness, spec or documentation path"
+      },
+      {
+        "path": "openspec/changes/agent-granted-access/.l4/ledger/r-20261203T0326Z-0fbb.jsonl",
+        "module": null,
+        "kind": "exempt",
+        "label": null,
+        "reason": "exempt: harness, spec or documentation path"
+      },
+      {
+        "path": "openspec/changes/agent-granted-access/.l4/ledger/r-20261203T0552Z-eff6.jsonl",
+        "module": null,
+        "kind": "exempt",
+        "label": null,
+        "reason": "exempt: harness, spec or documentation path"
+      },
+      {
+        "path": "openspec/changes/agent-granted-access/.l4/ledger/r-20261203T0817Z-867d.jsonl",
+        "module": null,
+        "kind": "exempt",
+        "label": null,
+        "reason": "exempt: harness, spec or documentation path"
+      },
+      {
+        "path": "openspec/changes/agent-granted-access/questions.md",
+        "module": null,
+        "kind": "exempt",
+        "label": null,
+        "reason": "exempt: harness, spec or documentation path"
+      },
+      {
+        "path": "openspec/changes/agent-granted-access/tasks.md",
+        "module": null,
+        "kind": "exempt",
+        "label": null,
+        "reason": "exempt: harness, spec or documentation path"
+      },
+      {
+        "path": "tests/unit/admin_api/test_agent_grants_create.py",
+        "module": null,
+        "kind": "test",
+        "label": "relevant",
+        "reason": "new test file"
+      },
+      {
+        "path": "tests/unit/admin_api/test_agent_grants_isolation.py",
+        "module": null,
+        "kind": "test",
+        "label": "relevant",
+        "reason": "new test file"
+      },
+      {
+        "path": "tests/unit/admin_api/test_agent_grants_revoke_list.py",
+        "module": null,
+        "kind": "test",
+        "label": "relevant",
+        "reason": "new test file"
+      },
+      {
+        "path": "tests/unit/admin_api/test_agent_grants_service.py",
+        "module": null,
+        "kind": "test",
+        "label": "relevant",
+        "reason": "new test file"
+      }
+    ]
+  },
+  "diff_coverage": null,
+  "tests_ran": null
+}

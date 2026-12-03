@@ -12,6 +12,7 @@ from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
 
 from mcp_server.auth.agent_key import agent_key_from_request, validate_agent_key
+from mcp_server.tools.access_grants import router as access_grants_router
 from mcp_server.tools.bootstrap import router as bootstrap_router
 from mcp_server.tools.discovery import router as discovery_router
 from mcp_server.tools.email_delete_email import router as email_delete_email_router
@@ -146,6 +147,8 @@ def create_app() -> FastAPI:
     app.include_router(secret_delete_router)
     # Publisher service tools (agent-service-tools)
     app.include_router(service_publishing_router)
+    # Publisher grant tools (agent-granted-access)
+    app.include_router(access_grants_router)
     return app
 
 

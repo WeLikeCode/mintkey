@@ -1702,6 +1702,98 @@ tools:
       - code: "unavailable"
         message: "Admin API is unreachable or answered 5xx."
 
+  # =========================================================================
+  # Publisher grant tools (agent-granted-access)
+  # ---------------------------------------------------------------------------
+  # The publisher role gives, revokes and lists time-boxed grants on the
+  # services it owns. REST paths follow the /v1/tools/<name without mintkey_>
+  # convention; the MCP server forwards the caller's own agent key to the
+  # admin-api /v1/agent/grants routes.
+  # =========================================================================
+
+  # =========================================================================
+  - name: "mintkey_grant_access"
+    description: |
+      Give another agent of your tenant time-boxed access to a service you own.
+      REST: POST /v1/tools/grant_access -> POST /v1/agent/grants
+    x-mintkey-role: "publisher"
+    x-mintkey-status: "implemented"
+    input_schema:
+      $schema: "https://json-schema.org/draft/2020-12/schema"
+      type: object
+      additionalProperties: false
+      required: [service_id, agent_id, ttl_seconds]
+      properties:
+        service_id:
+          type: string
+        agent_id:
+          type: string
+        ttl_seconds:
+          type: integer
+        action:
+          type: string
+        constraints:
+          type: object
+          additionalProperties: false
+          properties:
+            rate_limit:
+              type: object
+            time_window:
+              type: object
+            request_path_prefix:
+              type: object
+            source_ip_allowlist:
+              type: object
+            budget:
+              type: object
+    errors:
+      - code: "invalid_argument"
+        message: "A required argument is missing, an unknown argument was sent, or an argument is malformed."
+      - code: "unavailable"
+        message: "Admin API is unreachable or answered 5xx."
+
+  # =========================================================================
+  - name: "mintkey_revoke_access"
+    description: |
+      Revoke a grant on a service you own.
+      REST: POST /v1/tools/revoke_access -> POST /v1/agent/grants/<grant_id>/revoke
+    x-mintkey-role: "publisher"
+    x-mintkey-status: "implemented"
+    input_schema:
+      $schema: "https://json-schema.org/draft/2020-12/schema"
+      type: object
+      additionalProperties: false
+      required: [grant_id]
+      properties:
+        grant_id:
+          type: string
+    errors:
+      - code: "invalid_argument"
+        message: "A required argument is missing, an unknown argument was sent, or `grant_id` is malformed."
+      - code: "unavailable"
+        message: "Admin API is unreachable or answered 5xx."
+
+  # =========================================================================
+  - name: "mintkey_list_service_grants"
+    description: |
+      List the live grants of a service you own.
+      REST: GET /v1/tools/list_service_grants -> GET /v1/agent/grants?service_id=<id>
+    x-mintkey-role: "publisher"
+    x-mintkey-status: "implemented"
+    input_schema:
+      $schema: "https://json-schema.org/draft/2020-12/schema"
+      type: object
+      additionalProperties: false
+      required: [service_id]
+      properties:
+        service_id:
+          type: string
+    errors:
+      - code: "invalid_argument"
+        message: "A required argument is missing, an unknown argument was sent, or `service_id` is malformed."
+      - code: "unavailable"
+        message: "Admin API is unreachable or answered 5xx."
+
 # ---------------------------------------------------------------------------
 # Tenant or agent deletion mid-session (per ADR-0016.7)
 # ---------------------------------------------------------------------------
