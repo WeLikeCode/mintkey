@@ -20,7 +20,7 @@ Do not change question IDs. Commit and push to the l4/… branch to resume the r
 | Q-007 | answered | 4.3 | technical | tests/unit/admin_api/test_access_requests_isolation.py:266 — the snapshot fixture lacks the access_requests entry task 4.3 authorises adding |
 | Q-008 | answered | 5.1 | technical | apps/mcp-server/tests/test_jsonrpc.py:329 — test_tools_list_tool_names asserts a consumer has exactly the old ten tools |
 | Q-009 | answered | 5.1 | technical | tests/unit/admin_api/test_access_requests_decide.py:817 — blocked_grants assertion makes the gate fail (Q-006 answer not applied) |
-| Q-010 | open | none | verdict | Criterion C-dc1b1546 (agent-access-request-routes › The operator request routes › list and get): accept as satisfied? |
+| Q-010 | answered | none | verdict | Criterion C-dc1b1546 (agent-access-request-routes › The operator request routes › list and get): accept as satisfied? |
 <!-- l4:index:end -->
 
 ---
@@ -274,7 +274,8 @@ Take option 1: edit tests/unit/admin_api/test_access_requests_decide.py and, in 
 
 ## Q-010: Criterion C-dc1b1546 (agent-access-request-routes › The operator request routes › list and get): accept as satisfied?
 
-- **Status:** open
+- **Status:** answered
+- **Answered by:** the delegate (claude-fable-5-1 via claude-code)
 - **Blocking tasks:** none
 - **Kind:** verdict
 - **Asked:** round 2, verifier
@@ -305,3 +306,4 @@ To set the check the fix must pass, end the reason with one sentence WHEN <the s
 
 ### Answer
 <!-- write below this line -->
+accept The criterion is satisfied. The list handler checks the status, service_id, requester_agent_id and owner_agent_id filters, then calls set_tenant_context(session, tenant_id) with the path's tenant and only then list_access_requests; the get handler decodes the areq id, calls set_tenant_context(session, tenant_id) and then get_access_request; set_tenant_context runs one statement binding the tenant id. The tracing test drives all eight calls of the scenario and asserts each answer and binding: 200 with the views and tenant, status pending and the decoded owner agent id bound; 422 validation_failed for status weird; 422 invalid_id with field service_id for svc_xyz and for the slug payments, with no service call; 200 with the svc wire id bound as service_ref for a decodable id; 200 with status None for all; 200 with the view and the decoded request id for a known id; 404 not_found for an unknown one. Its ordering helper checks only that a statement preceded each service call, and since the service functions are patched the only statement a handler can run is the one of set_tenant_context, which the code binds to the path tenant; the judge's minor remark concerns the strength of that helper, not a defect of the routes. The lint excerpt about an unused APIRouter import at line 12 does not match the current module, which imports APIRouter at line 19 and uses it at line 37.
