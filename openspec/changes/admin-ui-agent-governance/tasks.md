@@ -20,7 +20,7 @@ response, context)` with `context.currentAdmin` `{operatorId: "op_123", tenantId
   of the spec (`AGENT_ROLE_VALUES` is already filled). Then fill it in; `credentialLabel` calls `getCredentialStatus` of
   `apps/admin-ui/src/lib/credential-status.ts` and does not copy its strings.
 
-- [ ] 1.2 Tests first, new file `apps/admin-ui/tests/test_governance_bff.test.ts` (`vi.stubGlobal("fetch", ...)`), covering the
+- [x] 1.2 Tests first, new file `apps/admin-ui/tests/test_governance_bff.test.ts` (`vi.stubGlobal("fetch", ...)`), covering the
   two scenarios of "One server-side read gathers an agent's governance data"; red stubs
   `apps/admin-ui/src/lib/governance-bff.ts`. Then fill it in (the five requests run with `Promise.all`).
 
