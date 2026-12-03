@@ -177,3 +177,5 @@
 {"at":"2026-12-03T18:43:12Z","run":"r-20261203T1843Z-4fc0","type":"unit.dispatched","unit":"openspec:agent-access-requests"}
 {"at":"2026-12-03T19:41:58Z","detail":"awaiting_human: no new answers (open: Q-008) (escalated to a person: Q-008)","reason":"unit_awaiting_human","type":"plan.waiting","unit":"openspec:agent-access-requests"}
 {"at":"2026-12-03T19:45:55Z","by":"harness","reason":"the cause is gone: openspec:agent-access-requests is awaiting_human","type":"plan.resumed"}
+{"at":"2026-12-03T19:45:57Z","attempt":1,"cost_usd":8.393176,"runs":9,"type":"plan.charged","unit":"openspec:agent-access-requests"}
+{"at":"2026-12-03T19:45:57Z","run":"r-20261203T1945Z-c877","type":"unit.dispatched","unit":"openspec:agent-access-requests"}
