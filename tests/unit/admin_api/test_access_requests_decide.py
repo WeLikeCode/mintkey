@@ -171,6 +171,8 @@ def _install_write_grant(
         grantor: Any,
         now: Any = None,
     ) -> GrantRecord:
+        if exc is not None:
+            raise exc
         calls.append(
             {
                 "tenant_id": tenant_id,
@@ -183,8 +185,6 @@ def _install_write_grant(
                 "now": now,
             }
         )
-        if exc is not None:
-            raise exc
         assert record is not None, "the test must give a record to return"
         return record
 

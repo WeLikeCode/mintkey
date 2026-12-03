@@ -80,7 +80,7 @@ MCP tests patch `validate_agent_key` in `mcp_server.main` and `mcp_server.tools.
 
 ## 5. The tools
 
-- [ ] 5.1 Tests first, new file `apps/mcp-server/tests/test_access_request_tools.py`, covering the five scenarios of "The
+- [x] 5.1 Tests first, new file `apps/mcp-server/tests/test_access_request_tools.py`, covering the five scenarios of "The
   request tools reach the routes with the caller's key" (JSON-RPC through `create_app()` and `httpx.ASGITransport`; REST by
   the same client with `Authorization: Bearer mk_agent_x`; `tools.yaml` through `yaml.safe_load`). In the existing
   `apps/mcp-server/tests/test_jsonrpc.py` the tests `test_tools_list_with_auth_returns_tools` and `test_tools_list_count_is_10`

@@ -1794,6 +1794,132 @@ tools:
       - code: "unavailable"
         message: "Admin API is unreachable or answered 5xx."
 
+  # =========================================================================
+  # Access-request tools (agent-access-requests)
+  # ---------------------------------------------------------------------------
+  # Every agent asks, lists and cancels its own requests; a publisher lists
+  # and decides the requests for the services it owns. REST paths follow the
+  # /v1/tools/<name without mintkey_> convention; the MCP server forwards the
+  # caller's own agent key to the admin-api /v1/agent routes.
+  # =========================================================================
+
+  # =========================================================================
+  - name: "mintkey_request_access"
+    description: |
+      Ask a service owner for time-boxed access to one of its services.
+      REST: POST /v1/tools/request_access -> POST /v1/agent/access-requests
+    x-mintkey-role: "consumer"
+    x-mintkey-status: "implemented"
+    input_schema:
+      $schema: "https://json-schema.org/draft/2020-12/schema"
+      type: object
+      additionalProperties: false
+      required: [service_id, ttl_seconds]
+      properties:
+        service_id:
+          type: string
+        ttl_seconds:
+          type: integer
+        action:
+          type: string
+        reason:
+          type: string
+    errors:
+      - code: "invalid_argument"
+        message: "A required argument is missing, an unknown argument was sent, or an argument is malformed."
+      - code: "unavailable"
+        message: "Admin API is unreachable or answered 5xx."
+
+  # =========================================================================
+  - name: "mintkey_list_my_access_requests"
+    description: |
+      List the access requests the calling agent made.
+      REST: GET /v1/tools/list_my_access_requests -> GET /v1/agent/access-requests
+    x-mintkey-role: "consumer"
+    x-mintkey-status: "implemented"
+    input_schema:
+      $schema: "https://json-schema.org/draft/2020-12/schema"
+      type: object
+      additionalProperties: false
+      properties:
+        status:
+          type: string
+    errors:
+      - code: "invalid_argument"
+        message: "An unknown argument was sent or `status` is not a known status."
+      - code: "unavailable"
+        message: "Admin API is unreachable or answered 5xx."
+
+  # =========================================================================
+  - name: "mintkey_cancel_access_request"
+    description: |
+      Cancel one of the calling agent's pending access requests.
+      REST: POST /v1/tools/cancel_access_request -> POST /v1/agent/access-requests/<id>/cancel
+    x-mintkey-role: "consumer"
+    x-mintkey-status: "implemented"
+    input_schema:
+      $schema: "https://json-schema.org/draft/2020-12/schema"
+      type: object
+      additionalProperties: false
+      required: [request_id]
+      properties:
+        request_id:
+          type: string
+    errors:
+      - code: "invalid_argument"
+        message: "A required argument is missing, an unknown argument was sent, or `request_id` is malformed."
+      - code: "unavailable"
+        message: "Admin API is unreachable or answered 5xx."
+
+  # =========================================================================
+  - name: "mintkey_list_incoming_access_requests"
+    description: |
+      List the access requests for the services the calling publisher owns.
+      REST: GET /v1/tools/list_incoming_access_requests -> GET /v1/agent/incoming-access-requests
+    x-mintkey-role: "publisher"
+    x-mintkey-status: "implemented"
+    input_schema:
+      $schema: "https://json-schema.org/draft/2020-12/schema"
+      type: object
+      additionalProperties: false
+      properties:
+        status:
+          type: string
+        service_id:
+          type: string
+    errors:
+      - code: "invalid_argument"
+        message: "An unknown argument was sent or an argument is malformed."
+      - code: "unavailable"
+        message: "Admin API is unreachable or answered 5xx."
+
+  # =========================================================================
+  - name: "mintkey_decide_access_request"
+    description: |
+      Approve or deny an access request for a service the calling publisher owns.
+      REST: POST /v1/tools/decide_access_request -> POST /v1/agent/incoming-access-requests/<id>/decision
+    x-mintkey-role: "publisher"
+    x-mintkey-status: "implemented"
+    input_schema:
+      $schema: "https://json-schema.org/draft/2020-12/schema"
+      type: object
+      additionalProperties: false
+      required: [request_id, decision]
+      properties:
+        request_id:
+          type: string
+        decision:
+          type: string
+        ttl_seconds:
+          type: integer
+        note:
+          type: string
+    errors:
+      - code: "invalid_argument"
+        message: "A required argument is missing, an unknown argument was sent, or an argument is malformed."
+      - code: "unavailable"
+        message: "Admin API is unreachable or answered 5xx."
+
 # ---------------------------------------------------------------------------
 # Tenant or agent deletion mid-session (per ADR-0016.7)
 # ---------------------------------------------------------------------------

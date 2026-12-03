@@ -325,6 +325,10 @@ def test_tools_list_tool_names():
         "secret_get",
         "secret_list",
         "secret_delete",
+        # Access-request tools (agent-access-requests)
+        "mintkey_request_access",
+        "mintkey_list_my_access_requests",
+        "mintkey_cancel_access_request",
     }
     assert names == expected, f"Tool name mismatch. Got: {names}"
 
