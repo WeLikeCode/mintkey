@@ -1,0 +1,15 @@
+{
+  "confirmed_at": "2026-12-03T03:21:12Z",
+  "integrated_revision": "e0ea168576c2e3eb8cc206a5563ad4b27173b479",
+  "merge_commit": "e0ea168576c2e3eb8cc206a5563ad4b27173b479",
+  "plan_digest": "04a35d5f4509a2d9",
+  "plan_id": "agent-governance",
+  "postcheck": "pass",
+  "pr": "<forge>/WeLikeCode/mintkey/pull/478",
+  "receipt_id": "agent-governance/openspec:agent-service-tools/1",
+  "repository": "https://github.com/WeLikeCode/mintkey",
+  "reviewed_head": null,
+  "spec_digest": "14476cdb8d267924",
+  "target": "staging",
+  "unit_id": "openspec:agent-service-tools"
+}

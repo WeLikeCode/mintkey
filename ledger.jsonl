@@ -143,3 +143,7 @@
 {"at":"2026-12-03T00:28:33Z","run":"r-20261203T0028Z-0a68","type":"unit.dispatched","unit":"openspec:agent-service-tools"}
 {"at":"2026-12-03T02:35:31Z","attempt":1,"cost_usd":2.169855,"runs":3,"type":"plan.charged","unit":"openspec:agent-service-tools"}
 {"at":"2026-12-03T02:35:31Z","run":"r-20261203T0235Z-cebe","type":"unit.dispatched","unit":"openspec:agent-service-tools"}
+{"at":"2026-12-03T03:21:12Z","by":"person","merge_commit":"e0ea168576c2e3eb8cc206a5563ad4b27173b479","pr":"<forge>/WeLikeCode/mintkey/pull/478","type":"unit.merged","unit":"openspec:agent-service-tools"}
+{"at":"2026-12-03T03:21:12Z","detail":"13 gate(s) passed; skipped (not configured): build, e2e","profile":"all","revision":"e0ea168576c2e3eb8cc206a5563ad4b27173b479","status":"pass","type":"unit.postcheck","unit":"openspec:agent-service-tools"}
+{"at":"2026-12-03T03:21:12Z","revision":"e0ea168576c2e3eb8cc206a5563ad4b27173b479","type":"unit.integrated","unit":"openspec:agent-service-tools"}
+{"at":"2026-12-03T03:21:12Z","attempt":1,"cost_usd":4.020277,"runs":3,"type":"plan.charged","unit":"openspec:agent-service-tools"}
