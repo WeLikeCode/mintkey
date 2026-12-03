@@ -17,6 +17,7 @@ import os
 import httpx
 from mintkey_models.roles import normalize_role
 from pydantic import BaseModel
+from typing import Any
 
 _VALIDATE_PATH = "/v1/internal/validate-agent-key"
 
@@ -50,3 +51,12 @@ class AdminApiClient:
             tenant_id=str(data["tenant_id"]),
             role=normalize_role(data.get("role")),
         )
+
+    async def agent_request(
+        self,
+        method: str,
+        path: str,
+        api_key: str,
+        json: dict[str, Any] | None = None,
+    ) -> httpx.Response:
+        raise NotImplementedError

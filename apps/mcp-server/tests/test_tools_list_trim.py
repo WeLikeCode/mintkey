@@ -55,9 +55,52 @@ def _get_tools_list() -> list[dict]:
 
 
 def test_tools_list_no_titles() -> None:
-    """Every entry in tools/list must have no 'title' key (FR-14, AC-6)."""
-    tools = _get_tools_list()
+    """A publisher's tools/list lists the four publisher tools, none with 'title' (FR-14, AC-6)."""
+    import mcp_server.main as _main_mod
+    import mcp_server.tools.jsonrpc as _jsonrpc_mod
+
+    _orig_main = _main_mod.validate_agent_key
+    _orig_jrpc = _jsonrpc_mod.validate_agent_key
+    key = "mk_" + "agent_" + "testkey"
+
+    async def _fake(key):
+        return {
+            "agent_id": "test-agent-id",
+            "tenant_id": "00000000-0000-0000-0000-000000000001",
+            "role": "publisher",
+        }, None
+
+    _main_mod.validate_agent_key = _fake
+    _jsonrpc_mod.validate_agent_key = _fake
+    try:
+        from mcp_server.main import create_app
+        from httpx import AsyncClient, ASGITransport
+        app = create_app()
+
+        async def _run():
+            async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+                return await client.post(
+                    "/mcp",
+                    json={"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}},
+                    headers={"Authorization": "Bearer " + key},
+                )
+
+        resp = asyncio.run(_run())
+    finally:
+        _main_mod.validate_agent_key = _orig_main
+        _jsonrpc_mod.validate_agent_key = _orig_jrpc
+
+    assert resp.status_code == 200
+    tools = resp.json()["result"]["tools"]
     assert tools, "tools/list returned empty list"
+    names = [tool["name"] for tool in tools]
+    for expected in (
+        "mintkey_service_create",
+        "mintkey_service_update",
+        "mintkey_service_set_credential",
+        "mintkey_list_my_services",
+    ):
+        assert expected in names, f"publisher tools/list is missing {expected!r}: {names}"
     titled = [t["name"] for t in tools if "title" in t]
     assert not titled, f"These tools still have 'title': {titled}"
 

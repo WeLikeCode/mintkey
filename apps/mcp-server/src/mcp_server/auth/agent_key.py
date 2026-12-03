@@ -12,6 +12,7 @@ from __future__ import annotations
 import os
 
 import httpx
+from fastapi import Request
 
 ADMIN_API_BASE = os.getenv("ADMIN_API_BASE_URL", "http://admin-api:8080")
 
@@ -53,3 +54,7 @@ async def validate_agent_key(api_key: str) -> tuple[dict | None, str | None]:
             return None, "invalid_key"
     except Exception:
         return None, "service_unavailable"
+
+
+def agent_key_from_request(request: Request) -> str | None:
+    raise NotImplementedError
