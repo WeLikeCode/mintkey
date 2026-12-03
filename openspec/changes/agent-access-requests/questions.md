@@ -125,7 +125,7 @@ Take option 1: edit tests/architecture/test_rls_coverage.py and add "service_acc
 
 ## Q-005: tests/unit/admin_api/test_access_requests_migration.py:510 needs tests/architecture/test_rls_coverage.py unfrozen to add "service_access_requests"
 
-- **Status:** open
+- **Status:** answered
 - **Escalated by:** the delegate (claude-fable-5-1 via claude-code): the answer would unfreeze tests/architecture/test_rls_coverage.py of task 1.1 (delegate.unfreeze is false)
 - **Blocking tasks:** 1.1
 - **Kind:** technical
@@ -152,3 +152,4 @@ Edit `tests/architecture/test_rls_coverage.py`: add `"service_access_requests",`
 
 ### Answer
 <!-- write below this line -->
+Take option 1: edit tests/architecture/test_rls_coverage.py and add "service_access_requests" to the TENANT_SCOPED set, after "budget_counters", as task 1.1 says (only the set changes), the same answer as Q-004. The new table is tenant-scoped, so the RLS coverage test must list it. Answered by the repository owner's delegate.
