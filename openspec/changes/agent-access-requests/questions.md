@@ -17,6 +17,7 @@ Do not change question IDs. Commit and push to the l4/… branch to resume the r
 | Q-004 | answered | 1.1 | technical | tests/architecture/test_rls_coverage.py: the red test requires changing this frozen test file |
 | Q-005 | answered | 1.1 | technical | tests/unit/admin_api/test_access_requests_migration.py:510 needs tests/architecture/test_rls_coverage.py unfrozen to add "service_access_requests" |
 | Q-006 | answered | 3.2 | technical | tests/unit/admin_api/test_access_requests_decide.py:817 — blocked_grants can never reach 0 |
+| Q-007 | open | 4.3 | technical | tests/unit/admin_api/test_access_requests_isolation.py:266 — the snapshot fixture lacks the access_requests entry task 4.3 authorises adding |
 <!-- l4:index:end -->
 
 ---
@@ -180,3 +181,34 @@ Edit `tests/unit/admin_api/test_access_requests_decide.py`: in `_install_write_g
 ### Answer
 <!-- write below this line -->
 Take option 1: edit tests/unit/admin_api/test_access_requests_decide.py and, in `_install_write_grant`, move the `calls.append({...})` block below the `if exc is not None: raise exc` check, so that `grant_calls` counts only grants that were written. The spec requires write_grant to raise GrantConflict and GrantExpiryError in the two blocked cases, so counting the call before the raise makes `blocked_grants == 0` unreachable. Only those two cases pass `exc=`; keep every assertion. Answered by the repository owner's delegate.
+
+---
+
+## Q-007: tests/unit/admin_api/test_access_requests_isolation.py:266 — the snapshot fixture lacks the access_requests entry task 4.3 authorises adding
+
+- **Status:** open
+- **Blocking tasks:** 4.3
+- **Kind:** technical
+- **Asked:** 2026-12-03T18:39Z by deepseek, run r-20261203T1720Z-17a8, task 4.3
+
+### Context
+The red test asserts that tests/acceptance/openapi_snapshot.json maps "access_requests" to "/v1/tenants/{tenant_id}/access-requests", and task 4.3 plus design D7 authorise adding exactly that entry in this task. However, the green phase's test-path freeze restores any change to tests/acceptance/openapi_snapshot.json, so the assertion (and the parity test that compares the registered routers with the snapshot) cannot pass unless the fixture is unfrozen. main.py now imports and includes access_requests_router exactly once, and C-fde7e570 already passes; only this fixture edit is missing.
+
+Harness note: the red tests and test-support files of this task are frozen. To let the next green change `tests/acceptance/openapi_snapshot.json`, `tests/unit/admin_api/test_access_requests_isolation.py`, set **Status** to `accepted` or `answered` to take option 1, which names the file, or write an answer that names its path or run `l4 questions accept Q-NNN --unit agent-access-requests`, then commit and push. An ignore file is never unfrozen by an answer, whatever it says. An answer that does not name the file leaves it frozen, and an answer edited after a run has used it counts as an override and unfreezes nothing.
+
+### Options
+1. Edit `tests/acceptance/openapi_snapshot.json`: add `"access_requests": "/v1/tenants/{tenant_id}/access-requests"` as the first entry, before `"agent"`, changing no other line (design D7).
+
+### Harness notes
+Harness note: the previous attempt of this task was rejected: red tests still failing: tests.unit.admin_api.test_access_requests_isolation::test_C_ad633567_operator_request_router_is_registered_once
+E       AssertionError: {'agent': '/v1/agent', 'agent_secrets': '/v1/tenants/{tenant_id}/agent-secrets', 'agents': '/v1/tenants/{tenant_id}/agents', 'api_keys': '/v1/tenants/{tenant_id}/agents/{agent_id}/api-keys', ...}
+E       assert None == '/v1/tenants/{tenant_id}/access-requests'
+E        +  where None = <built-in method get of dict object at 0x7f0f44476cc0>('access_requests')
+E        +    where <built-in method get of dict object at 0x7f0f44476cc0> = {'agent': '/v1/agent', 'agent_secrets': '/v1/tenants/{tenant_id}/agent-sec
+../../tests/unit/admin_api/test_access_requests_isolation.py:266
+
+### Clarifier suggestion
+Edit `tests/acceptance/openapi_snapshot.json`: add `"access_requests": "/v1/tenants/{tenant_id}/access-requests"` as the first entry, before `"agent"`, changing no other line (design D7).
+
+### Answer
+<!-- write below this line -->
