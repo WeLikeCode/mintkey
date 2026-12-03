@@ -17,7 +17,7 @@ Do not change question IDs. Commit and push to the l4/… branch to resume the r
 | Q-004 | answered | 1.1 | technical | tests/architecture/test_rls_coverage.py: the red test requires changing this frozen test file |
 | Q-005 | answered | 1.1 | technical | tests/unit/admin_api/test_access_requests_migration.py:510 needs tests/architecture/test_rls_coverage.py unfrozen to add "service_access_requests" |
 | Q-006 | answered | 3.2 | technical | tests/unit/admin_api/test_access_requests_decide.py:817 — blocked_grants can never reach 0 |
-| Q-007 | open | 4.3 | technical | tests/unit/admin_api/test_access_requests_isolation.py:266 — the snapshot fixture lacks the access_requests entry task 4.3 authorises adding |
+| Q-007 | answered | 4.3 | technical | tests/unit/admin_api/test_access_requests_isolation.py:266 — the snapshot fixture lacks the access_requests entry task 4.3 authorises adding |
 <!-- l4:index:end -->
 
 ---
