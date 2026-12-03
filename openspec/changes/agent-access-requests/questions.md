@@ -15,6 +15,7 @@ Do not change question IDs. Commit and push to the l4/… branch to resume the r
 | Q-002 | answered | 1.1, 2.1, 3.1, 3.2, 4.1, 4.2, 4.3, 5.1 | ambiguous | Scenarios "the contract lists them" and "the contract lists it" conflict |
 | Q-003 | answered | 1.1, 2.1, 3.1, 3.2, 4.1, 4.2, 4.3, 5.1 | ambiguous | Scenarios "the contract lists them" and "the contract lists them" conflict |
 | Q-004 | open | 1.1 | technical | tests/architecture/test_rls_coverage.py: the red test requires changing this frozen test file |
+| Q-005 | open | 1.1 | technical | tests/unit/admin_api/test_access_requests_migration.py:510 needs tests/architecture/test_rls_coverage.py unfrozen to add "service_access_requests" |
 <!-- l4:index:end -->
 
 ---
@@ -119,3 +120,34 @@ Edit `tests/architecture/test_rls_coverage.py`: add `"service_access_requests",`
 ### Answer
 <!-- write below this line -->
 Take option 1: edit tests/architecture/test_rls_coverage.py and add "service_access_requests" to the TENANT_SCOPED set, after "budget_counters", as task 1.1 says (only the set changes). The new table is tenant-scoped, so the RLS coverage test must list it. Answered by the repository owner's delegate.
+
+---
+
+## Q-005: tests/unit/admin_api/test_access_requests_migration.py:510 needs tests/architecture/test_rls_coverage.py unfrozen to add "service_access_requests"
+
+- **Status:** open
+- **Blocking tasks:** 1.1
+- **Kind:** technical
+- **Asked:** 2026-12-03T12:03Z by deepseek-free, run r-20261203T1033Z-b2c9, task 1.1
+
+### Context
+test_C_dc862764_mirror_acceptance_tests_pass_for_the_table asserts that "service_access_requests" is a member of the TENANT_SCOPED frozenset parsed from tests/architecture/test_rls_coverage.py. Task 1.1 and the spec's scenario say to add it there, but the green phase freezes this pre-existing test file and restores the edit (the previous attempt was rejected with that assertion). Q-004 already answered this exact edit, but the answer was submitted after this run started, so the run ledger has no question.answered event for it and the file stayed frozen. The changelog, model and master include are ready; this one frozen-file edit is the only blocker. Please take option 1 so the answer is recorded and the file is unfrozen for the next green step.
+
+Harness note: the red tests and test-support files of this task are frozen. To let the next green change `tests/architecture/test_rls_coverage.py`, `tests/unit/admin_api/test_access_requests_migration.py`, set **Status** to `accepted` or `answered` to take option 1, which names the file, or write an answer that names its path or run `l4 questions accept Q-NNN --unit agent-access-requests`, then commit and push. An ignore file is never unfrozen by an answer, whatever it says. An answer that does not name the file leaves it frozen, and an answer edited after a run has used it counts as an override and unfreezes nothing.
+
+### Options
+1. Edit `tests/architecture/test_rls_coverage.py`: add `"service_access_requests",` to the `TENANT_SCOPED` frozenset after `"budget_counters",`.
+2. Keep tests/architecture/test_rls_coverage.py frozen and accept that test_C_dc862764 cannot pass in this step.
+
+### Harness notes
+Harness note: the previous attempt of this task was rejected: red tests still failing: tests.unit.admin_api.test_access_requests_migration::test_C_dc862764_mirror_acceptance_tests_pass_for_the_table
+E       AssertionError: tests/architecture/test_rls_coverage.py must list "service_access_requests" in TENANT_SCOPED
+E       assert 'service_access_requests' in {'agent_secret_grants', 'agent_secrets', 'agents', 'audit_events', 'budget_counters', 'credentials', ...}
+E        +  where {'agent_secret_grants', 'agent_secrets', 'agents', 'audit_events', 'budget_counters', 'credentials', ...} = _tenant_scoped_names('"""\nArchitecture test: RLS coverage on all tenant-scoped tables.\n\nSources:\n  - ADR-0008  (multi-tenancy row-level...
+../../tests/unit/admin_api/test_access_requests_migration.py:510
+
+### Clarifier suggestion
+Edit `tests/architecture/test_rls_coverage.py`: add `"service_access_requests",` to the `TENANT_SCOPED` frozenset after `"budget_counters",`.
+
+### Answer
+<!-- write below this line -->
