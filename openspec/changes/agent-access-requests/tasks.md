@@ -68,7 +68,7 @@ MCP tests patch `validate_agent_key` in `mcp_server.main` and `mcp_server.tools.
   `require_tenant_session` override and with its real 401). Red creates `apps/admin-api/src/admin_api/api/access_requests.py`
   with the `router` and no routes. Then add the four routes.
 
-- [ ] 4.3 Tests first, new file `tests/unit/admin_api/test_access_requests_isolation.py` (builds `create_app()` with
+- [x] 4.3 Tests first, new file `tests/unit/admin_api/test_access_requests_isolation.py` (builds `create_app()` with
   `MINTKEY_AUDIT_HMAC_KEY` and `MINTKEY_VAULT_BACKEND=sqlite` set as `tests/unit/admin_api/test_agent_routes_isolation.py`
   does, walks the routes and their dependency trees, reads `apps/admin-api/src/admin_api/main.py` as text and
   `tests/acceptance/openapi_snapshot.json`), covering the route-table scenario of "The agent request routes" and the
