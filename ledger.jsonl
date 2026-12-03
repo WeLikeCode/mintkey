@@ -161,3 +161,5 @@
 {"at":"2026-12-03T09:46:17Z","attempt":1,"cost_usd":3.795088,"runs":4,"type":"plan.charged","unit":"openspec:agent-granted-access"}
 {"at":"2026-12-03T09:47:33Z","attempt":1,"cost_usd":0.0,"runs":1,"type":"plan.charged","unit":"openspec:agent-access-requests"}
 {"at":"2026-12-03T09:47:33Z","run":"r-20261203T0947Z-5f06","type":"unit.dispatched","unit":"openspec:agent-access-requests"}
+{"at":"2026-12-03T09:52:00Z","attempt":1,"cost_usd":2.909941,"runs":2,"type":"plan.charged","unit":"openspec:agent-access-requests"}
+{"at":"2026-12-03T09:52:00Z","run":"r-20261203T0951Z-e5c5","type":"unit.dispatched","unit":"openspec:agent-access-requests"}
