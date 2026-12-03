@@ -11,7 +11,7 @@ Do not change question IDs. Commit and push to the l4/… branch to resume the r
 <!-- l4:index:start -->
 | ID | Status | Blocking | Kind | Question |
 |----|--------|----------|------|----------|
-| Q-001 | open | 1.1, 2.1, 2.2, 3.1, 4.1, 5.1 | ambiguous | Should a publisher be able to look up agents of its tenant by name? Recommendation: no in this chan… |
+| Q-001 | answered | 1.1, 2.1, 2.2, 3.1, 4.1, 5.1 | ambiguous | Should a publisher be able to look up agents of its tenant by name? Recommendation: no in this chan… |
 | Q-002 | open | 1.1, 2.1, 2.2, 3.1, 4.1, 5.1 | ambiguous | Should an owner be able to shorten or extend a live grant without revoking it? Recommendation: no; … |
 <!-- l4:index:end -->
 
@@ -19,7 +19,8 @@ Do not change question IDs. Commit and push to the l4/… branch to resume the r
 
 ## Q-001: Should a publisher be able to look up agents of its tenant by name? Recommendation: no in this chan…
 
-- **Status:** open
+- **Status:** answered
+- **Answered by:** the delegate (claude-fable-5-1 via claude-code)
 - **Blocking tasks:** 1.1, 2.1, 2.2, 3.1, 4.1, 5.1
 - **Kind:** ambiguous
 - **Asked:** intake (open questions in design.md)
@@ -33,6 +34,7 @@ Open-question-hash: 60f05b98c33435f8
 
 ### Answer
 <!-- write below this line -->
+No. This change gives a publisher no way to look up agents of its tenant by name, and no agent directory route or tool is added. The proposal lists a directory of agents as out of scope, and design decision D7 states that there is no tool that lists agents: a publisher learns grantee ids from access requests (the later agent-access-requests change) or from an operator. Implement only the three routes and three tools the specification names, with agent_id taken as an agent_ wire id checked by require_grant_target. A name-based lookup, if ever wanted, is a separate change with its own proposal.
 ---
 
 ## Q-002: Should an owner be able to shorten or extend a live grant without revoking it? Recommendation: no; …
