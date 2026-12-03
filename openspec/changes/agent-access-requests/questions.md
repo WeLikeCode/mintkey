@@ -221,6 +221,7 @@ Take option 1: edit tests/acceptance/openapi_snapshot.json and add the one entry
 ## Q-008: apps/mcp-server/tests/test_jsonrpc.py:329 — test_tools_list_tool_names asserts a consumer has exactly the old ten tools
 
 - **Status:** open
+- **Escalated by:** the delegate (claude-fable-5-1 via claude-code): the answer would unfreeze apps/mcp-server/tests/test_jsonrpc.py of task 5.1 (delegate.unfreeze is false)
 - **Blocking tasks:** 5.1
 - **Kind:** technical
 - **Asked:** 2026-12-03T19:39Z by deepseek, run r-20261203T1843Z-4fc0, task 5.1
