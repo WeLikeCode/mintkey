@@ -37,7 +37,7 @@ MCP tests patch `validate_agent_key` in `mcp_server.main` and `mcp_server.tools.
 
 ## 3. The rules
 
-- [ ] 3.1 Tests first, new file `tests/unit/admin_api/test_access_requests_create.py`, covering the first scenario of "Pending
+- [x] 3.1 Tests first, new file `tests/unit/admin_api/test_access_requests_create.py`, covering the first scenario of "Pending
   requests end after 72 hours" and the four of "An agent asks for access to a service". Red stubs
   `apps/admin-api/src/admin_api/services/access_requests.py` with every name of the spec (`PENDING_WINDOW_SECONDS`,
   `AccessRequestError`, `access_request_view`, `approved_ttl_seconds`, `expire_pending_requests`, `create_access_request`,
