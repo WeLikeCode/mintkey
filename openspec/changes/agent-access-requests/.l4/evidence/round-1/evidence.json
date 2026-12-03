@@ -1,0 +1,333 @@
+{
+  "schema": "l4/evidence@1",
+  "holds": [],
+  "items": {},
+  "scope": {
+    "declared": [
+      "tests/acceptance/test_sqlalchemy_mirror.py",
+      "admin_api/api/agent.py",
+      "tests/acceptance/test_openapi_parity.py",
+      "mintkey_models/db.py",
+      "tests/architecture/test_rls_coverage.py",
+      "apps/mcp-server/tests/test_jsonrpc.py",
+      "services/access_requests.py",
+      "tests/acceptance/openapi_snapshot.json",
+      "apps/admin-api",
+      "packages/python/mintkey-models",
+      "apps/mcp-server",
+      "tests/acceptance",
+      "apps/mcp-server/tests/test_tools_list_trim.py",
+      "tests/unit/admin_api/test_access_requests_migration.py",
+      "apps/admin-api/db/changelog/032-service-access-requests.yaml",
+      "apps/admin-api/db/changelog/db.changelog-master.yaml",
+      "packages/python/mintkey-models/mintkey_models/db.py",
+      "tests/unit/admin_api/test_audit_schema_access_requests.py",
+      "docs/architecture/contracts/events/audit-event.schema.json",
+      "tests/unit/admin_api/test_access_requests_create.py",
+      "apps/admin-api/src/admin_api/services/access_requests.py",
+      "tests/unit/admin_api/test_access_requests_decide.py",
+      "tests/unit/admin_api/test_agent_access_requests_routes.py",
+      "apps/admin-api/src/admin_api/api/agent_access_requests.py",
+      "apps/admin-api/src/admin_api/api/agent.py",
+      "tests/unit/admin_api/test_access_requests_operator_routes.py",
+      "apps/admin-api/src/admin_api/api/access_requests.py",
+      "tests/unit/admin_api/test_access_requests_isolation.py",
+      "tests/unit/admin_api/test_agent_routes_isolation.py",
+      "apps/admin-api/src/admin_api/main.py",
+      "apps/mcp-server/tests/test_access_request_tools.py",
+      "apps/mcp-server/src/mcp_server/tools/access_requests.py",
+      "apps/mcp-server/src/mcp_server/main.py",
+      "apps/mcp-server/src/mcp_server/tools/jsonrpc.py",
+      "docs/architecture/contracts/mcp/tools.yaml",
+      "**/test_openapi_parity.py",
+      "**/main.py",
+      "**/ev_*",
+      "**/agent.py",
+      "**/jsonrpc.py",
+      "**/test_sqlalchemy_mirror.py",
+      "**/test_agent_role_refusal.py",
+      "module admin-api",
+      "module admin_api",
+      "module docs",
+      "module mcp-server",
+      "module mintkey_models",
+      "module python",
+      "module services",
+      "module tests",
+      "module tools"
+    ],
+    "skipped": false,
+    "note": "",
+    "holds": [],
+    "files": [
+      {
+        "path": "apps/admin-api/db/changelog/032-service-access-requests.yaml",
+        "module": "admin-api",
+        "kind": "code",
+        "label": "relevant",
+        "reason": "named in the spec"
+      },
+      {
+        "path": "apps/admin-api/db/changelog/db.changelog-master.yaml",
+        "module": "admin-api",
+        "kind": "code",
+        "label": "relevant",
+        "reason": "named in the spec"
+      },
+      {
+        "path": "apps/admin-api/src/admin_api/api/access_requests.py",
+        "module": "admin-api",
+        "kind": "code",
+        "label": "relevant",
+        "reason": "named in the spec"
+      },
+      {
+        "path": "apps/admin-api/src/admin_api/api/agent.py",
+        "module": "admin-api",
+        "kind": "code",
+        "label": "relevant",
+        "reason": "named in the spec"
+      },
+      {
+        "path": "apps/admin-api/src/admin_api/api/agent_access_requests.py",
+        "module": "admin-api",
+        "kind": "code",
+        "label": "relevant",
+        "reason": "named in the spec"
+      },
+      {
+        "path": "apps/admin-api/src/admin_api/main.py",
+        "module": "admin-api",
+        "kind": "code",
+        "label": "relevant",
+        "reason": "named in the spec"
+      },
+      {
+        "path": "apps/admin-api/src/admin_api/services/access_requests.py",
+        "module": "admin-api",
+        "kind": "code",
+        "label": "relevant",
+        "reason": "named in the spec"
+      },
+      {
+        "path": "apps/mcp-server/src/mcp_server/main.py",
+        "module": "mcp-server",
+        "kind": "code",
+        "label": "relevant",
+        "reason": "named in the spec"
+      },
+      {
+        "path": "apps/mcp-server/src/mcp_server/tools/access_requests.py",
+        "module": "mcp-server",
+        "kind": "code",
+        "label": "relevant",
+        "reason": "named in the spec"
+      },
+      {
+        "path": "apps/mcp-server/src/mcp_server/tools/jsonrpc.py",
+        "module": "mcp-server",
+        "kind": "code",
+        "label": "relevant",
+        "reason": "named in the spec"
+      },
+      {
+        "path": "apps/mcp-server/tests/test_access_request_tools.py",
+        "module": null,
+        "kind": "test",
+        "label": "relevant",
+        "reason": "new test file"
+      },
+      {
+        "path": "apps/mcp-server/tests/test_jsonrpc.py",
+        "module": null,
+        "kind": "test",
+        "label": "relevant",
+        "reason": "named in the spec"
+      },
+      {
+        "path": "apps/mcp-server/tests/test_tools_list_trim.py",
+        "module": null,
+        "kind": "test",
+        "label": "relevant",
+        "reason": "named in the spec"
+      },
+      {
+        "path": "docs/architecture/contracts/events/audit-event.schema.json",
+        "module": null,
+        "kind": "exempt",
+        "label": null,
+        "reason": "exempt: harness, spec or documentation path"
+      },
+      {
+        "path": "docs/architecture/contracts/mcp/tools.yaml",
+        "module": null,
+        "kind": "exempt",
+        "label": null,
+        "reason": "exempt: harness, spec or documentation path"
+      },
+      {
+        "path": "openspec/changes/agent-access-requests/.l4/ledger/r-20261203T0947Z-5f06.jsonl",
+        "module": null,
+        "kind": "exempt",
+        "label": null,
+        "reason": "exempt: harness, spec or documentation path"
+      },
+      {
+        "path": "openspec/changes/agent-access-requests/.l4/ledger/r-20261203T0951Z-e5c5.jsonl",
+        "module": null,
+        "kind": "exempt",
+        "label": null,
+        "reason": "exempt: harness, spec or documentation path"
+      },
+      {
+        "path": "openspec/changes/agent-access-requests/.l4/ledger/r-20261203T1033Z-b2c9.jsonl",
+        "module": null,
+        "kind": "exempt",
+        "label": null,
+        "reason": "exempt: harness, spec or documentation path"
+      },
+      {
+        "path": "openspec/changes/agent-access-requests/.l4/ledger/r-20261203T1206Z-0411.jsonl",
+        "module": null,
+        "kind": "exempt",
+        "label": null,
+        "reason": "exempt: harness, spec or documentation path"
+      },
+      {
+        "path": "openspec/changes/agent-access-requests/.l4/ledger/r-20261203T1446Z-1435.jsonl",
+        "module": null,
+        "kind": "exempt",
+        "label": null,
+        "reason": "exempt: harness, spec or documentation path"
+      },
+      {
+        "path": "openspec/changes/agent-access-requests/.l4/ledger/r-20261203T1502Z-1fae.jsonl",
+        "module": null,
+        "kind": "exempt",
+        "label": null,
+        "reason": "exempt: harness, spec or documentation path"
+      },
+      {
+        "path": "openspec/changes/agent-access-requests/.l4/ledger/r-20261203T1720Z-17a8.jsonl",
+        "module": null,
+        "kind": "exempt",
+        "label": null,
+        "reason": "exempt: harness, spec or documentation path"
+      },
+      {
+        "path": "openspec/changes/agent-access-requests/.l4/ledger/r-20261203T1843Z-4fc0.jsonl",
+        "module": null,
+        "kind": "exempt",
+        "label": null,
+        "reason": "exempt: harness, spec or documentation path"
+      },
+      {
+        "path": "openspec/changes/agent-access-requests/.l4/ledger/r-20261203T1945Z-c877.jsonl",
+        "module": null,
+        "kind": "exempt",
+        "label": null,
+        "reason": "exempt: harness, spec or documentation path"
+      },
+      {
+        "path": "openspec/changes/agent-access-requests/.l4/ledger/r-20261203T2017Z-abdf.jsonl",
+        "module": null,
+        "kind": "exempt",
+        "label": null,
+        "reason": "exempt: harness, spec or documentation path"
+      },
+      {
+        "path": "openspec/changes/agent-access-requests/questions.md",
+        "module": null,
+        "kind": "exempt",
+        "label": null,
+        "reason": "exempt: harness, spec or documentation path"
+      },
+      {
+        "path": "openspec/changes/agent-access-requests/tasks.md",
+        "module": null,
+        "kind": "exempt",
+        "label": null,
+        "reason": "exempt: harness, spec or documentation path"
+      },
+      {
+        "path": "packages/python/mintkey-models/mintkey_models/db.py",
+        "module": "python",
+        "kind": "code",
+        "label": "relevant",
+        "reason": "named in the spec"
+      },
+      {
+        "path": "tests/acceptance/openapi_snapshot.json",
+        "module": null,
+        "kind": "test",
+        "label": "relevant",
+        "reason": "named in the spec"
+      },
+      {
+        "path": "tests/architecture/test_rls_coverage.py",
+        "module": null,
+        "kind": "test",
+        "label": "relevant",
+        "reason": "named in the spec"
+      },
+      {
+        "path": "tests/unit/admin_api/test_access_requests_create.py",
+        "module": null,
+        "kind": "test",
+        "label": "relevant",
+        "reason": "new test file"
+      },
+      {
+        "path": "tests/unit/admin_api/test_access_requests_decide.py",
+        "module": null,
+        "kind": "test",
+        "label": "relevant",
+        "reason": "new test file"
+      },
+      {
+        "path": "tests/unit/admin_api/test_access_requests_decide_rules.py",
+        "module": null,
+        "kind": "test",
+        "label": "relevant",
+        "reason": "new test file"
+      },
+      {
+        "path": "tests/unit/admin_api/test_access_requests_isolation.py",
+        "module": null,
+        "kind": "test",
+        "label": "relevant",
+        "reason": "new test file"
+      },
+      {
+        "path": "tests/unit/admin_api/test_access_requests_migration.py",
+        "module": null,
+        "kind": "test",
+        "label": "relevant",
+        "reason": "new test file"
+      },
+      {
+        "path": "tests/unit/admin_api/test_access_requests_operator_routes.py",
+        "module": null,
+        "kind": "test",
+        "label": "relevant",
+        "reason": "new test file"
+      },
+      {
+        "path": "tests/unit/admin_api/test_agent_access_requests_routes.py",
+        "module": null,
+        "kind": "test",
+        "label": "relevant",
+        "reason": "new test file"
+      },
+      {
+        "path": "tests/unit/admin_api/test_audit_schema_access_requests.py",
+        "module": null,
+        "kind": "test",
+        "label": "relevant",
+        "reason": "new test file"
+      }
+    ]
+  },
+  "diff_coverage": null,
+  "tests_ran": null
+}
