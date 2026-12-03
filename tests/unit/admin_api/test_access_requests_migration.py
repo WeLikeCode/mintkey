@@ -17,6 +17,7 @@ Sources:
 from __future__ import annotations
 
 import ast
+import importlib.util
 import re
 import sys
 from pathlib import Path
@@ -462,3 +463,64 @@ def test_C_dc862764_mirror_and_rls_list_know_the_table() -> None:
         f'tests/architecture/test_rls_coverage.py must list "{TABLE}" '
         "in TENANT_SCOPED"
     )
+
+
+@pytest.mark.l4("C-589afffe")
+def test_C_589afffe_changesets_are_named_and_roll_back() -> None:
+    """Each named changeset exists, rolls back, and the master includes it once."""
+    assert MIGRATION_FILE.is_file(), (
+        f"missing changelog {MIGRATION_FILE.name}: the five changesets are absent"
+    )
+    changelog = yaml.safe_load(MIGRATION_FILE.read_text(encoding="utf-8"))
+    change_sets = _change_sets(changelog)
+
+    ids = {str(change_set.get("id", "")) for change_set in change_sets}
+    expected = {
+        "032-service-access-requests",
+        "032-service-access-requests-checks",
+        "032-service-access-requests-indexes",
+        "032-service-access-requests-rls",
+        "032-service-access-requests-grant",
+    }
+    missing = expected - ids
+    assert not missing, f"the changelog is missing changesets {sorted(missing)}"
+    for change_set in change_sets:
+        assert change_set.get("rollback"), (
+            f"changeset {change_set.get('id')!r} has no rollback"
+        )
+
+    master_text = MASTER_FILE.read_text(encoding="utf-8")
+    assert master_text.count(f"file: {MIGRATION_FILE.name}") == 1, (
+        f"db.changelog-master.yaml must include {MIGRATION_FILE.name} exactly once"
+    )
+
+
+@pytest.mark.l4("C-dc862764")
+def test_C_dc862764_mirror_acceptance_tests_pass_for_the_table() -> None:
+    """The table's model exists and the acceptance mirror checks pass on it."""
+    from mintkey_models import db as models_db
+
+    model = getattr(models_db, "ServiceAccessRequest", None)
+    assert model is not None, (
+        "mintkey_models/db.py has no ServiceAccessRequest model to mirror the table"
+    )
+    assert model.__tablename__ == TABLE
+
+    source = RLS_TEST.read_text(encoding="utf-8")
+    assert TABLE in _tenant_scoped_names(source), (
+        f'tests/architecture/test_rls_coverage.py must list "{TABLE}" '
+        "in TENANT_SCOPED"
+    )
+
+    mirror_test = REPO_ROOT / "tests" / "acceptance" / "test_sqlalchemy_mirror.py"
+    spec = importlib.util.spec_from_file_location(
+        "acceptance_sqlalchemy_mirror_for_access_requests", mirror_test
+    )
+    assert spec is not None and spec.loader is not None, (
+        f"cannot load the acceptance mirror test at {mirror_test}"
+    )
+    mirror = importlib.util.module_from_spec(spec)
+    getattr(spec.loader, "exec_module")(mirror)
+
+    getattr(mirror, "test_liquibase_tables_have_sqlalchemy_models")()
+    getattr(mirror, "test_tenant_scoped_models_match_rls_test_table_list")()
