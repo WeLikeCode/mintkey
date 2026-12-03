@@ -524,3 +524,72 @@ def test_C_dc862764_mirror_acceptance_tests_pass_for_the_table() -> None:
 
     getattr(mirror, "test_liquibase_tables_have_sqlalchemy_models")()
     getattr(mirror, "test_tenant_scoped_models_match_rls_test_table_list")()
+
+
+@pytest.mark.l4("C-589afffe")
+def test_C_589afffe_create_table_has_the_documented_shape() -> None:
+    """`createTable` declares every column, the defaults and a rollback."""
+    assert MIGRATION_FILE.is_file(), (
+        f"missing changelog {MIGRATION_FILE.name}: the createTable is absent"
+    )
+    changelog = yaml.safe_load(MIGRATION_FILE.read_text(encoding="utf-8"))
+
+    columns = _table_columns(changelog)
+    assert set(columns) == set(EXPECTED_COLUMN_TYPES), (
+        "the createTable columns differ from the spec: "
+        f"{sorted(set(columns) ^ set(EXPECTED_COLUMN_TYPES))}"
+    )
+    assert _default_value(columns["status"]) == "pending", (
+        "status must default to pending"
+    )
+    assert _default_value(columns["created_at"]) in {
+        "now()",
+        "current_timestamp",
+    }, "created_at must default to now()"
+    assert _constraint(columns["pending_until"], "nullable") is False, (
+        "pending_until must be NOT NULL"
+    )
+    assert _normalise_type(columns["pending_until"]) == "TIMESTAMPTZ", (
+        "pending_until must be a TIMESTAMPTZ column"
+    )
+    assert _normalise_type(columns["requested_ttl_seconds"]) == "INTEGER", (
+        "requested_ttl_seconds must be an INTEGER column"
+    )
+
+    for change_set in _change_sets(changelog):
+        assert change_set.get("rollback"), (
+            f"changeset {change_set.get('id')!r} has no rollback"
+        )
+
+
+@pytest.mark.l4("C-dc862764")
+def test_C_dc862764_model_columns_match_the_create_table() -> None:
+    """The ORM model mirrors the createTable columns the migration declares."""
+    assert MIGRATION_FILE.is_file(), (
+        f"missing changelog {MIGRATION_FILE.name}: there is no table to mirror"
+    )
+    changelog = yaml.safe_load(MIGRATION_FILE.read_text(encoding="utf-8"))
+    changelog_columns = set(_table_columns(changelog))
+
+    from mintkey_models import db as models_db
+
+    model = getattr(models_db, "ServiceAccessRequest", None)
+    assert model is not None, (
+        "mintkey_models/db.py has no ServiceAccessRequest model"
+    )
+    assert model.__tablename__ == TABLE
+    assert set(model.__table__.columns.keys()) == changelog_columns, (
+        "ServiceAccessRequest columns must match the createTable columns"
+    )
+
+    actions_type = model.__table__.columns["actions"].type
+    assert isinstance(actions_type, ARRAY), "actions must be an ARRAY column"
+    assert isinstance(actions_type.item_type, Text), (
+        "actions must be an ARRAY(Text) column"
+    )
+
+    source = RLS_TEST.read_text(encoding="utf-8")
+    assert TABLE in _tenant_scoped_names(source), (
+        f'tests/architecture/test_rls_coverage.py must list "{TABLE}" '
+        "in TENANT_SCOPED"
+    )
