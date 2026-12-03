@@ -15,7 +15,7 @@ does, and `AdminApiClient.agent_request`.
 
 ## 1. Wire ids, the grantee and the grant view
 
-- [ ] 1.1 Tests first, new file `tests/unit/admin_api/test_agent_grants_service.py`, covering the three scenarios of
+- [x] 1.1 Tests first, new file `tests/unit/admin_api/test_agent_grants_service.py`, covering the three scenarios of
   "Wire ids, the grantee and the grant view have one implementation" (a fake session answers the agent SELECT by
   substring; `GrantRecord` built directly); red stubs `apps/admin-api/src/admin_api/services/agent_grants.py`. Then
   fill it in.
