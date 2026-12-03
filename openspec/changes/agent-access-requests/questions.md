@@ -160,6 +160,7 @@ Take option 1: edit tests/architecture/test_rls_coverage.py and add "service_acc
 ## Q-006: tests/unit/admin_api/test_access_requests_decide.py:817 — blocked_grants can never reach 0
 
 - **Status:** open
+- **Escalated by:** the delegate (claude-fable-5-1 via claude-code): the answer would unfreeze tests/unit/admin_api/test_access_requests_decide.py of task 3.2 (delegate.unfreeze is false)
 - **Blocking tasks:** 3.2
 - **Kind:** technical
 - **Asked:** 2026-12-03T15:00Z by deepseek, run r-20261203T1446Z-1435, task 3.2
