@@ -187,6 +187,7 @@ Take option 1: edit tests/unit/admin_api/test_access_requests_decide.py and, in 
 ## Q-007: tests/unit/admin_api/test_access_requests_isolation.py:266 — the snapshot fixture lacks the access_requests entry task 4.3 authorises adding
 
 - **Status:** open
+- **Escalated by:** the delegate (claude-fable-5-1 via claude-code): the answer would unfreeze tests/acceptance/openapi_snapshot.json of task 4.3 (delegate.unfreeze is false)
 - **Blocking tasks:** 4.3
 - **Kind:** technical
 - **Asked:** 2026-12-03T18:39Z by deepseek, run r-20261203T1720Z-17a8, task 4.3
