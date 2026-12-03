@@ -55,7 +55,7 @@ def _get_tools_list() -> list[dict]:
 
 
 def test_tools_list_no_titles() -> None:
-    """A publisher's tools/list lists the four publisher tools, none with 'title' (FR-14, AC-6)."""
+    """A publisher's tools/list lists the publisher tools, none with 'title' (FR-14, AC-6)."""
     import mcp_server.main as _main_mod
     import mcp_server.tools.jsonrpc as _jsonrpc_mod
 
@@ -99,6 +99,9 @@ def test_tools_list_no_titles() -> None:
         "mintkey_service_update",
         "mintkey_service_set_credential",
         "mintkey_list_my_services",
+        "mintkey_grant_access",
+        "mintkey_revoke_access",
+        "mintkey_list_service_grants",
     ):
         assert expected in names, f"publisher tools/list is missing {expected!r}: {names}"
     titled = [t["name"] for t in tools if "title" in t]
