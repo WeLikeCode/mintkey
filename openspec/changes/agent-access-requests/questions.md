@@ -220,7 +220,7 @@ Take option 1: edit tests/acceptance/openapi_snapshot.json and add the one entry
 
 ## Q-008: apps/mcp-server/tests/test_jsonrpc.py:329 — test_tools_list_tool_names asserts a consumer has exactly the old ten tools
 
-- **Status:** open
+- **Status:** answered
 - **Escalated by:** the delegate (claude-fable-5-1 via claude-code): the answer would unfreeze apps/mcp-server/tests/test_jsonrpc.py of task 5.1 (delegate.unfreeze is false)
 - **Blocking tasks:** 5.1
 - **Kind:** technical
@@ -240,3 +240,4 @@ Edit `apps/mcp-server/tests/test_jsonrpc.py`: in `test_tools_list_tool_names`, a
 
 ### Answer
 <!-- write below this line -->
+Take option 1: edit apps/mcp-server/tests/test_jsonrpc.py and, in test_tools_list_tool_names, add mintkey_request_access, mintkey_list_my_access_requests and mintkey_cancel_access_request to the expected set, so it asserts the 13 consumer names. Every agent, a consumer included, gets the three access-request tools in this change, so the older test follows the new tool list; change nothing else in it. Answered by the repository owner's delegate.
