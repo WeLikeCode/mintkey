@@ -80,6 +80,12 @@ export const Components = {
   AgentSecretUpdateForm: componentLoader.add("AgentSecretUpdateForm", "./actions/AgentSecretUpdateForm"),
   // Agent secret grants panel — list/create/revoke sharing grants (Chunk C6c)
   AgentSecretGrantsPanel: componentLoader.add("AgentSecretGrantsPanel", "./actions/AgentSecretGrantsPanel"),
+  // Agent governance panel — owned services, grants and requests on the agent show page
+  AgentGovernancePanel: componentLoader.add("AgentGovernancePanel", "./sections/AgentGovernancePanel"),
+  // Grant expiry badge — server-decided expiry state on the permissions list/show page
+  GrantExpiryBadge: componentLoader.add("GrantExpiryBadge", "./properties/GrantExpiryBadge"),
+  // Payload action form — generic text-input form for actions that take a body
+  PayloadActionForm: componentLoader.add("PayloadActionForm", "./actions/PayloadActionForm"),
 };
 
 // Global override: show-page renderer that inlines property.description below

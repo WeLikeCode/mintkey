@@ -26,7 +26,7 @@ response, context)` with `context.currentAdmin` `{operatorId: "op_123", tenantId
 
 ## 2. The components
 
-- [ ] 2.1 Tests first, new file `apps/admin-ui/tests/GovernanceComponents.render.test.tsx` (jsdom project; `adminjs`
+- [x] 2.1 Tests first, new file `apps/admin-ui/tests/GovernanceComponents.render.test.tsx` (jsdom project; `adminjs`
   and `@adminjs/design-system` are the stubs of `vitest.render.config.ts`; `recordAction` comes from
   `apps/admin-ui/tests/__mocks__/adminjs-stub.ts` as in `apps/admin-ui/tests/AgentSecretNewForm.render.test.tsx`), covering the
   the four render scenarios of "Generic components render the new views"; new file
