@@ -14,7 +14,7 @@ Do not change question IDs. Commit and push to the l4/… branch to resume the r
 | Q-001 | answered | 1.1, 2.1, 3.1, 3.2, 4.1, 4.2, 4.3, 5.1 | ambiguous | Scenarios "the contract lists the tools" and "the contract lists the tools" conflict |
 | Q-002 | answered | 1.1, 2.1, 3.1, 3.2, 4.1, 4.2, 4.3, 5.1 | ambiguous | Scenarios "the contract lists them" and "the contract lists it" conflict |
 | Q-003 | answered | 1.1, 2.1, 3.1, 3.2, 4.1, 4.2, 4.3, 5.1 | ambiguous | Scenarios "the contract lists them" and "the contract lists them" conflict |
-| Q-004 | open | 1.1 | technical | tests/architecture/test_rls_coverage.py: the red test requires changing this frozen test file |
+| Q-004 | answered | 1.1 | technical | tests/architecture/test_rls_coverage.py: the red test requires changing this frozen test file |
 | Q-005 | open | 1.1 | technical | tests/unit/admin_api/test_access_requests_migration.py:510 needs tests/architecture/test_rls_coverage.py unfrozen to add "service_access_requests" |
 <!-- l4:index:end -->
 
