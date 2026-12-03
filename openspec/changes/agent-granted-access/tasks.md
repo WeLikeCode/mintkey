@@ -39,7 +39,7 @@ does, and `AdminApiClient.agent_request`.
 
 ## 3. Wiring and isolation
 
-- [ ] 3.1 Tests first, new file `tests/unit/admin_api/test_agent_grants_isolation.py` (builds `create_app()` with
+- [x] 3.1 Tests first, new file `tests/unit/admin_api/test_agent_grants_isolation.py` (builds `create_app()` with
   `MINTKEY_AUDIT_HMAC_KEY` and `MINTKEY_VAULT_BACKEND=sqlite` set as `tests/unit/admin_api/test_agent_routes_isolation.py`
   does, walks the routes and their dependency trees, reads `apps/admin-api/src/admin_api/main.py` as text, and sends the
   keyless request with `httpx.ASGITransport`; the consumer calls override `require_agent_principal` and patch
