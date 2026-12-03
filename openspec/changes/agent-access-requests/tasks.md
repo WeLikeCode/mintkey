@@ -20,7 +20,7 @@ MCP tests patch `validate_agent_key` in `mcp_server.main` and `mcp_server.tools.
 
 ## 1. The schema
 
-- [ ] 1.1 Tests first, new file `tests/unit/admin_api/test_access_requests_migration.py` (paths from
+- [x] 1.1 Tests first, new file `tests/unit/admin_api/test_access_requests_migration.py` (paths from
   `Path(__file__).resolve().parents[3]`, `yaml.safe_load`, `from mintkey_models import db`), covering the two scenarios of
   "The schema stores access requests"; it fails before the change. Then create
   `apps/admin-api/db/changelog/032-service-access-requests.yaml` (changesets `032-service-access-requests`,

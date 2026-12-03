@@ -1,0 +1,185 @@
+databaseChangeLog:
+  # =========================================================================
+  # 032-service-access-requests.yaml
+  #
+  # Stores an agent's time-boxed request for access to a service:
+  #   - one pending request per (tenant, service, requester)
+  #   - the requester asks for a TTL, the owner/operator approves or denies
+  #   - an approval records the grant it created
+  #
+  # Source: openspec/changes/agent-access-requests/specs/agent-access-requests/spec.md
+  #         §The schema stores access requests; design.md D2, D5.
+  # =========================================================================
+
+  - changeSet:
+      id: "032-service-access-requests"
+      author: mintkey
+      changes:
+        - createTable:
+            tableName: service_access_requests
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: tenant_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_service_access_requests_tenant
+                    references: tenants(id)
+              - column:
+                  name: service_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_service_access_requests_service
+                    references: services(id)
+                    deleteCascade: true
+              - column:
+                  name: requester_agent_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_service_access_requests_requester
+                    references: agents(id)
+                    deleteCascade: true
+              - column:
+                  name: actions
+                  type: TEXT[]
+                  constraints:
+                    nullable: false
+              - column:
+                  name: reason
+                  type: TEXT
+              - column:
+                  name: requested_ttl_seconds
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: TEXT
+                  defaultValue: pending
+                  constraints:
+                    nullable: false
+              - column:
+                  name: decided_by_type
+                  type: TEXT
+              - column:
+                  name: decided_by_id
+                  type: UUID
+              - column:
+                  name: decided_at
+                  type: TIMESTAMPTZ
+              - column:
+                  name: decision_note
+                  type: TEXT
+              - column:
+                  name: grant_id
+                  type: UUID
+              - column:
+                  name: created_at
+                  type: TIMESTAMPTZ
+                  defaultValueComputed: now()
+                  constraints:
+                    nullable: false
+              - column:
+                  name: pending_until
+                  type: TIMESTAMPTZ
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            constraintName: fk_service_access_requests_grant
+            baseTableName: service_access_requests
+            baseColumnNames: grant_id
+            referencedTableName: permission_grants
+            referencedColumnNames: id
+            onDelete: SET NULL
+      rollback:
+        - dropTable:
+            tableName: service_access_requests
+
+  - changeSet:
+      id: "032-service-access-requests-checks"
+      author: mintkey
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE service_access_requests
+                ADD CONSTRAINT ck_service_access_requests_actions
+                  CHECK (cardinality(actions) = 1),
+                ADD CONSTRAINT ck_service_access_requests_reason
+                  CHECK (char_length(reason) <= 500),
+                ADD CONSTRAINT ck_service_access_requests_decision_note
+                  CHECK (char_length(decision_note) <= 500),
+                ADD CONSTRAINT ck_service_access_requests_ttl
+                  CHECK (requested_ttl_seconds BETWEEN 60 AND 7776000),
+                ADD CONSTRAINT ck_service_access_requests_status
+                  CHECK (status IN ('pending', 'approved', 'denied', 'cancelled', 'expired')),
+                ADD CONSTRAINT ck_service_access_requests_decided_by_type
+                  CHECK (decided_by_type IN ('operator', 'agent'));
+      rollback:
+        - sql:
+            sql: |
+              ALTER TABLE service_access_requests
+                DROP CONSTRAINT IF EXISTS ck_service_access_requests_actions,
+                DROP CONSTRAINT IF EXISTS ck_service_access_requests_reason,
+                DROP CONSTRAINT IF EXISTS ck_service_access_requests_decision_note,
+                DROP CONSTRAINT IF EXISTS ck_service_access_requests_ttl,
+                DROP CONSTRAINT IF EXISTS ck_service_access_requests_status,
+                DROP CONSTRAINT IF EXISTS ck_service_access_requests_decided_by_type;
+
+  - changeSet:
+      id: "032-service-access-requests-indexes"
+      author: mintkey
+      changes:
+        - sql:
+            sql: |
+              CREATE UNIQUE INDEX uq_service_access_requests_pending
+                ON service_access_requests (tenant_id, service_id, requester_agent_id)
+                WHERE status = 'pending';
+              CREATE INDEX idx_service_access_requests_service_status
+                ON service_access_requests (tenant_id, service_id, status);
+              CREATE INDEX idx_service_access_requests_requester_status
+                ON service_access_requests (tenant_id, requester_agent_id, status);
+      rollback:
+        - sql:
+            sql: |
+              DROP INDEX IF EXISTS uq_service_access_requests_pending;
+              DROP INDEX IF EXISTS idx_service_access_requests_service_status;
+              DROP INDEX IF EXISTS idx_service_access_requests_requester_status;
+
+  - changeSet:
+      id: "032-service-access-requests-rls"
+      author: mintkey
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE service_access_requests ENABLE ROW LEVEL SECURITY;
+              CREATE POLICY tenant_isolation ON service_access_requests
+                USING (
+                  tenant_id = current_setting('app.current_tenant', true)::uuid
+                  OR current_setting('app.platform_admin_view', true) = 'on'
+                );
+      rollback:
+        - sql:
+            sql: |
+              DROP POLICY IF EXISTS tenant_isolation ON service_access_requests;
+              ALTER TABLE service_access_requests DISABLE ROW LEVEL SECURITY;
+
+  - changeSet:
+      id: "032-service-access-requests-grant"
+      author: mintkey
+      changes:
+        - sql:
+            sql: |
+              GRANT SELECT, INSERT, UPDATE, DELETE ON service_access_requests TO mintkey_app;
+      rollback:
+        - sql:
+            sql: |
+              REVOKE SELECT, INSERT, UPDATE, DELETE ON service_access_requests FROM mintkey_app;
