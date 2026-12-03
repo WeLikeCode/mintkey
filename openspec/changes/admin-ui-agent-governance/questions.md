@@ -59,7 +59,7 @@ No, not in this change. The proposal lists a picker for the new owner under Out 
 
 ## Q-003: apps/admin-ui/tests/test_services_governance.test.ts:22 — the signed-request mock removes signedFetch that apiWrite requires
 
-- **Status:** open
+- **Status:** answered
 - **Escalated by:** the delegate (claude-fable-5-1 via claude-code): the answer would unfreeze apps/admin-ui/tests/test_services_governance.test.ts of task 4.1 (delegate.unfreeze is false)
 - **Blocking tasks:** 4.1
 - **Kind:** technical
@@ -79,3 +79,4 @@ Edit `apps/admin-ui/tests/test_services_governance.test.ts`: replace the `vi.moc
 
 ### Answer
 <!-- write below this line -->
+Take option 1: edit apps/admin-ui/tests/test_services_governance.test.ts and replace the vi.mock factory of ../src/lib/signed-request.js with one that keeps the real module (importOriginal) and stubs only buildSignedRequest, so the real signedFetch stays defined and uses the stubbed signer. That is what the test's own comment says it means ("stub the signer so no key file is read and the global fetch mock only sees the API call"); as written the mock has no signedFetch, so apiWrite fails before any fetch. Change nothing else in the file. Answered by the repository owner's delegate.
