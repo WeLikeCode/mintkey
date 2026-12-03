@@ -45,7 +45,7 @@ MCP tests patch `validate_agent_key` in `mcp_server.main` and `mcp_server.tools.
   the view, the error class and `create_access_request`; the request id is `uuid.uuid4()`, its wire form
   `db_uuid_to_wire(id, "areq")`.
 
-- [ ] 3.2 Tests first, new file `tests/unit/admin_api/test_access_requests_decide.py`, covering the two scenarios of "A requester
+- [x] 3.2 Tests first, new file `tests/unit/admin_api/test_access_requests_decide.py`, covering the two scenarios of "A requester
   cancels its own pending request", the eight scenarios of "The owner or an operator decides a request" (with
   `monkeypatch.setenv` and `delenv` for `MINTKEY_AGENT_GRANT_MAX_TTL`; the sweep scenario makes the fake `UPDATE` return the
   request), the two scenarios of "Requests are listed by their audience" and the second scenario of "Pending requests end after 72

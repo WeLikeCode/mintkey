@@ -5,8 +5,8 @@ routes, the operator routes and the MCP tools answer the same way. Every
 public function in this module sweeps the tenant's overdue requests first: a
 request ends 72 hours after it was made, without a scheduler.
 
-This step fills in the sweep, the view, the error type and
-``create_access_request``; the remaining rules land with task 3.2.
+Task 3.1 filled in the sweep, the view, the error type and
+``create_access_request``; task 3.2 adds cancel, decide, list and get.
 
 Sources:
   - ``openspec/changes/agent-access-requests/specs/agent-access-requests/spec.md``
@@ -24,8 +24,21 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from admin_api.services.agent_grants import decode_wire_id
-from admin_api.services.grants import Grantor
+from admin_api.services.agent_grants import (
+    MAX_GRANT_TTL_SECONDS,
+    MIN_GRANT_TTL_SECONDS,
+    decode_wire_id,
+)
+from admin_api.services.grant_expiry import (
+    GrantExpiryError,
+    agent_grant_max_ttl_seconds,
+)
+from admin_api.services.grants import (
+    GrantConflict,
+    Grantor,
+    grant_granted_audit_payload,
+    write_grant,
+)
 from admin_api.utils.wire_ids import db_uuid_to_wire
 from mintkey_models.audit import audit_emit
 
@@ -74,12 +87,10 @@ def _iso(value: Any) -> str | None:
     return None
 
 
-def _decided_by_id(row: Any) -> str | None:
-    """Render the decider in the form its type names."""
-    value = getattr(row, "decided_by_id", None)
+def _decided_by_id_text(decided_by_type: Any, value: Any) -> str | None:
+    """Render a decider id in the form its type names."""
     if value is None:
         return None
-    decided_by_type = getattr(row, "decided_by_type", None)
     if decided_by_type == "agent":
         return _wire(value, "agent")
     if isinstance(value, UUID):
@@ -87,6 +98,14 @@ def _decided_by_id(row: Any) -> str | None:
     if isinstance(value, str):
         return value
     return None
+
+
+def _decided_by_id(row: Any) -> str | None:
+    """Render the decider in the form its type names."""
+    return _decided_by_id_text(
+        getattr(row, "decided_by_type", None),
+        getattr(row, "decided_by_id", None),
+    )
 
 
 def access_request_view(row: Any) -> dict[str, Any]:
@@ -119,7 +138,10 @@ def access_request_view(row: Any) -> dict[str, Any]:
 
 def approved_ttl_seconds(requested: int, approved: int | None, cap: int) -> int:
     """The smallest of the requested, the approved and the cap in seconds."""
-    raise NotImplementedError
+    ttl = requested
+    if approved is not None:
+        ttl = min(ttl, approved)
+    return min(ttl, cap)
 
 
 async def expire_pending_requests(
@@ -385,6 +407,109 @@ async def create_access_request(
     return view
 
 
+def _decode_request_id(value: Any) -> str | None:
+    """Decode an ``areq_`` wire id, or accept a dashed UUID text."""
+    decoded = decode_wire_id(value, "areq")
+    if decoded is not None:
+        return decoded
+    if isinstance(value, str):
+        try:
+            return str(UUID(value))
+        except (TypeError, ValueError):
+            return None
+    return None
+
+
+async def _select_request_for_update(
+    session: AsyncSession,
+    tenant_id: UUID,
+    request_uuid: str,
+    requester_agent_id: str | None,
+) -> Any | None:
+    """Select one request row ``FOR UPDATE``, optionally pinned to a caller."""
+    where = " WHERE r.id = :rid AND r.tenant_id = :tid"
+    params: dict[str, Any] = {"rid": request_uuid, "tid": str(tenant_id)}
+    if requester_agent_id is not None:
+        where += " AND r.requester_agent_id = :aid"
+        params["aid"] = requester_agent_id
+    sql = (
+        "SELECT r.id, r.tenant_id, r.service_id, r.requester_agent_id,"
+        " r.actions, r.reason, r.requested_ttl_seconds, r.status,"
+        " r.decided_by_type, r.decided_by_id, r.decided_at,"
+        " r.decision_note, r.grant_id, r.created_at, r.pending_until,"
+        " s.owner_agent_id, s.slug AS service_slug,"
+        " s.name AS service_name, a.name AS requester_agent_name"
+        " FROM service_access_requests r"
+        " JOIN services s ON s.id = r.service_id"
+        " JOIN agents a ON a.id = r.requester_agent_id"
+        + where
+        + " FOR UPDATE OF r"
+    )
+    result = await session.execute(text(sql), params)
+    return result.fetchone()
+
+
+async def _update_request_decided(
+    session: AsyncSession,
+    *,
+    request_uuid: str,
+    tenant_id: UUID,
+    status: str,
+    decider: Grantor,
+    decided_at: datetime,
+    decision_note: str | None,
+    grant_id: str | None,
+) -> Any | None:
+    """Set the decision fields of a still-pending request row."""
+    result = await session.execute(
+        text(
+            "UPDATE service_access_requests"
+            " SET status = :status, decided_by_type = :decided_by_type,"
+            "     decided_by_id = :decided_by_id, decided_at = :decided_at,"
+            "     decision_note = :decision_note, grant_id = :grant_id"
+            " WHERE id = :rid AND tenant_id = :tid AND status = 'pending'"
+            " RETURNING id, service_id, requester_agent_id, actions, reason,"
+            "           requested_ttl_seconds, status, decided_by_type,"
+            "           decided_by_id, decided_at, decision_note, grant_id,"
+            "           created_at, pending_until"
+        ),
+        {
+            "rid": request_uuid,
+            "tid": str(tenant_id),
+            "status": status,
+            "decided_by_type": decider.type,
+            "decided_by_id": decider.id,
+            "decided_at": decided_at,
+            "decision_note": decision_note,
+            "grant_id": grant_id,
+        },
+    )
+    return result.fetchone()
+
+
+def _request_event_payload(row: Any) -> dict[str, Any]:
+    """The keys every ``access_request.*`` event payload carries."""
+    actions = getattr(row, "actions", None)
+    action = actions[0] if actions else None
+    return {
+        "request_id": _wire(getattr(row, "id", None), "areq"),
+        "service_id": _wire(getattr(row, "service_id", None), "svc"),
+        "requester_agent_id": _wire(
+            getattr(row, "requester_agent_id", None), "agent"
+        ),
+        "action": action,
+    }
+
+
+def _filled_view(updated: Any, row: Any) -> dict[str, Any]:
+    """The view of an updated row, with the names the SELECT had joined in."""
+    view = access_request_view(updated)
+    for name in ("service_slug", "service_name", "requester_agent_name"):
+        if not view.get(name):
+            view[name] = getattr(row, name, None)
+    return view
+
+
 async def cancel_access_request(
     session: AsyncSession,
     *,
@@ -394,7 +519,75 @@ async def cancel_access_request(
     now: datetime,
 ) -> dict[str, Any]:
     """Cancel the caller's own pending request."""
-    raise NotImplementedError
+    await expire_pending_requests(session, tenant_id, now)
+
+    request_uuid = _decode_request_id(request_id)
+    if request_uuid is None:
+        raise AccessRequestError(404, "not_found", "Access request not found")
+
+    row = await _select_request_for_update(
+        session, tenant_id, request_uuid, str(requester_agent_id)
+    )
+    if row is None:
+        raise AccessRequestError(404, "not_found", "Access request not found")
+
+    status = getattr(row, "status", None)
+    if status != "pending":
+        raise AccessRequestError(
+            409, "request_not_pending", "Request not pending", status=status
+        )
+
+    result = await session.execute(
+        text(
+            "UPDATE service_access_requests"
+            " SET status = :status, decided_by_type = :decided_by_type,"
+            "     decided_by_id = :decided_by_id, decided_at = :decided_at"
+            " WHERE id = :rid AND tenant_id = :tid"
+            "   AND requester_agent_id = :aid AND status = 'pending'"
+            " RETURNING id, service_id, requester_agent_id, actions, reason,"
+            "           requested_ttl_seconds, status, decided_by_type,"
+            "           decided_by_id, decided_at, decision_note, grant_id,"
+            "           created_at, pending_until"
+        ),
+        {
+            "rid": request_uuid,
+            "tid": str(tenant_id),
+            "aid": str(requester_agent_id),
+            "status": "cancelled",
+            "decided_by_type": "agent",
+            "decided_by_id": str(requester_agent_id),
+            "decided_at": now,
+        },
+    )
+    updated = result.fetchone()
+    if updated is None:  # a decision won the race
+        raise AccessRequestError(409, "request_not_pending", "Request not pending")
+
+    await audit_emit(
+        session=session,
+        tenant_id=tenant_id,
+        event_type="access_request.cancelled",
+        actor_id=_as_uuid(requester_agent_id),
+        actor_type="agent",
+        target_id=_as_uuid(getattr(row, "id", None)),
+        target_type="access_request",
+        payload=_request_event_payload(updated),
+    )
+    return _filled_view(updated, row)
+
+
+async def _requester_status(
+    session: AsyncSession, tenant_id: UUID, requester_agent_id: str
+) -> Any | None:
+    """The requester agent's row (tenant-pinned), or None when absent."""
+    result = await session.execute(
+        text(
+            "SELECT id, status FROM agents"
+            " WHERE id = :aid AND tenant_id = :tid"
+        ),
+        {"aid": requester_agent_id, "tid": str(tenant_id)},
+    )
+    return result.fetchone()
 
 
 async def decide_access_request(
@@ -409,7 +602,154 @@ async def decide_access_request(
     now: datetime,
 ) -> dict[str, Any]:
     """Approve or deny a pending request for a service the decider owns."""
-    raise NotImplementedError
+    await expire_pending_requests(session, tenant_id, now)
+
+    request_uuid = _decode_request_id(request_id)
+    if request_uuid is None:
+        raise AccessRequestError(404, "not_found", "Access request not found")
+
+    row = await _select_request_for_update(session, tenant_id, request_uuid, None)
+    if row is None:
+        raise AccessRequestError(404, "not_found", "Access request not found")
+
+    if decider.type == "agent":
+        owner_agent_id = getattr(row, "owner_agent_id", None)
+        if owner_agent_id is None or str(owner_agent_id) != str(decider.id):
+            raise AccessRequestError(403, "not_owner", "Not the service owner")
+        requester_agent_id = getattr(row, "requester_agent_id", None)
+        if requester_agent_id is not None and str(requester_agent_id) == str(
+            decider.id
+        ):
+            raise AccessRequestError(403, "self_decision", "Self decision")
+
+    status = getattr(row, "status", None)
+    if status != "pending":
+        raise AccessRequestError(
+            409, "request_not_pending", "Request not pending", status=status
+        )
+
+    actions = getattr(row, "actions", None)
+    action: str = str(actions[0]) if actions else ""
+    requester_agent_id = str(getattr(row, "requester_agent_id", ""))
+    service_id = str(getattr(row, "service_id", ""))
+    request_target = _as_uuid(getattr(row, "id", None))
+
+    if decision == "deny":
+        updated = await _update_request_decided(
+            session,
+            request_uuid=request_uuid,
+            tenant_id=tenant_id,
+            status="denied",
+            decider=decider,
+            decided_at=now,
+            decision_note=note,
+            grant_id=None,
+        )
+        if updated is None:  # a decision won the race
+            raise AccessRequestError(
+                409, "request_not_pending", "Request not pending"
+            )
+        payload = _request_event_payload(updated)
+        payload["decided_by_type"] = decider.type
+        payload["decided_by_id"] = _decided_by_id_text(decider.type, decider.id)
+        payload["decision_note"] = note
+        await audit_emit(
+            session=session,
+            tenant_id=tenant_id,
+            event_type="access_request.denied",
+            actor_id=_as_uuid(decider.id),
+            actor_type=decider.type,
+            target_id=request_target,
+            target_type="access_request",
+            payload=payload,
+        )
+        return _filled_view(updated, row)
+
+    agent_row = await _requester_status(session, tenant_id, requester_agent_id)
+    agent_status = getattr(agent_row, "status", None) if agent_row else None
+    if agent_status != "active":
+        raise AccessRequestError(409, "requester_not_active", "Requester not active")
+
+    requested_ttl = getattr(row, "requested_ttl_seconds", None)
+    ttl = approved_ttl_seconds(
+        int(requested_ttl) if requested_ttl is not None else 0,
+        ttl_seconds,
+        agent_grant_max_ttl_seconds(),
+    )
+    expires_at = now + timedelta(seconds=ttl)
+    try:
+        record = await write_grant(
+            session,
+            tenant_id=tenant_id,
+            agent_id=requester_agent_id,
+            service_id=service_id,
+            action=action,
+            constraints={},
+            expires_at=expires_at,
+            grantor=decider,
+            now=now,
+        )
+    except GrantConflict as exc:
+        raise AccessRequestError(
+            409, "grant_conflict", "Grant conflict"
+        ) from exc
+    except GrantExpiryError as exc:
+        raise AccessRequestError(
+            422,
+            "invalid_expires_at",
+            "Invalid expires_at",
+            reason=exc.reason,
+        ) from exc
+
+    updated = await _update_request_decided(
+        session,
+        request_uuid=request_uuid,
+        tenant_id=tenant_id,
+        status="approved",
+        decider=decider,
+        decided_at=now,
+        decision_note=note,
+        grant_id=record.id,
+    )
+    if updated is None:  # a decision won the race; the route rolls back
+        raise AccessRequestError(409, "request_not_pending", "Request not pending")
+
+    if record.created:
+        await audit_emit(
+            session=session,
+            tenant_id=tenant_id,
+            event_type="agent.permission.granted",
+            actor_id=_as_uuid(decider.id),
+            actor_type=decider.type,
+            target_id=_as_uuid(record.id),
+            target_type="permission",
+            payload=grant_granted_audit_payload(record),
+        )
+    approved_payload = _request_event_payload(updated)
+    approved_payload["grant_id"] = _wire(record.id, "perm")
+    approved_payload["expires_at"] = expires_at.isoformat()
+    approved_payload["decided_by_type"] = decider.type
+    approved_payload["decided_by_id"] = _decided_by_id_text(
+        decider.type, decider.id
+    )
+    await audit_emit(
+        session=session,
+        tenant_id=tenant_id,
+        event_type="access_request.approved",
+        actor_id=_as_uuid(decider.id),
+        actor_type=decider.type,
+        target_id=request_target,
+        target_type="access_request",
+        payload=approved_payload,
+    )
+
+    view = _filled_view(updated, row)
+    view["grant"] = {
+        "id": record.wire_id,
+        "action": record.action,
+        "expires_at": expires_at.isoformat(),
+    }
+    return view
 
 
 async def list_access_requests(
@@ -423,16 +763,82 @@ async def list_access_requests(
     status: str | None = None,
 ) -> list[dict[str, Any]]:
     """List the tenant's requests, filtered by audience, service or status."""
-    raise NotImplementedError
+    await expire_pending_requests(session, tenant_id, now)
+
+    params: dict[str, Any] = {"tid": str(tenant_id)}
+    filters = ""
+    if requester_agent_id is not None:
+        filters += " AND r.requester_agent_id = :req"
+        params["req"] = str(requester_agent_id)
+    if owner_agent_id is not None:
+        filters += " AND s.owner_agent_id = :own"
+        params["own"] = str(owner_agent_id)
+    if service_ref is not None:
+        if service_ref.startswith("svc_"):
+            decoded = decode_wire_id(service_ref, "svc")
+            if decoded is None:
+                raise AccessRequestError(
+                    422, "invalid_id", "Invalid id", field="service_id"
+                )
+            filters += " AND r.service_id = :sid"
+            params["sid"] = decoded
+        else:
+            filters += " AND s.slug = :slug"
+            params["slug"] = service_ref
+    if status is not None:
+        filters += " AND r.status = :st"
+        params["st"] = status
+
+    sql = (
+        "SELECT r.id, r.tenant_id, r.service_id, r.requester_agent_id,"
+        " r.actions, r.reason, r.requested_ttl_seconds, r.status,"
+        " r.decided_by_type, r.decided_by_id, r.decided_at,"
+        " r.decision_note, r.grant_id, r.created_at, r.pending_until,"
+        " s.owner_agent_id, s.slug AS service_slug,"
+        " s.name AS service_name, a.name AS requester_agent_name"
+        " FROM service_access_requests r"
+        " JOIN services s ON s.id = r.service_id"
+        " JOIN agents a ON a.id = r.requester_agent_id"
+        " WHERE r.tenant_id = :tid"
+        + filters
+        + " ORDER BY r.created_at DESC LIMIT 200"
+    )
+    result = await session.execute(text(sql), params)
+    return [access_request_view(row) for row in result.fetchall()]
 
 
 async def get_access_request(
     session: AsyncSession, *, tenant_id: UUID, request_id: str, now: datetime
 ) -> dict[str, Any]:
     """Return one request of the tenant or raise the not-found error."""
-    raise NotImplementedError
+    await expire_pending_requests(session, tenant_id, now)
+
+    request_uuid = _decode_request_id(request_id)
+    if request_uuid is None:
+        raise AccessRequestError(404, "not_found", "Access request not found")
+
+    row = await _select_request_for_update(session, tenant_id, request_uuid, None)
+    if row is None:
+        raise AccessRequestError(404, "not_found", "Access request not found")
+    return access_request_view(row)
 
 
 def check_decision_ttl(value: object) -> int | None:
     """Check a decision's ``ttl_seconds``; None means "no approved TTL"."""
-    raise NotImplementedError
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise AccessRequestError(
+            422,
+            "invalid_ttl",
+            "Invalid ttl_seconds",
+            reason="ttl_not_integer",
+        )
+    if value < MIN_GRANT_TTL_SECONDS or value > MAX_GRANT_TTL_SECONDS:
+        raise AccessRequestError(
+            422,
+            "invalid_ttl",
+            "Invalid ttl_seconds",
+            reason="ttl_out_of_range",
+        )
+    return value
