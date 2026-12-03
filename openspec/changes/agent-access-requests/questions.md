@@ -19,7 +19,7 @@ Do not change question IDs. Commit and push to the l4/… branch to resume the r
 | Q-006 | answered | 3.2 | technical | tests/unit/admin_api/test_access_requests_decide.py:817 — blocked_grants can never reach 0 |
 | Q-007 | answered | 4.3 | technical | tests/unit/admin_api/test_access_requests_isolation.py:266 — the snapshot fixture lacks the access_requests entry task 4.3 authorises adding |
 | Q-008 | answered | 5.1 | technical | apps/mcp-server/tests/test_jsonrpc.py:329 — test_tools_list_tool_names asserts a consumer has exactly the old ten tools |
-| Q-009 | open | 5.1 | technical | tests/unit/admin_api/test_access_requests_decide.py:817 — blocked_grants assertion makes the gate fail (Q-006 answer not applied) |
+| Q-009 | answered | 5.1 | technical | tests/unit/admin_api/test_access_requests_decide.py:817 — blocked_grants assertion makes the gate fail (Q-006 answer not applied) |
 <!-- l4:index:end -->
 
 ---
