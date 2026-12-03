@@ -13,6 +13,7 @@ Do not change question IDs. Commit and push to the l4/… branch to resume the r
 |----|--------|----------|------|----------|
 | Q-001 | answered | 1.1, 1.2, 2.1, 3.1, 4.1, 5.1, 6.1, 7.1 | ambiguous | Should the operator's grant form accept an expiry? Recommendation: yes, in a follow-up, now that th… |
 | Q-002 | answered | 1.1, 1.2, 2.1, 3.1, 4.1, 5.1, 6.1, 7.1 | ambiguous | Should the transfer form offer a list of active publishers? Recommendation: yes, with the role filt… |
+| Q-003 | open | 4.1 | technical | apps/admin-ui/tests/test_services_governance.test.ts:22 — the signed-request mock removes signedFetch that apiWrite requires |
 <!-- l4:index:end -->
 
 ---
@@ -53,3 +54,27 @@ Open-question-hash: d8cf5f858ec8de4f
 ### Answer
 <!-- write below this line -->
 No, not in this change. The proposal lists a picker for the new owner under Out of scope (the form takes an id), and design decision D7 says the new owner is typed: the transfer form takes an agent id, empty or operators makes the service operator-owned, admin-api checks that the target is an active publisher, and the form shows the refusal reason in words through governanceErrorMessage. The spec accordingly gives transferOwnership a PayloadActionForm with custom.fields of exactly one text field to_agent_id, and PayloadActionForm renders one text input per field. Do not add a list, dropdown or lookup of active publishers, and do not add a read of the agents list to the transfer action. A picker built on the agents list's role filter is a separate follow-up change, as the design's open question recommends.
+
+---
+
+## Q-003: apps/admin-ui/tests/test_services_governance.test.ts:22 — the signed-request mock removes signedFetch that apiWrite requires
+
+- **Status:** open
+- **Blocking tasks:** 4.1
+- **Kind:** technical
+- **Asked:** 2026-12-03T23:44Z by deepseek, run r-20261203T2139Z-28d7, task 4.1
+
+### Context
+The scenario and requirement say the transferOwnership handler on POST calls apiWrite with the operator session, and the test supplies OPERATOR with a sessionToken to exercise that path. But the test's vi.mock("../src/lib/signed-request.js", () => ({ buildSignedRequest: ... })) replaces the entire module, so signedFetch is undefined. apiWrite then throws "No signedFetch export is defined on the signed-request.js mock" at src/lib/api-client.ts:239 before any fetch, so no implementation that calls apiWrite with operatorOpts can pass this red test. Existing resources tests avoid this by mocking both exports or by omitting sessionToken.
+
+Harness note: the red tests and test-support files of this task are frozen. To let the next green change `apps/admin-ui/tests/test_services_governance.test.ts`, set **Status** to `accepted` or `answered` to take option 1, which names the file, or write an answer that names its path or run `l4 questions accept Q-NNN --unit admin-ui-agent-governance`, then commit and push. An ignore file is never unfrozen by an answer, whatever it says. An answer that does not name the file leaves it frozen, and an answer edited after a run has used it counts as an override and unfreezes nothing.
+
+### Options
+1. Edit `apps/admin-ui/tests/test_services_governance.test.ts`: replace the `vi.mock("../src/lib/signed-request.js", () => ({ buildSignedRequest: vi.fn().mockResolvedValue("fake.jwt"), }))` factory with `vi.mock("../src/lib/signed-request.js", async (importOriginal) => { const actual = await importOriginal<typeof import("../src/lib/signed-request.js")>(); return { ...actual, buildSignedRequest: vi.fn().mockResolvedValue("fake.jwt") }; });` so the real signedFetch stays defined and uses the stubbed signer.
+2. Edit `apps/admin-ui/tests/test_services_governance.test.ts`: add `signedFetch: vi.fn(async (url: string, init?: RequestInit) => fetch(url, init)),` to the existing mock factory so apiWrite's transport is stubbed while the signer stays mocked.
+
+### Clarifier suggestion
+Edit `apps/admin-ui/tests/test_services_governance.test.ts`: replace the `vi.mock("../src/lib/signed-request.js", () => ({ buildSignedRequest: vi.fn().mockResolvedValue("fake.jwt"), }))` factory with `vi.mock("../src/lib/signed-request.js", async (importOriginal) => { const actual = await importOriginal<typeof import("../src/lib/signed-request.js")>(); return { ...actual, buildSignedRequest: vi.fn().mockResolvedValue("fake.jwt") }; });` so the real signedFetch stays defined and uses the stubbed signer.
+
+### Answer
+<!-- write below this line -->
