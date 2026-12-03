@@ -186,7 +186,7 @@ Take option 1: edit tests/unit/admin_api/test_access_requests_decide.py and, in 
 
 ## Q-007: tests/unit/admin_api/test_access_requests_isolation.py:266 — the snapshot fixture lacks the access_requests entry task 4.3 authorises adding
 
-- **Status:** open
+- **Status:** answered
 - **Escalated by:** the delegate (claude-fable-5-1 via claude-code): the answer would unfreeze tests/acceptance/openapi_snapshot.json of task 4.3 (delegate.unfreeze is false)
 - **Blocking tasks:** 4.3
 - **Kind:** technical
@@ -213,3 +213,4 @@ Edit `tests/acceptance/openapi_snapshot.json`: add `"access_requests": "/v1/tena
 
 ### Answer
 <!-- write below this line -->
+Take option 1: edit tests/acceptance/openapi_snapshot.json and add the one entry "access_requests": "/v1/tenants/{tenant_id}/access-requests" before "agent", changing no other line, as task 4.3 and design D7 say. Answered by the repository owner's delegate.
