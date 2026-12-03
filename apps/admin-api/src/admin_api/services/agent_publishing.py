@@ -123,9 +123,13 @@ def validation_body(field: str | None) -> dict[str, Any]:
 def _failed_field(exc: ValidationError) -> str | None:
     """The declared body field that failed, or None (extra keys and the like)."""
     for error in exc.errors(include_url=False, include_input=False):
-        if error["type"] == "extra_forbidden":
-            return None
         location = error["loc"]
+        if error["type"] == "extra_forbidden":
+            # A forbidden key of a nested model names its declared parent field;
+            # a forbidden key of the body itself names no field.
+            if len(location) > 1 and isinstance(location[0], str):
+                return location[0]
+            return None
         if location and isinstance(location[0], str):
             return location[0]
         return None

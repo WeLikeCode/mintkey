@@ -22,7 +22,7 @@ does, and `AdminApiClient.agent_request`.
 
 ## 2. The routes
 
-- [ ] 2.1 Tests first, new file `tests/unit/admin_api/test_agent_grants_create.py`, covering the six scenarios of "An
+- [x] 2.1 Tests first, new file `tests/unit/admin_api/test_agent_grants_create.py`, covering the six scenarios of "An
   owner gives time-boxed access" (the cap scenario and the real-write-path scenario set `MINTKEY_AGENT_GRANT_MAX_TTL` with `monkeypatch.setenv` where they need the cap and run
   the real `admin_api.services.grants.write_grant` over the fake session, which answers the SELECT of the existing row with
   no row, or with a live row, as the scenario says). Red creates `apps/admin-api/src/admin_api/api/agent_grants.py` with a `router` and no routes. Then add

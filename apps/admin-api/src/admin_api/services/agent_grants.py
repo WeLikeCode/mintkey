@@ -18,6 +18,10 @@ from admin_api.auth.agent_principal import AgentApiError, AgentPrincipal
 from admin_api.services.grants import grant_wire_fields
 from admin_api.utils.wire_ids import db_uuid_to_wire, wire_to_db_uuid
 
+GRANT_ACTION_PATTERN: Final[str] = r"^[A-Za-z0-9_.:-]{1,64}$"
+MIN_GRANT_TTL_SECONDS: Final[int] = 60
+MAX_GRANT_TTL_SECONDS: Final[int] = 7_776_000
+
 _CROCKFORD: Final[str] = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 _HEX: Final[str] = "0123456789abcdefABCDEF"
 
