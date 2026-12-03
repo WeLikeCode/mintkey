@@ -159,7 +159,7 @@ Take option 1: edit tests/architecture/test_rls_coverage.py and add "service_acc
 
 ## Q-006: tests/unit/admin_api/test_access_requests_decide.py:817 — blocked_grants can never reach 0
 
-- **Status:** open
+- **Status:** answered
 - **Escalated by:** the delegate (claude-fable-5-1 via claude-code): the answer would unfreeze tests/unit/admin_api/test_access_requests_decide.py of task 3.2 (delegate.unfreeze is false)
 - **Blocking tasks:** 3.2
 - **Kind:** technical
@@ -179,3 +179,4 @@ Edit `tests/unit/admin_api/test_access_requests_decide.py`: in `_install_write_g
 
 ### Answer
 <!-- write below this line -->
+Take option 1: edit tests/unit/admin_api/test_access_requests_decide.py and, in `_install_write_grant`, move the `calls.append({...})` block below the `if exc is not None: raise exc` check, so that `grant_calls` counts only grants that were written. The spec requires write_grant to raise GrantConflict and GrantExpiryError in the two blocked cases, so counting the call before the raise makes `blocked_grants == 0` unreachable. Only those two cases pass `exc=`; keep every assertion. Answered by the repository owner's delegate.
