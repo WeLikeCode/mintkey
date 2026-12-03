@@ -30,7 +30,7 @@ does, and `AdminApiClient.agent_request`.
   as `StrictInt`, read with `parse_agent_body`) and map `GrantExpiryError` (the 422 body in the agent convention, with
   `max_ttl_seconds` for `expires_at_too_far`) and `GrantConflict` as the requirement says.
 
-- [ ] 2.2 Tests first, new file `tests/unit/admin_api/test_agent_grants_revoke_list.py`, covering the scenarios of "An
+- [x] 2.2 Tests first, new file `tests/unit/admin_api/test_agent_grants_revoke_list.py`, covering the scenarios of "An
   owner revokes any grant of its service" and "An owner lists the live grants of its service". Then add the two routes
   to `apps/admin-api/src/admin_api/api/agent_grants.py`: the revoke selects `service_id` from `permission_grants` by
   `id` and tenant, resolves the service with `require_owned_service(session, principal, db_uuid_to_wire(service_id,
