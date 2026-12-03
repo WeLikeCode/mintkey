@@ -12,7 +12,7 @@ Do not change question IDs. Commit and push to the l4/… branch to resume the r
 | ID | Status | Blocking | Kind | Question |
 |----|--------|----------|------|----------|
 | Q-001 | answered | 1.1, 2.1, 2.2, 3.1, 4.1, 5.1 | ambiguous | Should a publisher be able to look up agents of its tenant by name? Recommendation: no in this chan… |
-| Q-002 | open | 1.1, 2.1, 2.2, 3.1, 4.1, 5.1 | ambiguous | Should an owner be able to shorten or extend a live grant without revoking it? Recommendation: no; … |
+| Q-002 | answered | 1.1, 2.1, 2.2, 3.1, 4.1, 5.1 | ambiguous | Should an owner be able to shorten or extend a live grant without revoking it? Recommendation: no; … |
 <!-- l4:index:end -->
 
 ---
@@ -39,7 +39,8 @@ No. This change gives a publisher no way to look up agents of its tenant by name
 
 ## Q-002: Should an owner be able to shorten or extend a live grant without revoking it? Recommendation: no; …
 
-- **Status:** open
+- **Status:** answered
+- **Answered by:** the delegate (claude-fable-5-1 via claude-code)
 - **Blocking tasks:** 1.1, 2.1, 2.2, 3.1, 4.1, 5.1
 - **Kind:** ambiguous
 - **Asked:** intake (open questions in design.md)
@@ -53,3 +54,4 @@ Open-question-hash: 5e0d203ddf8b9900
 
 ### Answer
 <!-- write below this line -->
+No. An owner cannot shorten or extend a live grant in place; it revokes the grant and grants again. The design decides this in D9: there is one live grant per agent, service and action, a repeat with another TTL while the grant is live answers 409 mintkey:grant_conflict, and the owner revokes first. The specification fixes the same behaviour: a GrantConflict from write_grant answers 409 with code mintkey:grant_conflict, title Grant conflict and a hint to revoke first, and the only routes of this change are POST /v1/agent/grants, GET /v1/agent/grants and POST /v1/agent/grants/{grant_id}/revoke. The proposal also lists constraints edited on a live grant as out of scope. Implement no update, extend or shorten route or tool; the revoke-then-grant sequence keeps every change audited (agent.permission.revoked then agent.permission.granted) and reaching the proxy through the revoke NOTIFY.
