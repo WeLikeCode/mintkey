@@ -16,7 +16,7 @@ Do not change question IDs. Commit and push to the l4/… branch to resume the r
 | Q-003 | answered | 1.1, 2.1, 3.1, 3.2, 4.1, 4.2, 4.3, 5.1 | ambiguous | Scenarios "the contract lists them" and "the contract lists them" conflict |
 | Q-004 | answered | 1.1 | technical | tests/architecture/test_rls_coverage.py: the red test requires changing this frozen test file |
 | Q-005 | answered | 1.1 | technical | tests/unit/admin_api/test_access_requests_migration.py:510 needs tests/architecture/test_rls_coverage.py unfrozen to add "service_access_requests" |
-| Q-006 | open | 3.2 | technical | tests/unit/admin_api/test_access_requests_decide.py:817 — blocked_grants can never reach 0 |
+| Q-006 | answered | 3.2 | technical | tests/unit/admin_api/test_access_requests_decide.py:817 — blocked_grants can never reach 0 |
 <!-- l4:index:end -->
 
 ---
