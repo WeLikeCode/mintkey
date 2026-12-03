@@ -52,7 +52,7 @@ does, and `AdminApiClient.agent_request`.
 
 ## 4. The forwarding helpers
 
-- [ ] 4.1 Tests first, new file `apps/mcp-server/tests/test_agent_forward.py`, covering the two scenarios of "Shared
+- [x] 4.1 Tests first, new file `apps/mcp-server/tests/test_agent_forward.py`, covering the two scenarios of "Shared
   helpers forward an agent tool call" (a fake session records the `audit_emit` call patched at
   `mcp_server.policy.roles`; `AdminApiClient.agent_request` patched with an `AsyncMock`; a `starlette.requests.Request`
   built from a scope with and without an `Authorization: Bearer mk_agent_x` header). Red stubs
