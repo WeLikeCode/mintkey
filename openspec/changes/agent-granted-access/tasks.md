@@ -60,7 +60,7 @@ does, and `AdminApiClient.agent_request`.
 
 ## 5. The tools
 
-- [ ] 5.1 Tests first, new file `apps/mcp-server/tests/test_agent_grant_tools.py`, covering the four scenarios of "The
+- [x] 5.1 Tests first, new file `apps/mcp-server/tests/test_agent_grant_tools.py`, covering the four scenarios of "The
   publisher grant tools reach the routes with the caller's key" (JSON-RPC through `create_app()` and
   `httpx.ASGITransport`; REST by the same client with `Authorization: Bearer mk_agent_x`; `tools.yaml` through
   `yaml.safe_load`). The tests of this task assert

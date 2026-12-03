@@ -321,6 +321,57 @@ TOOLS: list[dict] = [
             "additionalProperties": False,
         },
     },
+    # Publisher grant tools (agent-granted-access)
+    {
+        "name": "mintkey_grant_access",
+        "description": "Give another agent of your tenant time-boxed access to a service you own.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "service_id": {"type": "string"},
+                "agent_id": {"type": "string"},
+                "ttl_seconds": {"type": "integer"},
+                "action": {"type": "string", "default": "call"},
+                "constraints": {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "properties": {
+                        "rate_limit": {"type": "object"},
+                        "time_window": {"type": "object"},
+                        "request_path_prefix": {"type": "object"},
+                        "source_ip_allowlist": {"type": "object"},
+                        "budget": {"type": "object"},
+                    },
+                },
+            },
+            "required": ["service_id", "agent_id", "ttl_seconds"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "mintkey_revoke_access",
+        "description": "Revoke a grant on a service you own.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "grant_id": {"type": "string"},
+            },
+            "required": ["grant_id"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "mintkey_list_service_grants",
+        "description": "List the live grants of a service you own.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "service_id": {"type": "string"},
+            },
+            "required": ["service_id"],
+            "additionalProperties": False,
+        },
+    },
 ]
 
 # ---------------------------------------------------------------------------
@@ -711,6 +762,27 @@ async def _dispatch_tool(
 
     if name == "mintkey_list_my_services":
         return await client.get("/v1/tools/list_my_services", headers=auth_header)
+
+    # Publisher grant tools (agent-granted-access)
+    if name == "mintkey_grant_access":
+        return await client.post(
+            "/v1/tools/grant_access", headers=auth_header, json=args
+        )
+
+    if name == "mintkey_revoke_access":
+        return await client.post(
+            "/v1/tools/revoke_access", headers=auth_header, json=args
+        )
+
+    if name == "mintkey_list_service_grants":
+        query_params: dict = {}
+        if args.get("service_id") is not None:
+            query_params["service_id"] = args["service_id"]
+        return await client.get(
+            "/v1/tools/list_service_grants",
+            headers=auth_header,
+            params=query_params,
+        )
 
     return None  # unknown tool
 
