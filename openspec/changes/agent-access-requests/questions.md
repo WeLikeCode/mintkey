@@ -16,6 +16,7 @@ Do not change question IDs. Commit and push to the l4/… branch to resume the r
 | Q-003 | answered | 1.1, 2.1, 3.1, 3.2, 4.1, 4.2, 4.3, 5.1 | ambiguous | Scenarios "the contract lists them" and "the contract lists them" conflict |
 | Q-004 | answered | 1.1 | technical | tests/architecture/test_rls_coverage.py: the red test requires changing this frozen test file |
 | Q-005 | answered | 1.1 | technical | tests/unit/admin_api/test_access_requests_migration.py:510 needs tests/architecture/test_rls_coverage.py unfrozen to add "service_access_requests" |
+| Q-006 | open | 3.2 | technical | tests/unit/admin_api/test_access_requests_decide.py:817 — blocked_grants can never reach 0 |
 <!-- l4:index:end -->
 
 ---
@@ -153,3 +154,27 @@ Edit `tests/architecture/test_rls_coverage.py`: add `"service_access_requests",`
 ### Answer
 <!-- write below this line -->
 Take option 1: edit tests/architecture/test_rls_coverage.py and add "service_access_requests" to the TENANT_SCOPED set, after "budget_counters", as task 1.1 says (only the set changes), the same answer as Q-004. The new table is tenant-scoped, so the RLS coverage test must list it. Answered by the repository owner's delegate.
+
+---
+
+## Q-006: tests/unit/admin_api/test_access_requests_decide.py:817 — blocked_grants can never reach 0
+
+- **Status:** open
+- **Blocking tasks:** 3.2
+- **Kind:** technical
+- **Asked:** 2026-12-03T15:00Z by deepseek, run r-20261203T1446Z-1435, task 3.2
+
+### Context
+The test builds `blocked_grants += len(grant_calls)` after calling the patched `_install_write_grant`, whose body appends to `calls` *before* raising the injected `GrantConflict` / `GrantExpiryError`. The spec and C-12d05c45 require `write_grant` to raise those two errors, so any correct implementation calls the fake twice and records 2; `blocked_grants == 0` is unreachable. C-12d05c45 only requires no UPDATE, no event and status pending in those cases, not that `write_grant` was never entered.
+
+Harness note: the red tests and test-support files of this task are frozen. To let the next green change `tests/unit/admin_api/test_access_requests_decide.py`, set **Status** to `accepted` or `answered` to take option 1, which names the file, or write an answer that names its path or run `l4 questions accept Q-NNN --unit agent-access-requests`, then commit and push. An ignore file is never unfrozen by an answer, whatever it says. An answer that does not name the file leaves it frozen, and an answer edited after a run has used it counts as an override and unfreezes nothing.
+
+### Options
+1. Edit `tests/unit/admin_api/test_access_requests_decide.py`: in `_install_write_grant`, move the `calls.append({...})` block below the `if exc is not None: raise exc` check, so `grant_calls` counts only returned grants and `blocked_grants == 0` holds.
+2. Edit `tests/unit/admin_api/test_access_requests_decide.py`: stop adding `len(grant_calls)` for the injected GrantConflict and GrantExpiryError cases (count only the revoked-requester and other pre-grant refusals), leaving `_install_write_grant` unchanged.
+
+### Clarifier suggestion
+Edit `tests/unit/admin_api/test_access_requests_decide.py`: in `_install_write_grant`, move the `calls.append({...})` block below the `if exc is not None: raise exc` check, so `grant_calls` counts only returned grants and `blocked_grants == 0` holds.
+
+### Answer
+<!-- write below this line -->
