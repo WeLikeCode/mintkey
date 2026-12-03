@@ -20,6 +20,7 @@ Do not change question IDs. Commit and push to the l4/… branch to resume the r
 | Q-007 | answered | 4.3 | technical | tests/unit/admin_api/test_access_requests_isolation.py:266 — the snapshot fixture lacks the access_requests entry task 4.3 authorises adding |
 | Q-008 | answered | 5.1 | technical | apps/mcp-server/tests/test_jsonrpc.py:329 — test_tools_list_tool_names asserts a consumer has exactly the old ten tools |
 | Q-009 | answered | 5.1 | technical | tests/unit/admin_api/test_access_requests_decide.py:817 — blocked_grants assertion makes the gate fail (Q-006 answer not applied) |
+| Q-010 | open | none | verdict | Criterion C-dc1b1546 (agent-access-request-routes › The operator request routes › list and get): accept as satisfied? |
 <!-- l4:index:end -->
 
 ---
@@ -268,3 +269,39 @@ Edit `tests/unit/admin_api/test_access_requests_decide.py`: in `_install_write_g
 ### Answer
 <!-- write below this line -->
 Take option 1: edit tests/unit/admin_api/test_access_requests_decide.py and, in `_install_write_grant`, move the `calls.append({...})` block below the `if exc is not None: raise exc` check, so that `grant_calls` counts only grants that were written and `blocked_grants == 0` holds, the same edit as Q-006 (task 3.2 ended without it). Keep every assertion. Answered by the repository owner's delegate.
+
+---
+
+## Q-010: Criterion C-dc1b1546 (agent-access-request-routes › The operator request routes › list and get): accept as satisfied?
+
+- **Status:** open
+- **Blocking tasks:** none
+- **Kind:** verdict
+- **Asked:** round 2, verifier
+- **Criteria:** C-dc1b1546 (agent-access-request-routes › The operator request routes › list and get)
+
+### Context
+Criterion C-dc1b1546 (agent-access-request-routes › The operator request routes › list and get) is needs human after round 2.
+
+Scenario:
+\- **WHEN** an operator lists with `?status=pending&owner_agent_id=<agent wire id>`, with `?status=weird`, with
+  `?service_id=svc_xyz`, `?service_id=payments`, `?service_id=svc_` plus a valid body, `?status=all`, and gets an existing and an
+  unknown request id
+\- **THEN** `set_tenant_context` was called with the path's tenant before any statement; the first answers 200 with the
+  views and the filters bound, then 422 `validation_failed`, 422 `invalid_id`, 422 `invalid_id`, 200 with the decoded
+  service id bound, 200 with no status filter, 200 with the view and 404 `not_found`
+
+Why: uncovered: the tests that trace it are inadequate or did not pass
+Judge: pass
+Tracing tests: tests.unit.admin_api.test_access_requests_operator_routes::test_C_dc1b1546_list_and_get (passed, red_assertion, inadequate)
+Ignored tests: none
+
+Answer `accept` if the criterion is satisfied as it stands, or `reject` and say why.
+To set the check the fix must pass, end the reason with one sentence WHEN <the situation> THEN <the behaviour you expect>, with WHEN and THEN in capitals: it becomes a scenario of the fix unit. Without one, the fix is checked against the scenario above as it is written.
+
+### Options
+1. accept
+2. reject: <reason>, then WHEN ... THEN ... to set the check
+
+### Answer
+<!-- write below this line -->
