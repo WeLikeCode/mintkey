@@ -15,7 +15,7 @@ response, context)` with `context.currentAdmin` `{operatorId: "op_123", tenantId
 
 ## 1. The helpers
 
-- [ ] 1.1 Tests first, new file `apps/admin-ui/tests/test_agent_governance_lib.test.ts`, covering the five scenarios of "Pure
+- [x] 1.1 Tests first, new file `apps/admin-ui/tests/test_agent_governance_lib.test.ts`, covering the five scenarios of "Pure
   helpers decide the labels and bodies"; red stubs `apps/admin-ui/src/lib/agent-governance.ts` with the exports and signatures
   of the spec (`AGENT_ROLE_VALUES` is already filled). Then fill it in; `credentialLabel` calls `getCredentialStatus` of
   `apps/admin-ui/src/lib/credential-status.ts` and does not copy its strings.
