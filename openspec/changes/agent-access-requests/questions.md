@@ -19,6 +19,7 @@ Do not change question IDs. Commit and push to the l4/… branch to resume the r
 | Q-006 | answered | 3.2 | technical | tests/unit/admin_api/test_access_requests_decide.py:817 — blocked_grants can never reach 0 |
 | Q-007 | answered | 4.3 | technical | tests/unit/admin_api/test_access_requests_isolation.py:266 — the snapshot fixture lacks the access_requests entry task 4.3 authorises adding |
 | Q-008 | answered | 5.1 | technical | apps/mcp-server/tests/test_jsonrpc.py:329 — test_tools_list_tool_names asserts a consumer has exactly the old ten tools |
+| Q-009 | open | 5.1 | technical | tests/unit/admin_api/test_access_requests_decide.py:817 — blocked_grants assertion makes the gate fail (Q-006 answer not applied) |
 <!-- l4:index:end -->
 
 ---
@@ -241,3 +242,27 @@ Edit `apps/mcp-server/tests/test_jsonrpc.py`: in `test_tools_list_tool_names`, a
 ### Answer
 <!-- write below this line -->
 Take option 1: edit apps/mcp-server/tests/test_jsonrpc.py and, in test_tools_list_tool_names, add mintkey_request_access, mintkey_list_my_access_requests and mintkey_cancel_access_request to the expected set, so it asserts the 13 consumer names. Every agent, a consumer included, gets the three access-request tools in this change, so the older test follows the new tool list; change nothing else in it. Answered by the repository owner's delegate.
+
+---
+
+## Q-009: tests/unit/admin_api/test_access_requests_decide.py:817 — blocked_grants assertion makes the gate fail (Q-006 answer not applied)
+
+- **Status:** open
+- **Blocking tasks:** 5.1
+- **Kind:** technical
+- **Asked:** 2026-12-03T20:02Z by deepseek, run r-20261203T1945Z-c877, task 5.1
+
+### Context
+The gate command runs tests/unit/admin_api/test_access_requests_decide.py::test_C_12d05c45_approval_blocked_leaves_the_request_pending, which fails at line 817 with `assert 2 == 0`. The test's `_install_write_grant` helper appends to `grant_calls` before raising the injected GrantConflict/GrantExpiryError, so a correct implementation that lets `write_grant` raise those errors records 2 calls, while C-12d05c45 only requires no UPDATE, no event and status pending. Q-006 already answered this exact issue with option 1 below, but the frozen file still contains the old helper and is not in this step's unfrozen list. My task-5.1 changes do not touch this file.
+
+Harness note: the red tests and test-support files of this task are frozen. To let the next green change `tests/unit/admin_api/test_access_requests_decide.py`, set **Status** to `accepted` or `answered` to take option 1, which names the file, or write an answer that names its path or run `l4 questions accept Q-NNN --unit agent-access-requests`, then commit and push. An ignore file is never unfrozen by an answer, whatever it says. An answer that does not name the file leaves it frozen, and an answer edited after a run has used it counts as an override and unfreezes nothing.
+
+### Options
+1. Edit `tests/unit/admin_api/test_access_requests_decide.py`: in `_install_write_grant`, move the `calls.append({...})` block below the `if exc is not None: raise exc` check, so `grant_calls` counts only returned grants and `blocked_grants == 0` holds.
+2. Keep `tests/unit/admin_api/test_access_requests_decide.py` frozen and accept that `test_C_12d05c45_approval_blocked_leaves_the_request_pending` fails the gate for this step.
+
+### Clarifier suggestion
+Edit `tests/unit/admin_api/test_access_requests_decide.py`: in `_install_write_grant`, move the `calls.append({...})` block below the `if exc is not None: raise exc` check, so `grant_calls` counts only returned grants and `blocked_grants == 0` holds.
+
+### Answer
+<!-- write below this line -->
