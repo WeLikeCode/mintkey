@@ -266,18 +266,18 @@ def test_tools_list_with_auth_returns_tools():
     assert "result" in body, f"Expected result, got: {body}"
     tools = body["result"]["tools"]
     assert isinstance(tools, list)
-    assert len(tools) == 10
+    assert len(tools) == 13
 
 
 def test_tools_list_count_is_10():
-    """tools/list result.tools must contain exactly 10 entries (6 core + 4 secret tools)."""
+    """tools/list result.tools must contain exactly 13 entries (10 core + 3 access-request tools)."""
     resp = _post(
         "/mcp",
         {"jsonrpc": "2.0", "id": 3, "method": "tools/list"},
         headers={"Authorization": f"Bearer {_FAKE_KEY}"},
     )
     tools = resp.json()["result"]["tools"]
-    assert len(tools) == 10, f"Expected 10 tools, got {len(tools)}: {[t['name'] for t in tools]}"
+    assert len(tools) == 13, f"Expected 13 tools, got {len(tools)}: {[t['name'] for t in tools]}"
 
 
 def test_tools_list_all_have_input_schema():

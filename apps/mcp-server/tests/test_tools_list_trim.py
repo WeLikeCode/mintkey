@@ -102,6 +102,8 @@ def test_tools_list_no_titles() -> None:
         "mintkey_grant_access",
         "mintkey_revoke_access",
         "mintkey_list_service_grants",
+        "mintkey_list_incoming_access_requests",
+        "mintkey_decide_access_request",
     ):
         assert expected in names, f"publisher tools/list is missing {expected!r}: {names}"
     titled = [t["name"] for t in tools if "title" in t]
