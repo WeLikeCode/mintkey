@@ -126,6 +126,7 @@ Take option 1: edit tests/architecture/test_rls_coverage.py and add "service_acc
 ## Q-005: tests/unit/admin_api/test_access_requests_migration.py:510 needs tests/architecture/test_rls_coverage.py unfrozen to add "service_access_requests"
 
 - **Status:** open
+- **Escalated by:** the delegate (claude-fable-5-1 via claude-code): the answer would unfreeze tests/architecture/test_rls_coverage.py of task 1.1 (delegate.unfreeze is false)
 - **Blocking tasks:** 1.1
 - **Kind:** technical
 - **Asked:** 2026-12-03T12:03Z by deepseek-free, run r-20261203T1033Z-b2c9, task 1.1
