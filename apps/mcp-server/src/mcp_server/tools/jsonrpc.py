@@ -34,7 +34,12 @@ import httpx
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, Response
 
-from mcp_server.auth.agent_key import validate_agent_key
+from mcp_server.auth.agent_key import agent_key_from_request, validate_agent_key
+from mcp_server.policy.roles import (
+    ROLE_FORBIDDEN_RPC_CODE,
+    agent_role,
+    tool_allowed,
+)
 from mcp_server.tools.bootstrap import (
     _RESOURCE_URI,
     _SKILL_MARKDOWN as _BOOTSTRAP_FULL_MD,
@@ -257,6 +262,65 @@ TOOLS: list[dict] = [
             "additionalProperties": False,
         },
     },
+    # Publisher service tools (agent-service-tools)
+    {
+        "name": "mintkey_service_create",
+        "description": "Create a service you own and can publish credentials for.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string"},
+                "base_url": {"type": "string"},
+                "auth_scheme": {"type": "string"},
+                "display_name": {"type": "string"},
+                "description": {"type": "string"},
+                "openapi_url": {"type": "string"},
+            },
+            "required": ["name", "base_url", "auth_scheme"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "mintkey_service_update",
+        "description": "Update metadata on one of your services.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "service_id": {"type": "string"},
+                "base_url": {"type": "string"},
+                "auth_scheme": {"type": "string"},
+                "display_name": {"type": "string"},
+                "description": {"type": "string"},
+                "openapi_url": {"type": "string"},
+            },
+            "required": ["service_id"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "mintkey_service_set_credential",
+        "description": "Write the credential your service is called with.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "service_id": {"type": "string"},
+                "value": {"type": "string"},
+                "header_name": {"type": "string"},
+                "query_param": {"type": "string"},
+            },
+            "required": ["service_id", "value"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "mintkey_list_my_services",
+        "description": "List the services you own.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": False,
+        },
+    },
 ]
 
 # ---------------------------------------------------------------------------
@@ -410,16 +474,7 @@ async def _require_agent(request: Request) -> tuple[dict | None, str | None, str
     Mirrors the prefix logic in main.py:agent_key_middleware so both paths
     always agree on which header takes precedence and which prefix is required.
     """
-    token: str | None = None
-    auth = request.headers.get("Authorization", "")
-    if auth.startswith("Bearer "):
-        candidate = auth[len("Bearer "):]
-        if candidate.startswith("mk_agent_"):
-            token = candidate
-    if token is None:
-        x_api_key = request.headers.get("X-API-Key", "")
-        if x_api_key.startswith("mk_agent_"):
-            token = x_api_key
+    token = agent_key_from_request(request)
     if token is None:
         return None, None, "unauthorized"
     ctx, err = await validate_agent_key(token)
@@ -453,9 +508,11 @@ def _handle_initialize(request_id: Any, _params: dict) -> JSONResponse:
     )
 
 
-def _handle_tools_list(request_id: Any) -> JSONResponse:
-    """Return the static list of Mintkey tools."""
-    return _jsonrpc_result(request_id, {"tools": TOOLS})
+def _handle_tools_list(request_id: Any, agent_ctx: dict) -> JSONResponse:
+    """Return the tools the caller's role may call."""
+    role = agent_role(agent_ctx)
+    visible = [tool for tool in TOOLS if tool_allowed(role, tool["name"])]
+    return _jsonrpc_result(request_id, {"tools": visible})
 
 
 async def _handle_tools_call(
@@ -504,6 +561,21 @@ async def _handle_tools_call(
                 )
             },
         )
+
+    if upstream.status_code == 403:
+        try:
+            refused_body = upstream.json()
+        except Exception:
+            refused_body = {}
+        if isinstance(refused_body, dict) and (
+            refused_body.get("code") == "mintkey:role_forbidden"
+        ):
+            return _jsonrpc_error(
+                request_id,
+                ROLE_FORBIDDEN_RPC_CODE,
+                refused_body.get("title", "Role not allowed"),
+                data=refused_body,
+            )
 
     return _jsonrpc_result(request_id, _upstream_to_tool_result(upstream))
 
@@ -621,6 +693,25 @@ async def _dispatch_tool(
             "/v1/tools/secret_delete", headers=auth_header, params={"secret_id": secret_id}
         )
 
+    # Publisher service tools (agent-service-tools)
+    if name == "mintkey_service_create":
+        return await client.post(
+            "/v1/tools/service_create", headers=auth_header, json=args
+        )
+
+    if name == "mintkey_service_update":
+        return await client.post(
+            "/v1/tools/service_update", headers=auth_header, json=args
+        )
+
+    if name == "mintkey_service_set_credential":
+        return await client.post(
+            "/v1/tools/service_set_credential", headers=auth_header, json=args
+        )
+
+    if name == "mintkey_list_my_services":
+        return await client.get("/v1/tools/list_my_services", headers=auth_header)
+
     return None  # unknown tool
 
 
@@ -737,7 +828,7 @@ async def _dispatch(request: Request) -> Response:
                 -32001,
                 "Unauthorized: Bearer mk_agent_<key> required",
             )
-        return _handle_tools_list(request_id)
+        return _handle_tools_list(request_id, agent_ctx)
 
     if method == "resources/list":
         return _handle_resources_list(request_id)

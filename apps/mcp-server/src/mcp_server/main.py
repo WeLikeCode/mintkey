@@ -11,7 +11,7 @@ from __future__ import annotations
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
 
-from mcp_server.auth.agent_key import validate_agent_key
+from mcp_server.auth.agent_key import agent_key_from_request, validate_agent_key
 from mcp_server.tools.bootstrap import router as bootstrap_router
 from mcp_server.tools.discovery import router as discovery_router
 from mcp_server.tools.email_delete_email import router as email_delete_email_router
@@ -30,6 +30,7 @@ from mcp_server.tools.secret_delete import router as secret_delete_router
 from mcp_server.tools.secret_get import router as secret_get_router
 from mcp_server.tools.secret_list import router as secret_list_router
 from mcp_server.tools.secret_put import router as secret_put_router
+from mcp_server.tools.service_publishing import router as service_publishing_router
 
 # ---------------------------------------------------------------------------
 # Prometheus metrics — T-1.10.2
@@ -89,16 +90,7 @@ def create_app() -> FastAPI:
             return await call_next(request)
 
         # Accept both Authorization: Bearer <key> and X-API-Key: <key>
-        token = None
-        auth = request.headers.get("Authorization", "")
-        if auth.startswith("Bearer "):
-            candidate = auth[len("Bearer "):]
-            if candidate.startswith("mk_agent_"):
-                token = candidate
-        if token is None:
-            x_api_key = request.headers.get("X-API-Key", "")
-            if x_api_key.startswith("mk_agent_"):
-                token = x_api_key
+        token = agent_key_from_request(request)
         if token is not None:
             ctx, err = await validate_agent_key(token)
             if ctx is not None:
@@ -152,6 +144,8 @@ def create_app() -> FastAPI:
     app.include_router(secret_get_router)
     app.include_router(secret_list_router)
     app.include_router(secret_delete_router)
+    # Publisher service tools (agent-service-tools)
+    app.include_router(service_publishing_router)
     return app
 
 

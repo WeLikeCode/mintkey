@@ -57,4 +57,13 @@ async def validate_agent_key(api_key: str) -> tuple[dict | None, str | None]:
 
 
 def agent_key_from_request(request: Request) -> str | None:
-    raise NotImplementedError
+    """Return the caller's ``mk_agent_`` key, Bearer first then ``X-API-Key``."""
+    auth = request.headers.get("Authorization", "")
+    if auth.startswith("Bearer "):
+        candidate = auth[len("Bearer "):]
+        if candidate.startswith("mk_agent_"):
+            return candidate
+    x_api_key = request.headers.get("X-API-Key", "")
+    if x_api_key.startswith("mk_agent_"):
+        return x_api_key
+    return None

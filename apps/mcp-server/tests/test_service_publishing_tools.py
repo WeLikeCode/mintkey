@@ -206,6 +206,13 @@ def _assert_invalid_params(resp: httpx.Response, detail: str) -> None:
     assert body["detail"] == detail
 
 
+def _registered_tool_names() -> set[str]:
+    """The names actually offered by ``TOOLS``."""
+    from mcp_server.tools.jsonrpc import TOOLS
+
+    return {tool["name"] for tool in TOOLS}
+
+
 # ---------------------------------------------------------------------------
 # The registry the tools depend on (agent-tool-roles)
 # ---------------------------------------------------------------------------
@@ -230,6 +237,7 @@ def test_C_08af5473_the_two_sets_name_consumer_and_publisher_tools() -> None:
     assert {name for name in publisher if "credential" in name} == {
         "mintkey_service_set_credential"
     }
+    assert _FOUR_PUBLISHER <= _registered_tool_names()
 
 
 def _enforce(session: Any, agent_ctx: dict[str, Any], tool_name: str) -> Any:
@@ -274,6 +282,7 @@ def test_C_d5bfd0f4_publisher_is_allowed_and_consumer_is_refused() -> None:
     assert roles.agent_role({}) == "consumer"
     assert roles.agent_role({"role": "admin"}) == "consumer"
     assert roles.agent_role(None) == "consumer"
+    assert _FOUR_PUBLISHER <= _registered_tool_names()
 
 
 @pytest.mark.l4("C-97f1af1f")
@@ -300,6 +309,7 @@ def test_C_97f1af1f_a_failed_audit_write_still_refuses(caplog: Any) -> None:
     assert any(
         record.levelno >= logging.WARNING for record in caplog.records
     ), [record.getMessage() for record in caplog.records]
+    assert _FOUR_PUBLISHER <= _registered_tool_names()
 
 
 # ---------------------------------------------------------------------------
@@ -493,17 +503,20 @@ def test_C_8c9c559b_a_detail_never_echoes_a_value(caplog: Any) -> None:
         patch.object(AdminApiClient, "agent_request", new=recorder),
         caplog.at_level(logging.DEBUG),
     ):
+        headers = {"Authorization": f"Bearer {_AGENT_KEY}"}
         bad_id = _send(
             app,
             "POST",
             "/v1/tools/service_set_credential",
             json={"service_id": "a/b", "value": canary},
+            headers=headers,
         )
         unknown_key = _send(
             app,
             "POST",
             "/v1/tools/service_set_credential",
             json={"service_id": "svc_abc", "value": canary, "note": canary},
+            headers=headers,
         )
 
     assert bad_id.status_code == 422, bad_id.text
@@ -532,6 +545,7 @@ def test_C_01e2aba7_bad_arguments_answer_422_without_forwarding() -> None:
                 "POST",
                 "/v1/tools/service_update",
                 json={"service_id": bad_id, "description": "d"},
+                headers={"Authorization": f"Bearer {_AGENT_KEY}"},
             )
             _assert_invalid_params(resp, "invalid service_id")
 
@@ -540,6 +554,7 @@ def test_C_01e2aba7_bad_arguments_answer_422_without_forwarding() -> None:
             "POST",
             "/v1/tools/service_update",
             json={"description": "d"},
+            headers={"Authorization": f"Bearer {_AGENT_KEY}"},
         )
         _assert_invalid_params(missing_id, "missing argument service_id")
 
@@ -553,6 +568,7 @@ def test_C_01e2aba7_bad_arguments_answer_422_without_forwarding() -> None:
                 "auth_scheme": "bearer_token",
                 "owner_agent_id": _AGENT_ID,
             },
+            headers={"Authorization": f"Bearer {_AGENT_KEY}"},
         )
         _assert_invalid_params(unknown_key, "unknown argument owner_agent_id")
 
@@ -572,6 +588,7 @@ def test_C_01e2aba7_a_safe_id_is_forwarded() -> None:
             "POST",
             "/v1/tools/service_update",
             json={"service_id": "my-svc.v2", "description": "d"},
+            headers={"Authorization": f"Bearer {_AGENT_KEY}"},
         )
 
     assert resp.status_code == 200, resp.text

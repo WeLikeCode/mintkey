@@ -1,0 +1,1569 @@
+/home/runner/.cache/l4/worktrees/mintkey-3bb372dab2/openspec/agent-service-tools/apps/admin-api/.venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+........................................................................ [  9%]
+........................................................................ [ 18%]
+........................................................................ [ 28%]
+........................................................................ [ 37%]
+........................................................................ [ 47%]
+........................................................................ [ 56%]
+........................................................................ [ 65%]
+..........................................................ssss...ss..... [ 75%]
+.sssss..sss..............sssss.....s.....s...s....s.....s.....sssssssss. [ 84%]
+...ss.s......s..................................................ss...... [ 94%]
+...........ss............ss.............ssss                             [100%]Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 4.25s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /home/runner/.cache/l4/worktrees/mintkey-3bb372dab2/openspec/agent-service-tools/apps/admin-api/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+src/admin_api/auth/oidc.py:17
+  /home/runner/.cache/l4/worktrees/mintkey-3bb372dab2/openspec/agent-service-tools/apps/admin-api/src/admin_api/auth/oidc.py:17: AuthlibDeprecationWarning: authlib.jose module is deprecated, please use joserfc instead.
+  It will be compatible before version 2.0.0.
+    from authlib.jose import JsonWebToken
+
+tests/unit/admin_api/test_agent_roles.py: 9 warnings
+tests/unit/admin_api/test_role_event_wire_id.py: 2 warnings
+tests/unit/admin_api/test_service_ownership.py: 2 warnings
+tests/unit/admin_api/test_state_after_change.py: 2 warnings
+tests/unit/admin_api/test_state_after_change_fix3.py: 2 warnings
+  /home/runner/.cache/l4/worktrees/mintkey-3bb372dab2/openspec/agent-service-tools/apps/admin-api/.venv/lib/python3.12/site-packages/httpx/_client.py:1933: DeprecationWarning: Setting per-request cookies=<...> is being deprecated, because the expected behaviour on cookie persistence is ambiguous. Set cookies directly on the client instance instead.
+    return await self.request(
+
+tests/unit/admin_api/test_agents.py: 1 warning
+tests/unit/admin_api/test_api_keys.py: 1 warning
+tests/unit/admin_api/test_logout_session.py: 7 warnings
+tests/unit/admin_api/test_logout_store_failure.py: 1 warning
+tests/unit/admin_api/test_permissions.py: 1 warning
+tests/unit/admin_api/test_privesc_header_authz.py: 2 warnings
+tests/unit/admin_api/test_service_ownership.py: 30 warnings
+tests/unit/admin_api/test_state_after_change.py: 2 warnings
+tests/unit/admin_api/test_state_after_change_fix3.py: 2 warnings
+  /home/runner/.cache/l4/worktrees/mintkey-3bb372dab2/openspec/agent-service-tools/apps/admin-api/.venv/lib/python3.12/site-packages/httpx/_client.py:1859: DeprecationWarning: Setting per-request cookies=<...> is being deprecated, because the expected behaviour on cookie persistence is ambiguous. Set cookies directly on the client instance instead.
+    return await self.request(
+
+tests/unit/admin_api/test_api_keys.py: 1 warning
+tests/unit/admin_api/test_audit.py: 1 warning
+tests/unit/admin_api/test_logout_session.py: 1 warning
+tests/unit/admin_api/test_service_ownership.py: 8 warnings
+tests/unit/admin_api/test_whoami_eviction.py: 1 warning
+  /home/runner/.cache/l4/worktrees/mintkey-3bb372dab2/openspec/agent-service-tools/apps/admin-api/.venv/lib/python3.12/site-packages/httpx/_client.py:1768: DeprecationWarning: Setting per-request cookies=<...> is being deprecated, because the expected behaviour on cookie persistence is ambiguous. Set cookies directly on the client instance instead.
+    return await self.request(
+
+tests/unit/admin_api/test_credentials.py::test_rotate_credential_no_plaintext_in_response
+tests/unit/admin_api/test_credentials.py::test_rotate_credential_svc_hex_wire_form
+tests/unit/admin_api/test_credentials.py::test_rotate_credential_audit_emitted
+tests/unit/admin_api/test_credentials.py::test_rotate_with_rotate_from_matching_id_returns_200
+tests/unit/admin_api/test_credentials.py::test_rotate_oauth2_password_grant_valid_accepted
+  /home/runner/.cache/l4/worktrees/mintkey-3bb372dab2/openspec/agent-service-tools/apps/admin-api/src/admin_api/api/credentials.py:1187: RuntimeWarning: coroutine 'UnaryUnaryCall._invoke' was never awaited
+    logger.warning(
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/acceptance/test_namespace_isolation.py::TestNamespaceIsolation::test_merged_config_is_valid_yaml
+  /home/runner/.cache/l4/worktrees/mintkey-3bb372dab2/openspec/agent-service-tools/apps/admin-api/.venv/lib/python3.12/site-packages/_pytest/fixtures.py:1392: PytestRemovedIn10Warning: Class-scoped fixtures defined as instance methods are deprecated.
+  Instance attributes set in the 'test_config' fixture will NOT be visible to test methods,
+  as each test gets a new instance while the fixture runs only once per class.
+  Use a @classmethod decorator below @pytest.fixture and set attributes on cls instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#class-scoped-fixture-as-instance-method
+    fixturefunc = resolve_fixture_function(fixturedef, request)
+
+tests/acceptance/test_namespace_isolation.py::TestNamespaceIsolation::test_no_port_overlap
+  /home/runner/.cache/l4/worktrees/mintkey-3bb372dab2/openspec/agent-service-tools/apps/admin-api/.venv/lib/python3.12/site-packages/_pytest/fixtures.py:1392: PytestRemovedIn10Warning: Class-scoped fixtures defined as instance methods are deprecated.
+  Instance attributes set in the 'primary_config' fixture will NOT be visible to test methods,
+  as each test gets a new instance while the fixture runs only once per class.
+  Use a @classmethod decorator below @pytest.fixture and set attributes on cls instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#class-scoped-fixture-as-instance-method
+    fixturefunc = resolve_fixture_function(fixturedef, request)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+717 passed, 47 skipped, 85 warnings in 67.62s (0:01:07)
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 1.20s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+/home/runner/.cache/l4/worktrees/mintkey-3bb372dab2/openspec/agent-service-tools/packages/python/mintkey-models/.venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+........................................................................ [ 66%]
+.....................................                                    [100%]
+109 passed in 1.41s
+/home/runner/.cache/l4/worktrees/mintkey-3bb372dab2/openspec/agent-service-tools/apps/mcp-server/.venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+........................................................................ [ 17%]
+.........................................ss............................. [ 35%]
+..s..................................................................... [ 53%]
+........................................................................ [ 71%]
+.......................................................ss............... [ 89%]
+............................................                             [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /home/runner/.cache/l4/worktrees/mintkey-3bb372dab2/openspec/agent-service-tools/apps/mcp-server/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+399 passed, 5 skipped, 1 warning in 9.36s
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 0.84s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 0.85s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 3.95s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 2.29s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 1.97s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 4.65s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 2.07s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 1.78s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 3.96s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 3.94s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 4.46s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 3.43s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 4.50s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 4.75s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 3.59s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 3.38s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 3.67s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 4.73s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 4.18s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 4.45s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 4.53s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 3.79s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 3.79s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 3.36s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 3.68s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 3.65s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 3.57s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 3.66s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 4.54s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 3.51s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 3.23s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 4.11s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 3.49s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 3.66s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 3.58s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 4.77s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 4.46s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 3.65s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 3.61s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 4.13s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 3.33s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 4.33s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Transient error StatusCode.UNAVAILABLE encountered while exporting traces to otel-collector:4317, retrying in 2.31s. Error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+Failed to export traces to otel-collector:4317, error code: StatusCode.UNAVAILABLE, error details: errors resolving otel-collector:4317: [field:hostname lookup error:address lookup failed for otel-collector:4317: DNS server returned general failure]
+PASS packages/go/audit.TestEmit_ComputesCorrectHash (0.00s)
+PASS packages/go/audit.TestEmit_ComputesCorrectHash_NilPrev (0.00s)
+PASS packages/go/audit.TestEmit_HashChainIntegrity (0.00s)
+PASS packages/go/audit.TestEmit_RequiresTransaction (0.00s)
+PASS packages/go/audit.TestEmit_EmitWithStore_NilStore (0.00s)
+PASS packages/go/audit.TestEmit_EmitWithStore_Validation/missing_TenantID (0.00s)
+PASS packages/go/audit.TestEmit_EmitWithStore_Validation/missing_EventType (0.00s)
+PASS packages/go/audit.TestEmit_EmitWithStore_Validation/missing_ActorType (0.00s)
+PASS packages/go/audit.TestEmit_EmitWithStore_Validation/valid_event (0.00s)
+PASS packages/go/audit.TestEmit_EmitWithStore_Validation (0.00s)
+PASS packages/go/audit.TestEmit_EmitWithStore_FakeStore (0.00s)
+PASS packages/go/audit.TestEmit_HashChain_100Events (0.00s)
+PASS packages/go/audit (cached)
+PASS packages/go/auditq.TestBacklogInExposition_C_93344fde (0.00s)
+PASS packages/go/auditq.TestReplayCountsPendingEvents_C_933c705a (0.00s)
+PASS packages/go/auditq.TestCompactionShrinksWAL (0.38s)
+PASS packages/go/auditq.TestCompactionRace/iter_0 (0.08s)
+PASS packages/go/auditq.TestCompactionRace/iter_1 (0.07s)
+PASS packages/go/auditq.TestCompactionRace/iter_2 (0.08s)
+PASS packages/go/changes.TestClient_PanicsWithoutTenantScope (0.00s)
+PASS packages/go/changes.TestClient_NoPanicWithAllTenants (0.00s)
+PASS packages/go/changes.TestClient_NoPanicWithSpecificTenant (0.00s)
+PASS packages/go/svcid.TestNewClient_ReadsTokenFromFile (0.00s)
+PASS packages/go/changes.TestClient_HeartbeatTimeout_TriggersReconnect (0.05s)
+PASS packages/go/changes.TestClient_TenantFilter_FiltersOtherTenants (0.02s)
+PASS packages/go/auditq.TestCompactionRace/iter_3 (0.08s)
+PASS packages/go/changes (cached)
+PASS packages/go/auditq.TestCompactionRace/iter_4 (0.08s)
+PASS packages/go/auditq.TestCompactionRace/iter_5 (0.11s)
+PASS packages/go/svcid.TestNewClient_RotatesOnFileChange (0.00s)
+PASS packages/go/otelinit.TestRedactAttributes_ExactMatch (0.00s)
+PASS packages/go/auditq.TestCompactionRace/iter_6 (0.08s)
+PASS packages/go/otelinit.TestRedactAttributes_SuffixToken (0.00s)
+PASS packages/go/otelinit.TestRedactAttributes_SuffixPassword (0.00s)
+PASS packages/go/otelinit.TestRedactAttributes_SuffixKey (0.00s)
+PASS packages/go/svcid.TestNewClient_MissingFile_Errors (0.00s)
+PASS packages/go/auditq.TestCompactionRace/iter_7 (0.12s)
+PASS packages/go/otelinit.TestRedactAttributes_SuffixHash (0.00s)
+PASS packages/go/svcid (cached)
+PASS packages/go/otelinit.TestRedactAttributes_SafeAttributes (0.00s)
+PASS packages/go/ulid.TestNew_PrefixCorrectness (0.00s)
+PASS packages/go/otelinit.TestInit_ReturnsShutdown (0.00s)
+PASS packages/go/ulid.TestNew_BodyLength (0.00s)
+PASS packages/go/otelinit (cached)
+PASS packages/go/ulid.TestNew_MonotonicallyIncreasing (0.00s)
+PASS packages/go/ulid.TestNew_InvalidPrefix_Panics (0.00s)
+PASS packages/go/ulid (cached)
+PASS packages/go/vault/v1.TestAuthSchemeDescriptorHasValue8 (0.00s)
+PASS packages/go/vault/v1.TestAuthSchemeReflection (0.00s)
+PASS packages/go/vault/v1 (cached)
+PASS packages/go/auditq.TestCompactionRace/iter_8 (0.15s)
+PASS packages/go/auditq.TestCompactionRace/iter_9 (0.12s)
+PASS packages/go/auditq.TestCompactionRace (0.98s)
+PASS packages/go/auditq.TestCompactionThresholdTrigger (1.01s)
+SKIP packages/go/auditq.TestCompactionTimerTrigger (0.00s)
+PASS packages/go/auditq.TestDeadLetterMetrics (0.10s)
+PASS packages/go/auditq.TestMetricsExposition (0.00s)
+PASS packages/go/auditq.TestCompactionNeverDropsUndelivered (0.05s)
+PASS packages/go/auditq.TestSinkDownThenBack_C_ff7aad7b (0.55s)
+PASS packages/go/auditq.TestRetriesPastFiveFailures_C_339a52c5 (0.04s)
+PASS packages/go/auditq.TestCloseWhileSinkDownKeepsEvents_C_377ec4fd (0.02s)
+PASS packages/go/auditq.TestUnwritableWALDeliversFromMemory_C_aa2619c2 (0.02s)
+PASS packages/go/auditq.TestRetryDelayDoublesUpToCap_C_e8b4f95d (0.41s)
+PASS packages/go/auditq.TestConcurrencyIsBounded_C_d0d6b92f (0.22s)
+PASS packages/go/auditq.TestRefusedEventsDoNotHoldUpOthers_C_2ea77966 (0.22s)
+PASS packages/go/auditq.TestRefusalStatuses_C_f33bec22 (0.45s)
+PASS packages/go/auditq.TestRefusedEventRecord_C_8c6da99a (0.00s)
+PASS packages/go/auditq.TestEnqueueDrainHappyPath (0.01s)
+PASS packages/go/auditq.TestChannelFullWALPersist (0.02s)
+PASS packages/go/auditq.TestRestartWithNonEmptyWALReplayDrains (0.02s)
+PASS packages/go/auditq.TestShutdownDrainsInFlightWithDeadline (0.02s)
+PASS packages/go/auditq.TestNetworkErrorRetryWithBackoff (0.76s)
+PASS packages/go/auditq.TestEnqueueNoCredentialsInPayload (0.00s)
+PASS packages/go/auditq.TestDrainSettingsDefaults_C_ea45dc31 (0.00s)
+PASS packages/go/auditq.TestDrainSettingsFromEnvironment_C_be765c63 (0.00s)
+PASS packages/go/auditq.TestDrainSettingsInvalidValues_C_0b97502f (0.00s)
+PASS packages/go/auditq.TestCurrentFormatWALDrainsInPlace_C_c0a8fbe4 (0.01s)
+PASS packages/go/auditq.TestCompactionBetweenReadAndTombstone_C_88d9b9f7 (0.22s)
+PASS packages/go/auditq.TestUnreadableLineDeadLettered_C_84b4a061 (0.01s)
+PASS packages/go/auditq.TestAppendAfterPartialLineStartsNewLine_C_306d3e39 (0.01s)
+PASS packages/go/auditq (cached)
+
+=== Skipped
+=== SKIP: packages/go/auditq TestCompactionTimerTrigger (0.00s)
+    compact_test.go:276: skipping timer test in short mode
+
+DONE 74 tests, 1 skipped in 0.563s
+EMPTY cmd/broker
+PASS internal/api/issue.TestIssue_EmptyConfiguredToken_NoHeader_Returns401_C_912521e8 (0.00s)
+PASS internal/api/issue.TestIssue_EmptyConfiguredToken_EmptyHeader_Returns401_C_8cc6b8bf (0.00s)
+PASS internal/api/issue.TestIssue_EmptyConfiguredToken_AnyHeader_Returns401_C_71da8c1f_C_912521e8 (0.00s)
+PASS internal/api/issue.TestIssueSignsMethodsAndPathPrefixClaims_C_95b500fb (0.00s)
+PASS internal/api/issue.TestIssueRefusesInvalidScopeClaims_C_f5923c53 (0.00s)
+PASS internal/api/issue.TestIssue_ValidRequest_Returns200WithJWT (0.00s)
+PASS internal/api/issue.TestIssue_MissingOrWrongToken_Returns401/missing (0.00s)
+PASS internal/api/issue.TestIssue_MissingOrWrongToken_Returns401/wrong (0.00s)
+PASS internal/api/issue.TestIssue_MissingOrWrongToken_Returns401 (0.00s)
+PASS internal/api/issue.TestIssue_TTLTooLarge_Returns400 (0.00s)
+PASS internal/api/issue (cached)
+PASS internal/api/resolve.TestPackageInit_AllocatesUnder32MiB_C_91d7b471 (0.00s)
+PASS internal/api/resolve.TestUnknownFingerprint_StillRefusedTwice_C_89e65307 (0.14s)
+PASS internal/api/resolve.TestResolve_EmptyConfiguredToken_RefusesEveryRequest_C_db03b7e7 (0.00s)
+PASS internal/api/resolve.TestMissingServiceToken (0.00s)
+PASS internal/api/resolve.TestWrongServiceToken (0.00s)
+PASS internal/api/resolve.TestUnknownFingerprint (0.02s)
+PASS internal/config.TestLoad_BrokerTokensFromFiles_C_d2cf4459 (0.00s)
+PASS internal/config.TestLoad_BrokerTokensFromVariables_C_f379fedb (0.00s)
+PASS internal/config.TestLoad_UnreadableBrokerTokenFile_C_64df9824 (0.00s)
+PASS internal/config.TestMissingServiceTokens_BothMissing_C_4a3dcd7f (0.00s)
+PASS internal/config.TestMissingServiceTokens_OneMissing_C_7811225a (0.00s)
+PASS internal/config.TestValidate_ProductionWithTokenMissing_C_c7136482 (0.00s)
+PASS internal/config.TestValidate_ProductionWithBothTokens_C_5cf49df9 (0.00s)
+PASS internal/config.TestValidate_DevWithTokensMissing_C_60346d8f (0.00s)
+PASS internal/config (cached)
+PASS internal/issuer.TestIssuedJWT_HasCorrectClaims (0.00s)
+PASS internal/issuer.TestIssuedJWT_SignatureVerifies (0.00s)
+PASS internal/issuer.TestJTI_IsUnique (0.01s)
+PASS internal/issuer.TestServiceKind_EmailIncludesClaimOthersOmit (0.00s)
+PASS internal/issuer.TestTNT_IsPrefixedULID_NotSlug (0.00s)
+PASS internal/issuer (cached)
+PASS internal/api/resolve.TestWrongKey (0.04s)
+PASS internal/api/resolve.TestRevokedRow (0.04s)
+PASS internal/api/resolve.TestRevokedAgent (0.04s)
+PASS internal/api/resolve.TestExpiredKey (0.06s)
+PASS internal/api/resolve.TestWrongService (0.04s)
+PASS internal/api/resolve.TestHappyPath (0.04s)
+PASS internal/api/resolve.TestRateLimitPerFingerprint (0.38s)
+SKIP internal/api/resolve.TestConstantTimeTiming (0.00s)
+PASS internal/api/resolve (cached)
+PASS internal/keyloader.TestLoadKey_FromFile (0.00s)
+PASS internal/keyloader.TestLoadKey_TwoInstancesSameFile (0.00s)
+PASS internal/keyloader.TestLoadKey_MissingFile_DevReturnsEphemeral (0.00s)
+PASS internal/keyloader.TestLoadKey_MissingFile_ProductionFails (0.00s)
+PASS internal/keyloader.TestLoadKey_SameFileSameKID (0.00s)
+PASS internal/keyloader.TestLoadKey_DifferentFilesDifferentKID (0.00s)
+PASS internal/keyloader.TestLoadKey_FileSet_BadFile_FailsInEveryMode/dev/missing (0.00s)
+PASS internal/keyloader.TestLoadKey_FileSet_BadFile_FailsInEveryMode/dev/wrong-length (0.00s)
+PASS internal/keyloader.TestLoadKey_FileSet_BadFile_FailsInEveryMode/production/missing (0.00s)
+PASS internal/keyloader.TestLoadKey_FileSet_BadFile_FailsInEveryMode/production/wrong-length (0.00s)
+PASS internal/keyloader.TestLoadKey_FileSet_BadFile_FailsInEveryMode (0.00s)
+PASS internal/keyloader (cached)
+PASS internal/keys.TestJWKS_ValidKeySet (0.00s)
+PASS internal/keys.TestJWKS_CacheControlHeader (0.00s)
+PASS internal/keys.TestJWKS_MultipleKeysInRotationOverlap (0.00s)
+PASS internal/keys (cached)
+PASS internal/metrics.TestIncTokenIssued_Concurrent (0.00s)
+PASS internal/metrics.TestWriteTo_ExpositionFormat (0.00s)
+PASS internal/metrics.TestWriteTo_NoCounters (0.00s)
+PASS internal/metrics.TestIncTokenIssued_LabelEscaping (0.00s)
+PASS internal/metrics (cached)
+
+=== Skipped
+=== SKIP: internal/api/resolve TestConstantTimeTiming (0.00s)
+    resolve_test.go:300: timing test skipped in short mode
+
+DONE 55 tests, 1 skipped in 0.010s
+EMPTY cmd/email-proxy
+EMPTY cmd/email-proxy-health
+PASS internal/audit.TestEventShape_MailboxesListed (0.00s)
+PASS internal/audit.TestEventShape_MessagesListed (0.00s)
+PASS internal/audit.TestEventShape_MessageSent (0.00s)
+PASS internal/audit.TestEventShape_MessageRead (0.00s)
+PASS internal/audit.TestEventShape_MessageDeleted (0.00s)
+PASS internal/audit.TestEventShape_MessageFlagsUpdated (0.00s)
+PASS internal/audit.TestEventShape_MessageMoved (0.00s)
+PASS internal/audit.TestEventShape_AttachmentDownloaded (0.00s)
+PASS internal/audit.TestEventShape_MessagesSearched (0.00s)
+PASS internal/audit.TestEventShape_TenantIDPropagation (0.00s)
+PASS internal/audit.TestEventShape_AgentIDPropagation (0.00s)
+PASS internal/audit.TestEventShape_ServiceIDPropagation (0.00s)
+PASS internal/audit.TestNFR17_NoForbiddenKeys/email.mailboxes.listed_email_service (0.00s)
+PASS internal/audit.TestNFR17_NoForbiddenKeys/email.messages.listed_email_service (0.00s)
+PASS internal/audit.TestNFR17_NoForbiddenKeys/email.message.sent_email_message (0.00s)
+PASS internal/audit.TestNFR17_NoForbiddenKeys/email.message.read_email_message (0.00s)
+PASS internal/audit.TestNFR17_NoForbiddenKeys/email.message.deleted_email_message (0.00s)
+PASS internal/audit.TestNFR17_NoForbiddenKeys/email.message.flags_updated_email_message (0.00s)
+PASS internal/audit.TestNFR17_NoForbiddenKeys/email.message.moved_email_message (0.00s)
+PASS internal/audit.TestNFR17_NoForbiddenKeys/email.message.read_email_attachment (0.00s)
+PASS internal/audit.TestNFR17_NoForbiddenKeys (0.00s)
+PASS internal/audit.TestEmitter_Emit_NoopContext (0.00s)
+PASS internal/audit (cached)
+PASS internal/auth.TestValidateBrokeredJWT_HappyPath (0.01s)
+PASS internal/auth.TestValidateBrokeredJWT_ExpiredToken (0.00s)
+PASS internal/auth.TestValidateBrokeredJWT_UnknownKid_ForceRefresh (0.00s)
+PASS internal/auth.TestValidateBrokeredJWT_BadAlgorithm (0.00s)
+PASS internal/auth.TestValidateBrokeredJWT_MissingRequiredClaim/missing_iss (0.00s)
+PASS internal/auth.TestValidateBrokeredJWT_MissingRequiredClaim/missing_sub (0.00s)
+PASS internal/auth.TestValidateBrokeredJWT_MissingRequiredClaim/missing_tenant_id (0.00s)
+PASS internal/auth.TestValidateBrokeredJWT_MissingRequiredClaim/missing_service_id (0.00s)
+PASS internal/auth.TestValidateBrokeredJWT_MissingRequiredClaim (0.00s)
+PASS internal/auth.TestValidateBrokeredJWT_EmptyToken (0.00s)
+PASS internal/auth.TestClaims_Has (0.00s)
+PASS internal/auth.TestValidateBrokeredJWT_TntAlias (0.00s)
+PASS internal/auth.TestForceRefreshThrottle (0.00s)
+PASS internal/auth.TestDecodeBase64URL/valid_no_padding (0.00s)
+PASS internal/auth.TestDecodeBase64URL/valid_2-char_pad (0.00s)
+PASS internal/auth.TestDecodeBase64URL/valid_1-char_pad_suffix (0.00s)
+PASS internal/auth.TestDecodeBase64URL/invalid_length_mod_4==1 (0.00s)
+PASS internal/auth.TestDecodeBase64URL (0.00s)
+PASS internal/auth (cached)
+PASS internal/config.TestLoad_EmailProxyTokensFromFiles_C_5f8ede28 (0.00s)
+PASS internal/config.TestLoad_UnreadableEmailProxyTokenFile_C_427d1fb9 (0.00s)
+PASS internal/config.TestLoad_EmailProxyTokenFileWithOnlyANewline_C_75341d48_C_5f8ede28 (0.00s)
+PASS internal/config.TestLoad_Defaults (0.00s)
+PASS internal/config.TestLoad_MissingIdentityID (0.00s)
+PASS internal/config.TestLoad_MissingToken (0.00s)
+PASS internal/config.TestLoad_BothRequiredMissing (0.00s)
+PASS internal/config.TestLoad_Overrides (0.00s)
+PASS internal/config.TestLoad_MissingServiceToken (0.00s)
+PASS internal/config.TestLoad_ServiceTokenPresent (0.00s)
+PASS internal/config.TestLoad_BadHTTPPort (0.00s)
+PASS internal/config.TestLoad_BadMetricsPort (0.00s)
+PASS internal/config.TestLoad_OutOfRangePort (0.00s)
+PASS internal/config.TestMetricsPortDoesNotCollideWithSSHProxy (0.00s)
+PASS internal/config (cached)
+PASS internal/imap.TestListMailboxes (0.00s)
+PASS internal/metrics.TestMetricsRegistration (0.00s)
+PASS internal/imap.TestSelectMailbox (0.00s)
+PASS internal/metrics.TestRecordRequest (0.00s)
+PASS internal/imap.TestFetchMessages/via_helper (0.00s)
+PASS internal/metrics.TestRecordOAuth2Refresh (0.00s)
+PASS internal/imap.TestFetchMessages (0.00s)
+PASS internal/imap.TestFetchMessagesHelper (0.00s)
+PASS internal/oauth2.TestContractParity_RefreshEndpointShape (0.00s)
+PASS internal/imap.TestMarkRead (0.00s)
+PASS internal/oauth2.TestContractParity_NoRefreshTokenInBody (0.00s)
+PASS internal/imap.TestSearchMessages (0.00s)
+PASS internal/oauth2.TestContractParity_ServiceTokenHeader (0.00s)
+PASS internal/metrics.TestRecordRateLimitThrottle (0.00s)
+PASS internal/imap.TestDeleteMessage (0.00s)
+PASS internal/imap.TestUIDValidityChangeDetect (0.00s)
+PASS internal/oauth2.TestContractParity_QueryParams (0.00s)
+PASS internal/imap.TestUIDValidityChangedError (0.00s)
+PASS internal/oauth2.TestGetAccessToken_CacheHit (0.00s)
+PASS internal/metrics.TestRecordActiveConnections (0.00s)
+PASS internal/oauth2.TestGetAccessToken_NearExpiry_TriggersRefresh (0.95s)
+PASS internal/metrics.TestRecordAuditEvent (0.00s)
+PASS internal/imap.TestXOAuth2AuthRejected (0.00s)
+PASS internal/imap.TestDial_TLS_InsecureSkipVerify_False_FailsWithX509Error (0.02s)
+PASS internal/imap.TestDial_TLS_InsecureSkipVerify_True_Succeeds (0.00s)
+PASS internal/imap (cached)
+EMPTY internal/permissions
+PASS internal/pool.TestGetRelease (0.00s)
+PASS internal/pool.TestCapBehavior (0.00s)
+PASS internal/pool.TestIdleEviction (0.03s)
+PASS internal/pool.TestErrorEviction (0.00s)
+PASS internal/pool.TestPerServiceIsolation (0.00s)
+PASS internal/pool.TestGetOrCreateServicePool_NewKeyCreatesPool (0.00s)
+PASS internal/pool.TestGetOrCreateServicePool_SameKeySameCredsReuses (0.00s)
+PASS internal/pool.TestGetOrCreateServicePool_SameKeyDifferentUsername_RebuildsPool (0.00s)
+PASS internal/pool.TestGetOrCreateServicePool_SameKeyDifferentAccessToken_RebuildsPool (0.00s)
+PASS internal/pool.TestGetOrCreateServicePool_SameKeyDifferentPassword_RebuildsPool (0.00s)
+PASS internal/pool.TestGetOrCreateServicePool_OldPoolConnectionsAreClosed (0.00s)
+PASS internal/pool.TestConcurrencySafety (0.01s)
+PASS internal/pool (cached)
+PASS internal/security.TestParseAddressList_HappyPath/single_plain (0.00s)
+PASS internal/security.TestParseAddressList_HappyPath/display_name (0.00s)
+PASS internal/security.TestParseAddressList_HappyPath/multiple (0.00s)
+PASS internal/security.TestParseAddressList_HappyPath/unicode_display_name (0.00s)
+PASS internal/security.TestParseAddressList_HappyPath/subaddress (0.00s)
+PASS internal/security.TestParseAddressList_HappyPath (0.00s)
+PASS internal/security.TestParseAddressList_CRLF_Injection (0.00s)
+PASS internal/security.TestParseAddressList_ControlChars (0.00s)
+PASS internal/security.TestParseAddressList_LengthLimits (0.00s)
+PASS internal/security.TestParseAddressList_MissingAt (0.00s)
+PASS internal/security.TestParseAddressList_IDN (0.00s)
+PASS internal/security.TestParseAddressList_Empty (0.00s)
+PASS internal/security.TestParseAddressList_OversizedInput (0.00s)
+PASS internal/security.TestAllowDomain_ExactMatch (0.00s)
+PASS internal/security.TestAllowDomain_WildcardMatch (0.00s)
+PASS internal/security.TestAllowDomain_WildcardNoMatch (0.00s)
+PASS internal/security.TestAllowDomain_CaseInsensitive (0.00s)
+PASS internal/security.TestAllowDomain_EmptyAllowlist (0.00s)
+PASS internal/security.TestAllowDomain_NotInList (0.00s)
+PASS internal/security.TestAllowDomain_WildcardTopLevel_Rejected (0.00s)
+PASS internal/security.TestRateLimit_UnderLimit (0.00s)
+PASS internal/security.TestRateLimit_AtLimitThrottled (0.00s)
+PASS internal/security.TestRateLimit_IsolatedByAgentAndService (0.00s)
+PASS internal/security.TestRateLimit_WindowSlide (0.00s)
+PASS internal/security.TestRateLimit_ZeroLimit (0.00s)
+PASS internal/security.TestScrubBodyForLog_NeverEchoesContent (0.00s)
+PASS internal/security.TestScrubBodyForLog_Shape (0.00s)
+PASS internal/security.TestScrubBodyForLog_ByteCount (0.00s)
+PASS internal/security.TestScrubBodyForLog_MultiLine (0.00s)
+PASS internal/security.TestScrubBodyForLog_Empty (0.00s)
+PASS internal/security.TestScrubBodyForLog_LargeBody (0.00s)
+PASS internal/security.TestSanitizeHeader_Clean (0.00s)
+PASS internal/security.TestSanitizeHeader_CRLF_Injection_Value (0.00s)
+PASS internal/security.TestSanitizeHeader_CRLF_Injection_Name (0.00s)
+PASS internal/security.TestSanitizeHeader_OversizedValue (0.00s)
+PASS internal/security.TestSanitizeHeader_OversizedName (0.00s)
+PASS internal/security.TestSanitizeHeader_LowercaseName (0.00s)
+PASS internal/security.TestSanitizeHeader_EmptyName (0.00s)
+PASS internal/security.TestSanitizeHeader_EmptyValue (0.00s)
+PASS internal/security.TestSanitizeHeader_UnicodeValue (0.00s)
+PASS internal/security (cached)
+PASS internal/server.TestHandleHealthz_Always200 (0.00s)
+PASS internal/server.TestHandleReadyz_VaultUnreachable (0.01s)
+PASS internal/server.TestBearerToken_HappyPath (0.00s)
+PASS internal/server.TestBearerToken_Missing (0.00s)
+PASS internal/server.TestBearerToken_WrongScheme (0.00s)
+PASS internal/server.TestWithJWTAuth_MissingToken (0.00s)
+PASS internal/server.TestWithJWTAuth_InvalidToken (0.00s)
+PASS internal/server.TestEmailRoutes_RequireAuth/GET_/v1/email-proxy/mailboxes?service_id=svc_01 (0.00s)
+PASS internal/server.TestEmailRoutes_RequireAuth/GET_/v1/email-proxy/messages?service_id=svc_01 (0.00s)
+PASS internal/server.TestEmailRoutes_RequireAuth/POST_/v1/email-proxy/messages?service_id=svc_01 (0.00s)
+PASS internal/server.TestEmailRoutes_RequireAuth/GET_/v1/email-proxy/messages/search?service_id=svc_01&query=test (0.00s)
+PASS internal/server.TestEmailRoutes_RequireAuth (0.00s)
+PASS internal/server (cached)
+PASS internal/server/handlers.TestResolveIMAPAddr/primary_IMAPHost+IMAPPort_wins (0.00s)
+PASS internal/server/handlers.TestResolveIMAPAddr/primary_overrides_both_fallbacks (0.00s)
+PASS internal/server/handlers.TestResolveIMAPAddr/payload_imap_host_fallback_when_IMAPHost_empty_(password_scheme) (0.00s)
+PASS internal/server/handlers.TestResolveIMAPAddr/BaseUrl_fallback_when_IMAPHost_and_payload_empty (0.00s)
+PASS internal/server/handlers.TestResolveIMAPAddr/all_sources_empty_→_empty_string_(caller_emits_503) (0.00s)
+PASS internal/server/handlers.TestResolveIMAPAddr/IMAPPort=0_treated_as_missing_→_fall_through_to_payload (0.00s)
+PASS internal/server/handlers.TestResolveIMAPAddr/IMAPHost_empty_+_IMAPPort_set_→_fall_through_to_BaseUrl (0.00s)
+PASS internal/server/handlers.TestResolveIMAPAddr/nil_credential_→_empty_(defensive) (0.00s)
+PASS internal/server/handlers.TestResolveIMAPAddr (0.00s)
+PASS internal/server/handlers.TestHandleListMailboxes_Happy (0.00s)
+PASS internal/server/handlers.TestHandleListMailboxes_WrongScope_403 (0.00s)
+PASS internal/oauth2.TestGetAccessToken_Singleflight (0.00s)
+PASS internal/oauth2.TestGetAccessToken_RefreshFailure (0.00s)
+PASS internal/oauth2.TestGetAccessToken_401_ReturnsErrRefreshTokenRevoked (0.00s)
+PASS internal/oauth2.TestGetAccessToken_AdminAPI401_ReturnsErrRefreshTokenRevoked (0.00s)
+PASS internal/oauth2.TestGetAccessToken_AdminAPI500_ReturnsGenericError (0.00s)
+PASS internal/oauth2.TestGetAccessToken_GmailProvider_OK (0.00s)
+PASS internal/oauth2.TestGetAccessToken_OutlookProvider_OK (0.00s)
+PASS internal/oauth2.TestGetAccessToken_TenantIsolation (0.00s)
+PASS internal/oauth2.TestGetAccessToken_NoClientSecret_InRequest (0.00s)
+PASS internal/oauth2 (cached)
+PASS internal/metrics (cached)
+PASS internal/server/handlers.TestHandleListMailboxes_RateLimited_429 (0.00s)
+PASS internal/server/handlers.TestHandleListMessages_WrongScope_403 (0.00s)
+PASS internal/server/handlers.TestHandleListMessages_RateLimited_429 (0.00s)
+PASS internal/server/handlers.TestHandleSendMessage_Happy (0.00s)
+PASS internal/server/handlers.TestHandleSendMessage_WrongScope_403 (0.00s)
+PASS internal/smtp.TestSend_HappyPath_MessageIDAssigned (0.00s)
+PASS internal/smtp.TestSend_STARTTLS_HappyPath (0.00s)
+PASS internal/smtp.TestSend_TLSHandshakeFailure (0.02s)
+PASS internal/trace.TestTracer (0.00s)
+PASS internal/trace.TestConstants_TracerName (0.00s)
+PASS internal/trace.TestConstants_AttrKeys (0.00s)
+PASS internal/smtp.TestSend_AuthFailure (0.00s)
+PASS internal/trace.TestStartSpan (0.00s)
+PASS internal/trace.TestWithEmailSpan_NoError (0.00s)
+PASS internal/trace.TestWithEmailSpan_WithError (0.00s)
+PASS internal/trace.TestWithEmailSpan_NilError (0.00s)
+PASS internal/trace.TestSetAttrs (0.00s)
+PASS internal/trace.TestRecordError_Nil (0.00s)
+PASS internal/trace.TestRecordError_NonNil (0.00s)
+PASS internal/trace.TestSpanNames (0.00s)
+PASS internal/smtp.TestSend_HeaderCRLFInjection_Rejected (0.00s)
+PASS internal/trace (cached)
+PASS internal/smtp.TestSend_AttachmentEncoding (0.00s)
+PASS internal/smtp.TestSend_EmptyBody (0.00s)
+PASS internal/smtp.TestSend_MultipartMessageParsedCorrectly (0.00s)
+PASS internal/smtp.TestSend_XOAUTH2Auth (0.01s)
+PASS internal/smtp.TestSend_PerService_ImplicitTLS_465 (0.01s)
+PASS internal/vault.TestNewClient_EmptyAddress (0.00s)
+PASS internal/vault.TestValidateServiceIdentity_Success (0.00s)
+PASS internal/vault.TestGetCredential_Success (0.00s)
+PASS internal/vault.TestAuthSchemeConstants (0.00s)
+PASS internal/vault (cached)
+PASS tests/security.TestRedTeam_BodyContent_NotInSlogOutput (0.00s)
+PASS tests/security.TestRedTeam_BodyContent_NotInAuditPayload (0.00s)
+PASS tests/security.TestRedTeam_BodyContent_NotInHTTPErrorJSON (0.00s)
+PASS tests/security.TestRedTeam_BodySummary_ContainsNoContent (0.00s)
+PASS tests/security.TestRedTeam_AttachContent_NotInSlogOutput (0.00s)
+PASS internal/smtp.TestSend_PerService_STARTTLS_587 (0.00s)
+PASS internal/smtp.TestSend_RejectsCleartext_25 (0.00s)
+PASS internal/smtp.TestSend_InsecureSkipVerify_False_FailsWithTLSError (0.00s)
+PASS internal/smtp.TestSend_InsecureSkipVerify_True_Succeeds (0.00s)
+PASS internal/smtp (cached)
+PASS tests/security.TestRedTeam_AttachContent_NotInHTTPErrorJSON (0.00s)
+PASS tests/security.TestRedTeam_AttachContent_AuditPayloadNoData (0.00s)
+PASS tests/security.TestRedTeam_RefreshToken_NotInSlogOutput (0.00s)
+PASS tests/security.TestRedTeam_RefreshToken_NotInAuditPayload (0.00s)
+PASS tests/security.TestRedTeam_RefreshToken_NotInHTTPErrorJSON (0.00s)
+PASS tests/security.TestRedTeam_RefreshToken_NotInVaultPayload (0.00s)
+PASS tests/security.TestRedTeam_AccessToken_NotInSlogOutput (0.00s)
+PASS tests/security.TestRedTeam_AccessToken_NotInAuditPayload (0.00s)
+PASS tests/security.TestRedTeam_AccessToken_NotInHTTPErrorJSON (0.00s)
+PASS internal/server/handlers.TestHandleSendMessage_RateLimited_429 (0.00s)
+PASS tests/security.TestRedTeam_AccessToken_NotInSendAuditPayload (0.00s)
+PASS internal/server/handlers.TestHandleSendMessage_CRLFInjectionBlocked (0.00s)
+PASS tests/security.TestRedTeam_ClientSecret_NotInHTTPErrorJSON (0.00s)
+PASS internal/server/handlers.TestHandleUpdateFlags_WrongScope_403 (0.00s)
+PASS tests/security.TestRedTeam_ClientSecret_NotInSlogOutput (0.00s)
+PASS tests/security.TestRedTeam_ClientSecret_NotInAuditPayload (0.00s)
+PASS internal/server/handlers.TestHandleUpdateFlags_RateLimited_429 (0.00s)
+PASS internal/server/handlers.TestHandleDeleteMessage_WrongScope_403 (0.00s)
+PASS internal/server/handlers.TestReadMessage_AuditPayload_NoBodyContent (0.00s)
+PASS internal/server/handlers.TestHandleSendMessage_OAuth2TokenRevoked_401 (0.00s)
+PASS internal/server/handlers.TestHandleMoveMessage_WrongScope_403 (0.00s)
+PASS internal/server/handlers.TestHandleDownloadAttachment_WrongScope_403 (0.00s)
+PASS internal/server/handlers.TestHandleSearchMessages_WrongScope_403 (0.00s)
+PASS tests/security.TestRedTeam_AllMarkers_NoneLeakOnSendError (0.00s)
+PASS internal/server/handlers.TestHandleListMailboxes_VaultError_503 (0.00s)
+PASS internal/server/handlers.TestHandleSendMessage_AuditPayload_NoCredentialFields (0.00s)
+PASS internal/server/handlers.TestToIMAPFlags_SetsCorrectFlags (0.00s)
+PASS internal/server/handlers.TestNoopAuditEmitter_DoesNotPanic (0.00s)
+PASS internal/server/handlers.TestHandleSendMessage_PerServiceSMTP_DialTargetThreaded (0.00s)
+PASS tests/security.TestRedTeam_SearchMessages_QueryNotInAuditPayload (0.00s)
+PASS internal/server/handlers.TestEmailPermissionGrant_WithGrant (0.00s)
+PASS tests/security.TestRedTeam_SearchMessages_QueryNotInHTTPError (0.00s)
+PASS tests/security.TestRedTeam_NoopAuditEmitter_DebugLogNoPayloadKeys (0.00s)
+PASS tests/security (cached)
+PASS internal/server/handlers.TestEmailPermissionGrant_WithoutGrant (0.00s)
+PASS internal/server/handlers.TestLeaseIMAPClient_OAuth2_UsesIMAPHostPort (0.00s)
+PASS internal/server/handlers (cached)
+
+DONE 237 tests in 0.020s
+EMPTY cmd/kong-syncer
+PASS internal/changes.TestSubscriber_PanicsWithoutTenantScope (0.00s)
+PASS internal/changes.TestSubscriber_NoPanicWithTenantScope (0.00s)
+PASS internal/changes.TestSubscriber_InitialReconcile_PostsToKong (0.01s)
+PASS internal/changes.TestSubscriber_NotifyTriggersReconcile (0.02s)
+EMPTY internal/config
+PASS internal/changes.TestSubscriber_KongFailure_SetsLastErr (0.00s)
+PASS internal/health.TestHealth_Returns200 (0.00s)
+PASS internal/changes.TestInitialReconcileSucceedsFirstTry (0.00s)
+PASS internal/health (cached)
+PASS internal/changes.TestInitialReconcileRetriesThenSucceeds (0.01s)
+PASS internal/changes.TestInitialReconcileExhaustsRetries (0.50s)
+PASS internal/kong.TestYAMLGeneration_PathRoute (0.00s)
+PASS internal/kong.TestYAMLGeneration_VirtualHostRoute (0.00s)
+PASS internal/wireids.TestDBUUIDToWire_GoldenVectors (0.00s)
+PASS internal/changes.TestPeriodicReconcileFires (0.01s)
+PASS internal/changes.TestPeriodicDisabledWhenZero (0.11s)
+PASS internal/changes (cached)
+PASS internal/kong.TestYAMLGeneration_EmptyServicesIsValid (0.00s)
+PASS internal/kong.TestYAMLGeneration_MultipleServices (0.00s)
+PASS internal/kong.TestYAMLGeneration_UsesProxyPluginURL (0.00s)
+PASS internal/kong.TestVirtualHostRouteCarriesRoutingHeaders_C_a3a11a7d (0.00s)
+PASS internal/kong (cached)
+PASS internal/wireids.TestDBUUIDToWire_OutputShape (0.00s)
+PASS internal/wireids.TestDBUUIDToWire_InvalidInputs (0.00s)
+PASS internal/wireids.TestDBUUIDToWire_DashedAndHexFormEquivalent (0.00s)
+PASS internal/wireids (cached)
+
+DONE 21 tests in 0.004s
+PASS cmd/proxy-plugin.TestBudgetIsReadFromTheGrantOfTheTokenAction_C_f99d7123 (0.01s)
+PASS cmd/proxy-plugin.TestBudgetGrantCacheIsClearedByConfigUpdate_C_5de8ad4b (0.01s)
+PASS cmd/proxy-plugin.TestBudgetLookupFailureFailsOpen_C_08746266 (0.01s)
+PASS cmd/proxy-plugin.TestBudgetLookupSkippedForNonUUIDIdentifiers_C_04da2393 (0.01s)
+PASS cmd/proxy-plugin.TestBudgetStatementsRunInTenantTransaction_C_a925216c (0.01s)
+PASS internal/audit.TestEmitHitSendsCorrectPayload (0.00s)
+PASS cmd/proxy-plugin.TestUpstreamPathStripsCallPrefixOfTheTokensService_C_186f98fb (0.00s)
+PASS internal/audit.TestEmitHitNoCredentialInPayload (0.00s)
+PASS cmd/proxy-plugin.TestDigestDirectorForwardsBarePathWithoutRoutingHeaders_C_a40d5e55 (0.01s)
+PASS internal/audit.TestEmitHitNonBlockingOnError (0.00s)
+PASS cmd/proxy-plugin.TestPathPrefixClaimMatchesCallForm_C_c6932f9e (0.01s)
+PASS internal/audit.TestEmitHitOTelSpan (0.00s)
+PASS internal/audit.TestEmitTokenExchangedSendsCorrectPayload (0.00s)
+PASS cmd/proxy-plugin.TestStrictModeRefusesUnaddressedRequest_C_12f2e366 (0.01s)
+PASS internal/audit.TestTokenExchangedEventNoCredentialFields (0.00s)
+PASS internal/audit.TestEmitTokenExchangedNonBlockingOnError (0.00s)
+PASS cmd/proxy-plugin.TestStrictModeComparesHeaderAndWireFormWithAudience_C_842c06af (0.01s)
+PASS internal/audit.TestEmitTokenExchangedFailureEvent (0.00s)
+PASS cmd/proxy-plugin.TestRevokedGrantRefusesEarlierTokens_C_bbfa63fe (0.01s)
+PASS internal/audit.TestExtractHost/full_URL_with_path (0.00s)
+PASS cmd/proxy-plugin.TestTokenWithoutUsableIatIsRefused_C_b304eac3 (0.02s)
+PASS internal/audit.TestExtractHost/URL_with_port (0.00s)
+PASS internal/audit.TestExtractHost/URL_with_query_params (0.00s)
+PASS cmd/proxy-plugin.TestOldRevocationAddsNothingAndFutureCountsAsNow_C_650441f7 (0.01s)
+PASS internal/audit.TestExtractHost/URL_with_credentials_in_userinfo (0.00s)
+PASS cmd/proxy-plugin.TestRevocationWithoutRevokedAtCountsFromReceipt_C_21c34307 (0.01s)
+PASS internal/audit.TestExtractHost/simple_HTTPS_URL (0.00s)
+PASS cmd/proxy-plugin.TestGrantSetKeepsLaterAndDropsExpired_C_e8ef472b (1.50s)
+PASS internal/audit.TestExtractHost/empty_string (0.00s)
+PASS internal/audit.TestExtractHost/invalid_URL (0.00s)
+PASS cmd/proxy-plugin.TestUnusableEventsAreNotApplied_C_7ac13f75 (0.01s)
+PASS internal/audit.TestExtractHost (0.00s)
+PASS cmd/proxy-plugin.TestSubscriberWithoutGrantSetIgnoresPermissionRevoked_C_9d6cd6b8 (0.00s)
+PASS internal/audit (cached)
+PASS cmd/proxy-plugin.TestIsClientCredentialsExchangeShaped/json_with_token_url (0.00s)
+PASS cmd/proxy-plugin.TestIsClientCredentialsExchangeShaped/json_without_token_url (0.00s)
+PASS cmd/proxy-plugin.TestIsClientCredentialsExchangeShaped/json_empty_token_url (0.00s)
+PASS cmd/proxy-plugin.TestIsClientCredentialsExchangeShaped/opaque_pre-fetched_bearer (0.00s)
+PASS cmd/proxy-plugin.TestIsClientCredentialsExchangeShaped/empty (0.00s)
+PASS cmd/proxy-plugin.TestIsClientCredentialsExchangeShaped (0.00s)
+PASS cmd/proxy-plugin.TestHandleOAuth2ClientCredentials_InjectsExchangedBearer (0.00s)
+PASS cmd/proxy-plugin.TestProxy_MissingAuthHeader (0.00s)
+PASS cmd/proxy-plugin.TestProxy_InvalidJWT (0.00s)
+PASS cmd/proxy-plugin.TestAudEnforcement_Permissive_Match (0.01s)
+PASS cmd/proxy-plugin.TestAudEnforcement_Permissive_Mismatch (0.00s)
+PASS cmd/proxy-plugin.TestAudEnforcement_Strict_Match (0.01s)
+PASS cmd/proxy-plugin.TestAudEnforcement_Strict_Mismatch (0.00s)
+PASS cmd/proxy-plugin.TestAudMismatchRejected_EmitsAuditEvent (0.00s)
+PASS cmd/proxy-plugin.TestAudMismatchRejected_NoEmitWhenAuditNil (0.00s)
+PASS cmd/proxy-plugin.TestAudEnforcement_Permissive_NoAuditEvent (0.02s)
+PASS cmd/proxy-plugin.TestURLServiceID (0.00s)
+PASS cmd/proxy-plugin.TestIsUUIDShape (0.00s)
+PASS cmd/proxy-plugin.TestSafeID_RedactsNonUUID (0.00s)
+PASS cmd/proxy-plugin.TestAudCheck_LogDoesNotContainSecret (0.01s)
+PASS cmd/proxy-plugin.TestNewProxyHandler_SFGroupIsNonNil (0.00s)
+PASS cmd/proxy-plugin.TestNewProxyHandler_SFGroupIsReused (0.00s)
+PASS cmd/proxy-plugin.TestProductionPath_NewOAuth2Deps_SFIsWired (0.00s)
+PASS cmd/proxy-plugin.TestProductionPath_SFCoalescesOnConcurrentMiss (0.03s)
+PASS cmd/proxy-plugin.TestTokenExchanged_EmitterPath_AgentIDHostOnlyNoSecretLeak (0.01s)
+PASS cmd/proxy-plugin.TestBudgetEnforcement_CeilingHit_Returns429 (0.01s)
+PASS cmd/proxy-plugin.TestBudgetEnforcement_NoBudgetConfig_SkipCheck (0.01s)
+PASS cmd/proxy-plugin.TestBudgetEnforcement_MetricsExposed (0.01s)
+PASS cmd/proxy-plugin.TestPublicScopeRefusesNonPublicTargets_C_bd7857b1 (0.20s)
+PASS cmd/proxy-plugin.TestPublicScopeRefusesLoopbackName_C_37681a78 (0.01s)
+PASS cmd/proxy-plugin.TestPublicScopeNameWithoutAddress_C_bd037c93 (0.04s)
+PASS cmd/proxy-plugin.TestOtherScopesAreUnchanged_C_e16db2b8 (0.01s)
+PASS cmd/proxy-plugin.TestUnknownScopeIsTreatedAsPublic_C_ed224807 (0.01s)
+PASS cmd/proxy-plugin.TestScopeArrivesFromVault_C_b5f6f1f1 (0.04s)
+PASS cmd/proxy-plugin.TestPublicScopeIgnoresProxyEnvironment_C_0770d694 (0.02s)
+PASS cmd/proxy-plugin.TestPublicScopeIgnoresProxyEnvironmentChild (0.00s)
+PASS cmd/proxy-plugin.TestPublicScopeRefusesIPv4EmbeddingIPv6Targets_C_da414c83/NAT64_64:ff9b::/96 (0.00s)
+PASS cmd/proxy-plugin.TestPublicScopeRefusesIPv4EmbeddingIPv6Targets_C_da414c83/6to4_2002::/16 (0.00s)
+PASS cmd/proxy-plugin.TestPublicScopeRefusesIPv4EmbeddingIPv6Targets_C_da414c83/Teredo_2001::/32 (0.00s)
+PASS cmd/proxy-plugin.TestPublicScopeRefusesIPv4EmbeddingIPv6Targets_C_da414c83 (0.01s)
+PASS cmd/proxy-plugin.TestReadAtlasGate/read:atlas_DELETE_denied (0.00s)
+PASS cmd/proxy-plugin.TestReadAtlasGate/read:atlas_GET_allowed (0.01s)
+PASS cmd/proxy-plugin.TestReadAtlasGate/admin:atlas_DELETE_allowed (0.00s)
+PASS cmd/proxy-plugin.TestReadAtlasGate/call_DELETE_unaffected (0.01s)
+PASS cmd/proxy-plugin.TestReadAtlasGate (0.02s)
+PASS cmd/proxy-plugin.TestEnsureRequestID_ContaboGetsHeaderWhenMissing (0.00s)
+PASS cmd/proxy-plugin.TestEnsureRequestID_OtherServiceUntouched (0.00s)
+PASS cmd/proxy-plugin.TestEnsureRequestID_ExistingHeaderNeverOverwritten (0.00s)
+PASS cmd/proxy-plugin.TestUpstreamEchoDoesNotReachTheCaller_C_d3007570 (0.01s)
+PASS cmd/proxy-plugin.TestPatternRulesFollowTheSetting_C_dbc89858 (0.01s)
+PASS cmd/proxy-plugin.TestExchangedTokenIsRedacted_C_ff10cd06 (0.01s)
+PASS cmd/proxy-plugin.TestCleanResponsePassesThrough_C_c2fde988 (0.01s)
+PASS cmd/proxy-plugin.TestEventStreamIsNotBuffered_C_e1d174b7 (0.00s)
+PASS cmd/proxy-plugin.TestEncodedBodiesAreDecodedOrRefused_C_7d21b6f6 (0.01s)
+PASS cmd/proxy-plugin.TestUnreachableUpstreamAnswersWithText_C_ccbb65b9 (0.00s)
+PASS cmd/proxy-plugin.TestSecretInsideLongerValueAndMultiValueHeader_C_b09ecf07 (0.00s)
+PASS cmd/proxy-plugin.TestUndecodableBodyIsRefused_C_b99db4cf (0.00s)
+PASS cmd/proxy-plugin.TestShortEncodedAndEmptySecrets_C_821c31ba (0.01s)
+PASS cmd/proxy-plugin.TestRevokedJTIIsRefusedBeforeVault_C_a33ad25b (0.01s)
+PASS cmd/proxy-plugin.TestRevokedAgentIsRefusedAcrossIDForms_C_958f74fb (0.01s)
+PASS cmd/proxy-plugin.TestScopeClaimsRefuseOtherMethodAndPathBeforeVault_C_60d4b695 (0.01s)
+PASS cmd/proxy-plugin.TestScopeClaimsRefuseDotSegmentsAndMalformedClaims_C_97127a0e (0.00s)
+PASS cmd/proxy-plugin.TestStoredTargetWinsInEveryFlow_C_18de099e_C_e1860d3e (0.03s)
+PASS cmd/proxy-plugin.TestMissingStoredTargetIsRefusedInEveryFlow_C_e1860d3e (0.01s)
+PASS cmd/proxy-plugin.TestNonHTTPStoredTargetIsRefused_C_833affe8 (0.02s)
+PASS cmd/proxy-plugin.TestStoredTargetOfMissingAndPresentCredential_C_d6cbb9f7 (0.01s)
+PASS cmd/proxy-plugin (cached)
+PASS internal/budget.TestCheck_SuccessfulIncrement (0.00s)
+PASS internal/cache.TestTokenCache_EmptyOnConstruction (0.00s)
+PASS internal/budget.TestCheck_FirstRequestInPeriod (0.00s)
+PASS internal/budget.TestCheck_CeilingHit_ReturnsBudgetExceeded (0.00s)
+PASS internal/budget.TestCheck_UpsertAndSelectBothFail (0.00s)
+PASS internal/budget.TestErrBudgetExceeded_ErrorMessage (0.00s)
+PASS internal/budget.TestCheck_UsesCorrectPeriodBounds/hourly (0.00s)
+PASS internal/budget.TestCheck_UsesCorrectPeriodBounds/daily (0.00s)
+PASS internal/budget.TestCheck_UsesCorrectPeriodBounds/weekly (0.00s)
+PASS internal/budget.TestCheck_UsesCorrectPeriodBounds/monthly (0.00s)
+PASS internal/budget.TestCheck_UsesCorrectPeriodBounds (0.00s)
+PASS internal/budget.TestBudgetMetrics_SetUsed (0.00s)
+PASS internal/budget.TestBudgetMetrics_SetCeiling (0.00s)
+PASS internal/cache.TestTokenCache_PutAndGet_ValidToken (0.00s)
+PASS internal/budget.TestBudgetMetrics_IncDenied (0.00s)
+PASS internal/cache.TestTokenCache_Get_MissForDifferentKey (0.00s)
+PASS internal/budget.TestBudgetMetrics_AllThreeAfterBudgetCheckedRequest (0.00s)
+PASS internal/budget.TestPeriodBounds_Hourly (0.00s)
+PASS internal/budget.TestPeriodBounds_Hourly_Midnight (0.00s)
+PASS internal/budget.TestPeriodBounds_Daily (0.00s)
+PASS internal/budget.TestPeriodBounds_Weekly_Wednesday (0.00s)
+PASS internal/budget.TestPeriodBounds_Weekly_Monday (0.00s)
+PASS internal/budget.TestPeriodBounds_Weekly_Sunday (0.00s)
+PASS internal/budget.TestPeriodBounds_Monthly (0.00s)
+PASS internal/budget.TestPeriodBounds_Monthly_February (0.00s)
+PASS internal/budget.TestPeriodBounds_Monthly_December (0.00s)
+PASS internal/budget.TestPeriodBounds_UnknownPeriod_FallsBackToDaily (0.00s)
+PASS internal/budget.TestThresholdTracker_Crossing50Triggers (0.00s)
+PASS internal/budget.TestThresholdTracker_Crossing50AgainDoesNot (0.00s)
+PASS internal/budget.TestThresholdTracker_MultipleThresholdsCross (0.00s)
+PASS internal/budget.TestThresholdTracker_DifferentPermissionsIndependent (0.00s)
+PASS internal/budget.TestThresholdTracker_DifferentPeriodsIndependent (0.00s)
+PASS internal/budget.TestThresholdTracker_BelowThreshold_NoFire (0.00s)
+PASS internal/budget.TestThresholdTracker_ZeroCeiling_NoFire (0.00s)
+PASS internal/budget.TestThresholdTracker_EmptyThresholds_NoFire (0.00s)
+PASS internal/cache.TestTokenCache_Get_MissWhenNearExpiry (0.00s)
+PASS internal/cache.TestTokenCache_Get_MissWhenExpired (0.00s)
+PASS internal/cache.TestTokenCache_Get_HitAtExactlyBoundary (0.00s)
+PASS internal/cache.TestTokenCache_Put_OverwritesExisting (0.00s)
+PASS internal/cache.TestTokenCache_ThreadSafety (0.00s)
+PASS internal/cache.TestDetermineExpiry_JWTExpClaim (0.00s)
+PASS internal/cache.TestDetermineExpiry_ExpiresInFallback (0.00s)
+PASS internal/cache.TestDetermineExpiry_DefaultFallback (0.00s)
+PASS internal/cache.TestDetermineExpiry_JWTWithoutExp (0.00s)
+PASS internal/cache.TestDetermineExpiry_JWTWithoutExp_NoExpiresIn (0.00s)
+PASS internal/cache.TestDetermineExpiry_EmptyResponseBody (0.00s)
+PASS internal/changes.TestHandleNotificationAcceptsEventKey_C_c9a9a91e (0.00s)
+PASS internal/cache.TestDetermineExpiry_InvalidJWTPayload (0.00s)
+PASS internal/cache.TestDetermineExpiry_ExpiresInZero (0.00s)
+PASS internal/cache.TestExtractJWTExp_ValidJWT (0.00s)
+PASS internal/cache.TestExtractJWTExp_NotAJWT (0.00s)
+PASS internal/budget.TestThresholdTracker_Invalidate (0.00s)
+PASS internal/changes.TestHandleAgentRevoked (0.00s)
+PASS internal/cache.TestExtractJWTExp_InvalidBase64 (0.00s)
+PASS internal/cache.TestExtractJWTExp_NoExpClaim (0.00s)
+PASS internal/cache.TestDetermineExpiry_HugeExpiresIn_NotNegative (0.00s)
+PASS internal/cache.TestDetermineExpiry_PastJWTExp_FallsThrough (0.00s)
+PASS internal/cache.TestDetermineExpiry_FarFutureJWTExp_Clamped (0.00s)
+PASS internal/cache.TestTokenCache_SizeCap_Enforced (0.02s)
+PASS internal/cache.TestTokenCache_SizeCap_NewerEntriesAccessible (0.01s)
+PASS internal/cache.TestTokenCache_SizeCap_ThreadSafe (0.00s)
+PASS internal/cache.TestTokenCache_NoPersistence_NewInstanceIsEmpty (0.00s)
+PASS internal/cache.TestCacheKeyedRetrieval (0.00s)
+PASS internal/cache.TestExpiryDetectionPriority (0.00s)
+PASS internal/cache.TestCacheThreshold (0.00s)
+PASS internal/cache (cached)
+PASS internal/changes.TestHandleTokenRevoked (0.00s)
+PASS internal/changes.TestHandleUnknownEventType (0.01s)
+PASS internal/changes.TestHandleApiKeyRevoked (0.00s)
+PASS internal/changes.TestHandleAgentRevokedAlsoEvictsCache (0.00s)
+PASS internal/changes.TestApiKeyRevokedNilCacheIsNoop (0.00s)
+PASS internal/budget (cached)
+PASS internal/classicalkey.TestPrefixDispatch (0.00s)
+PASS internal/classicalkey.TestCacheHitSkipsBroker (0.00s)
+PASS internal/changes.TestSubscriberDoesNotSubscribeToCredentialChannel (0.00s)
+PASS internal/changes.TestHandleBudgetConfigUpdated (0.00s)
+PASS internal/changes.TestHandleBudgetConfigUpdated_NilBudgetCache (0.01s)
+PASS internal/changes.TestHandleBudgetConfigUpdated_EmptyTargetID (0.00s)
+PASS internal/changes (cached)
+PASS internal/config.TestLoad_ProxyTokensFromFiles_C_1c3d4087 (0.00s)
+PASS internal/config.TestLoad_ProxyTokenSetTwice_C_002035f6 (0.00s)
+PASS internal/config.TestLoadAudEnforcementDefaults (0.00s)
+PASS internal/config.TestScrubPatternsFromEnvironment_C_9048f97b/unset (0.00s)
+PASS internal/config.TestScrubPatternsFromEnvironment_C_9048f97b/empty (0.00s)
+PASS internal/config.TestScrubPatternsFromEnvironment_C_9048f97b/true (0.00s)
+PASS internal/config.TestScrubPatternsFromEnvironment_C_9048f97b/upper (0.00s)
+PASS internal/config.TestScrubPatternsFromEnvironment_C_9048f97b/one (0.00s)
+PASS internal/config.TestScrubPatternsFromEnvironment_C_9048f97b/false (0.00s)
+PASS internal/config.TestScrubPatternsFromEnvironment_C_9048f97b/zero (0.00s)
+PASS internal/config.TestScrubPatternsFromEnvironment_C_9048f97b/yes (0.00s)
+PASS internal/config.TestScrubPatternsFromEnvironment_C_9048f97b/banana (0.00s)
+PASS internal/config.TestScrubPatternsFromEnvironment_C_9048f97b (0.00s)
+PASS internal/credential.TestExchangeClientCredentials_FormBodyBasicHeaderExtract (0.00s)
+PASS internal/config (cached)
+PASS internal/credential.TestExchangeClientCredentials_ScopeOmittedWhenEmpty (0.00s)
+PASS internal/credential.TestExchangeClientCredentials_CustomTokenResponsePath (0.00s)
+PASS internal/credential.TestExchangeClientCredentials_Non2xxTyped (0.00s)
+PASS internal/credential.TestExchangeClientCredentials_Unreachable (0.00s)
+PASS internal/credential.TestExchangeClientCredentials_SSRFBlocked (0.00s)
+PASS internal/credential.TestExchangeClientCredentials_AudiencePresent (0.00s)
+PASS internal/credential.TestExchangeClientCredentials_AtlasNoAudience_ByteIdentical (0.00s)
+PASS internal/credential.TestExchangeClientCredentials_HonorsPerCredentialTimeout (2.00s)
+PASS internal/credential.TestNewDigestTransport_CompletesHandshakeAndStripsAgentAuth (0.00s)
+PASS internal/credential.TestNewDigestTransport_RejectsInvalidPayloads/empty_private_key (0.00s)
+PASS internal/credential.TestNewDigestTransport_RejectsInvalidPayloads/empty_public_key (0.00s)
+PASS internal/credential.TestNewDigestTransport_RejectsInvalidPayloads/not_json (0.00s)
+PASS internal/credential.TestNewDigestTransport_RejectsInvalidPayloads (0.00s)
+PASS internal/credential.TestSSRF_LoopbackRefused (0.00s)
+PASS internal/credential.TestSSRF_LinkLocalRefused (0.00s)
+PASS internal/credential.TestSSRF_PrivateRangeRefused (0.00s)
+PASS internal/credential.TestSSRF_RedirectToLoopbackRefused (0.00s)
+PASS internal/credential.TestExchange_PublicEndpointAllowed (0.00s)
+PASS internal/credential.TestExtractJSONPath_NumericTokenRejected (0.00s)
+PASS internal/credential.TestExtractJSONPath_FloatTokenRejected (0.00s)
+PASS internal/credential.TestExtractJSONPath_DeeplyNestedJSON (0.00s)
+PASS internal/credential.TestExtractJSONPath_NormalExtraction (0.00s)
+PASS internal/credential.TestExtractJSONPath_NestedExtraction (0.00s)
+PASS internal/credential.TestExtractJSONPath_HostileObjectValue (0.00s)
+PASS internal/credential.TestResponseHeaderTimeout_ContextDeadlineIsGuard (0.00s)
+PASS internal/credential.TestExchange_Non2xxStatusNoLeak (0.01s)
+PASS internal/credential.TestDefaultExchanger_AllowsPublicIP (0.00s)
+PASS internal/credential.TestDefaultExchanger_GuardAllowsPublicDialContext (0.00s)
+PASS internal/credential.TestExchange_ConnectionRefused (0.00s)
+PASS internal/credential.TestExchange_DNSFailure (0.02s)
+PASS internal/credential.TestExchange_ClientTimeoutConfigured (0.00s)
+PASS internal/credential.TestExchange_RequestTimeout (0.20s)
+PASS internal/egress.TestHandleOAuth2ClientCredentials_CacheHit (0.00s)
+PASS internal/classicalkey.TestCacheMissCallsBroker (0.00s)
+PASS internal/classicalkey.TestBrokerReturns401IsRelayed (0.00s)
+PASS internal/credential.TestProperty4_RequestConstruction (0.02s)
+PASS internal/credential.TestProperty5_JSONPathExtraction (0.00s)
+PASS internal/credential.TestProperty6_Non2xxMapsToExchangeFailed (0.02s)
+PASS internal/credential.TestSlowEndpoint_SucceedsWithPerCredentialTimeout (4.00s)
+PASS internal/egress.TestHandleOAuth2ClientCredentials_CacheMiss_ExchangeAndCache (0.00s)
+PASS internal/credential.TestSlowEndpoint_FailsWhenExceedsCredentialTimeout (3.00s)
+PASS internal/credential.TestExchangeTimeout_DefaultIsZeroMeansDefault (0.20s)
+PASS internal/credential.TestExchange_FormEncoded_SendsUrlEncodedBody (0.00s)
+PASS internal/credential.TestExchange_JSON_BackwardCompat_NoContentTypeHeader (0.00s)
+PASS internal/credential.TestInject_APIKeyHeader (0.00s)
+PASS internal/credential.TestInject_APIKeyQuery (0.00s)
+PASS internal/classicalkey.TestResolverDownNoCacheReturns503 (0.00s)
+PASS internal/credential.TestInject_BearerToken (0.00s)
+PASS internal/classicalkey.TestPerRequestCheckWrongService (0.00s)
+PASS internal/credential.TestInject_BasicAuth (0.00s)
+PASS internal/classicalkey.TestPerRequestCheckExpired (0.00s)
+PASS internal/credential.TestInject_OAuth2ClientCredentials (0.00s)
+PASS internal/classicalkey.TestPerRequestCheckActionNotAllowed (0.00s)
+PASS internal/credential.TestInject_OAuth2PasswordGrant (0.00s)
+PASS internal/egress.TestHandleOAuth2ClientCredentials_ExchangeFails_GracefulDegradation (0.00s)
+PASS internal/egress.TestHandleOAuth2ClientCredentials_ExchangeFails_NoCache_Returns502 (0.00s)
+PASS internal/egress.TestHandleOAuth2ClientCredentials_InvalidPayload (0.00s)
+PASS internal/classicalkey.TestPerRequestCheckConstraintIPAllowlist (0.00s)
+PASS internal/classicalkey.TestAuthMethodSpanAttribute (0.00s)
+PASS internal/classicalkey.TestProxyHitCarriesAuthMethod (0.00s)
+PASS internal/classicalkey.TestProxyHitUsedAtCoalesced (0.00s)
+PASS internal/jwt.TestJWKSRefreshRateLimit_FirstUnknownKIDTriggersRefresh (0.00s)
+PASS internal/classicalkey.TestCacheEvictionOnApiKeyRevoked (0.00s)
+PASS internal/credential.TestInject_AppleJWT (0.00s)
+PASS internal/jwt.TestJWKSRefreshRateLimit_SecondRequestWithin60sSkipsRefresh (0.00s)
+PASS internal/classicalkey.TestCacheEvictionOnAgentRevoked (0.00s)
+PASS internal/credential.TestInject_GoogleServiceAccount (0.00s)
+PASS internal/jwt.TestJWKSRefreshRateLimit_AfterExpiryAllowsRefresh (0.02s)
+PASS internal/jwt.TestJWKSRefreshRateLimit_DifferentKIDsAreIndependent (0.00s)
+PASS internal/jwt.TestVerify_MalformedJWT (0.00s)
+PASS internal/jwt.TestVerify_WrongSignature (0.00s)
+PASS internal/jwt.TestVerify_ExpiredToken (0.00s)
+PASS internal/credential.TestInject_UnspecifiedScheme_NoAuthHeader (0.00s)
+PASS internal/credential.TestInject_StripAgentAuthAlways (0.00s)
+PASS internal/classicalkey (cached)
+PASS internal/credential (cached)
+PASS internal/jwt.TestVerify_ClockSkew30s (0.00s)
+PASS internal/jwt.TestVerify_WrongIss (0.00s)
+PASS internal/jwt.TestVerify_AudienceMismatch (0.00s)
+PASS internal/jwt.TestVerify_TenantMismatch (0.00s)
+PASS internal/egress.TestHandleOAuth2ClientCredentials_Singleflight_CoalescesOnMiss (0.02s)
+PASS internal/jwt.TestVerify_ScopeNotGranted (0.00s)
+PASS internal/egress.TestHandleOAuth2ClientCredentials_AudiencePropagated (0.00s)
+PASS internal/jwt.TestVerify_UnknownKID (0.00s)
+PASS internal/egress.TestHandleOAuth2PasswordGrant_CacheHit (0.00s)
+PASS internal/jwt (cached)
+PASS internal/egress.TestHandleOAuth2PasswordGrant_CacheMiss_ExchangeSuccess (0.00s)
+PASS internal/egress.TestHandleOAuth2PasswordGrant_ExchangeFails_GracefulDegradation (0.00s)
+PASS internal/egress.TestHandleOAuth2PasswordGrant_ExchangeFails_NoCache_Returns502 (0.00s)
+PASS internal/egress.TestHandleOAuth2PasswordGrant_ExchangeFails_CacheFullyExpired_Returns502 (0.00s)
+PASS internal/egress.TestHandleOAuth2PasswordGrant_InvalidPayload (0.00s)
+PASS internal/egress.TestExtractHost/full_URL (0.00s)
+PASS internal/egress.TestExtractHost/URL_with_port (0.00s)
+PASS internal/egress.TestExtractHost/empty_URL (0.00s)
+PASS internal/egress.TestExtractHost/invalid_URL (0.00s)
+PASS internal/egress.TestExtractHost/no_host (0.00s)
+PASS internal/egress.TestExtractHost (0.00s)
+PASS internal/egress.TestClassifyError (0.00s)
+PASS internal/egress.TestHandleOAuth2PasswordGrant_Singleflight_CoalescesOnMiss (0.02s)
+PASS internal/egress.TestHandleOAuth2PasswordGrant_Singleflight_DifferentKeysParallel (0.02s)
+PASS internal/egress.TestHandleOAuth2PasswordGrant_Singleflight_FailureNotPoisoned (0.04s)
+PASS internal/egress.TestGracefulDegradation (0.00s)
+PASS internal/egress.TestAuditEventCompleteness (0.01s)
+PASS internal/egress.TestSensitiveDataExclusion (0.01s)
+PASS internal/egress.TestSensitiveDataExclusion_FullHandlerPath (0.02s)
+PASS internal/egress.TestIntegration_FullOAuth2Flow (0.00s)
+PASS internal/egress.TestPublicDialContextRefusesIPv4EmbeddingIPv6_C_da414c83/NAT64_64:ff9b::/96 (0.00s)
+PASS internal/egress.TestPublicDialContextRefusesIPv4EmbeddingIPv6_C_da414c83/6to4_2002::/16 (0.00s)
+PASS internal/egress.TestPublicDialContextRefusesIPv4EmbeddingIPv6_C_da414c83/Teredo_2001::/32 (0.00s)
+PASS internal/egress.TestPublicDialContextRefusesIPv4EmbeddingIPv6_C_da414c83 (0.00s)
+PASS internal/egress.TestIsAllowedRedirect/cross-origin_http→https_upgrade_blocked (0.00s)
+PASS internal/egress.TestIsAllowedRedirect/cross-origin_different_host_blocked (0.00s)
+PASS internal/egress.TestIsAllowedRedirect/cross-origin_to_plain_http_blocked (0.00s)
+PASS internal/metrics.TestIncProxyHit_SingleService (0.00s)
+PASS internal/egress.TestIsAllowedRedirect/same-origin_absolute_URL_allowed (0.00s)
+PASS internal/metrics.TestIncProxyHit_Concurrent (0.00s)
+PASS internal/egress.TestIsAllowedRedirect/same-origin_with_path_allowed (0.00s)
+PASS internal/metrics.TestIncProxyDenied (0.00s)
+PASS internal/egress.TestIsAllowedRedirect/relative_redirect_allowed (0.00s)
+PASS internal/egress.TestIsAllowedRedirect/relative_redirect_with_query_allowed (0.00s)
+PASS internal/egress.TestIsAllowedRedirect (0.00s)
+PASS internal/egress.TestOrigin (0.00s)
+PASS internal/egress (cached)
+PASS internal/revocation.TestAgentSetMatchesWireAndUUIDForms_C_f100318b (0.00s)
+PASS internal/revocation.TestAgentSetAddedUUIDMatchesWireFormAndIgnoresEmpty_C_3d2301c4 (0.00s)
+PASS internal/revocation.TestAgentSetAddContains (0.00s)
+PASS internal/revocation.TestAgentSetConcurrentAdd (0.00s)
+PASS internal/revocation.TestJTIRunEvictionDropsEntriesPastRetention_C_bb2b48de (0.01s)
+PASS internal/revocation.TestJTISetAddContains (0.00s)
+PASS internal/revocation.TestJTISetEviction (0.00s)
+PASS internal/revocation.TestJTISetMaxSizeCap (0.00s)
+PASS internal/revocation (cached)
+PASS internal/scrubber.TestScrubKeepsBodyPastScanBound_C_f92ecc35 (0.02s)
+PASS internal/scrubber.TestScrubUnchangedBodyKeepsLength_C_f92ecc35 (0.02s)
+PASS internal/scrubber.TestScrub_StripAuthorizationHeader (0.00s)
+PASS internal/scrubber.TestScrub_StripCookieHeader (0.00s)
+PASS internal/scrubber.TestScrub_StripSetCookieHeader (0.00s)
+PASS internal/scrubber.TestScrub_RedactAPIKeyInBody (0.00s)
+PASS internal/scrubber.TestScrub_RedactJWTInBody (0.00s)
+PASS internal/scrubber.TestScrub_CleanResponsePassesThrough (0.00s)
+PASS internal/scrubber.TestScrub_Idempotent (0.00s)
+PASS internal/scrubber.TestScrub_PropertyNoForbiddenHeadersAfterScrub (0.00s)
+PASS internal/scrubber.TestScrub_BodyIdempotentAllPatterns (0.00s)
+PASS internal/scrubber.TestScrub_AuditEventConstant (0.00s)
+PASS internal/scrubber (cached)
+PASS internal/metrics.TestObserveAddedLatency_BucketInclusion (0.00s)
+PASS internal/metrics.TestObserveAddedLatency_BelowAllBuckets (0.00s)
+PASS internal/metrics.TestObserveAddedLatency_AboveAllBuckets (0.00s)
+PASS internal/metrics.TestObserveAddedLatency_SumAndCount (0.00s)
+PASS internal/metrics.TestObserveAddedLatency_Concurrent (0.00s)
+PASS internal/metrics.TestConcurrentHitAndLatency (0.00s)
+PASS internal/metrics.TestWriteTo_ContainsAllFamilies (0.00s)
+PASS internal/metrics.TestWriteTo_HitCountCorrect (0.00s)
+PASS internal/metrics.TestWriteTo_BucketZeroForSmallValues (0.00s)
+PASS internal/metrics.TestWriteTo_EmptyMetrics (0.00s)
+PASS internal/metrics (cached)
+PASS internal/vault.TestCallTimeoutBelowKongReadTimeout (0.00s)
+EMPTY internal/wireid
+PASS internal/vault.TestGetCredentialHungAdapterFailsAtCallTimeout (0.30s)
+PASS internal/vault.TestClient_SequentialCallsShareOneConnection_C_2dee6bf7 (0.00s)
+PASS internal/vault.TestClient_ConcurrentCallsShareOneConnection_C_51e2f67d (0.00s)
+PASS internal/vault.TestClient_RecoversAfterVaultRestart_C_fdfe8e11_C_2dee6bf7 (0.00s)
+PASS internal/vault.TestClient_ClosedClientDoesNotConnect_C_5933cf84 (0.00s)
+PASS internal/vault.TestVaultClient_HasNoCache (0.00s)
+PASS internal/vault.TestVaultClient_UnreachableReturnsError (0.01s)
+PASS internal/vault.TestVaultClient_ServiceTokenInMetadata (0.00s)
+PASS internal/vault.TestBug1_CrossModule_EmptyTokenPermissionDenied (0.02s)
+PASS internal/vault.TestBug1_CrossModule_CorrectTokenSucceeds (0.02s)
+PASS internal/vault (cached)
+
+DONE 349 tests in 0.040s
+PASS cmd/ssh-proxy.TestParseLogLevel/debug (0.00s)
+PASS cmd/ssh-proxy.TestParseLogLevel/DEBUG (0.00s)
+PASS internal/audit.TestAuditEvent_Serialization (0.00s)
+PASS internal/auth.TestDerivePublicKeyFromAPIKey_Removed (0.00s)
+PASS internal/audit.TestEmitter_EmitSessionStarted (0.00s)
+PASS internal/audit.TestEmitter_EmitSessionExec (0.00s)
+PASS internal/audit.TestEmitter_EmitSessionSFTP (0.00s)
+PASS internal/audit.TestEmitter_EmitSessionEnded (0.00s)
+PASS internal/audit (cached)
+PASS internal/backend.TestComputeFingerprint (0.00s)
+PASS internal/backend.TestVerifyHostKey (0.00s)
+PASS internal/backend.TestHostKeyStore_Cache (0.00s)
+PASS internal/backend.TestConnector_Close (0.00s)
+PASS internal/backend.TestTOFU_HappyPath (0.00s)
+PASS internal/backend.TestTOFU_Mismatch (0.00s)
+PASS internal/backend.TestTOFU_StrictMode (0.00s)
+PASS internal/backend.TestConnect_SSHPassword_AcceptsPasswordAuth (0.00s)
+PASS internal/backend.TestConnect_SSHPassword_ZeroizesPasswordBytes (0.00s)
+PASS internal/backend.TestAuthSchemeSSHPassword_ConstValue (0.00s)
+PASS internal/backend.TestTOFU_VaultNotImplemented_FallsBackToMemory (0.00s)
+PASS internal/backend.TestDialTarget_BaseUrl_StripsSchemePrefixAndDials (0.00s)
+PASS internal/backend.TestDialTarget_Fallback_UsesTargetAddressWhenBaseUrlEmpty (0.00s)
+PASS internal/backend.TestDialTarget_BothEmpty_ReturnsError (0.00s)
+PASS internal/backend.TestDialTarget_BaseUrl_PrefersOverTargetAddress (0.00s)
+PASS internal/backend (cached)
+PASS internal/bridge.TestParsePTYRequest/valid_PTY_request (0.00s)
+PASS internal/bridge.TestParsePTYRequest/payload_too_short (0.00s)
+PASS internal/bridge.TestParsePTYRequest/empty_payload (0.00s)
+PASS internal/bridge.TestParsePTYRequest (0.00s)
+PASS internal/bridge.TestParseWindowChangeRequest/valid_window_change (0.00s)
+PASS internal/bridge.TestParseWindowChangeRequest/payload_too_short (0.00s)
+PASS internal/bridge.TestParseWindowChangeRequest (0.00s)
+PASS internal/bridge.TestParseSignalRequest/valid_signal_request (0.00s)
+PASS internal/bridge.TestParseSignalRequest/payload_too_short (0.00s)
+PASS internal/bridge.TestParseSignalRequest (0.00s)
+PASS internal/bridge.TestParseExitStatusRequest/valid_exit_status (0.00s)
+PASS internal/bridge.TestParseExitStatusRequest/non-zero_exit_status (0.00s)
+PASS internal/bridge.TestParseExitStatusRequest/payload_too_short (0.00s)
+PASS internal/bridge.TestParseExitStatusRequest (0.00s)
+PASS internal/bridge.TestBridge_Stats (0.00s)
+PASS internal/bridge (cached)
+PASS internal/config.TestLoad_SSHProxyTokenFromVariableOrFile_C_c880ceda_C_1056cd39 (0.00s)
+PASS internal/config.TestLoad_SSHProxyTokenFileTrailingLineEndsRemoved_C_9703c3fc (0.00s)
+PASS internal/config.TestLoad_SSHProxyTokenFileWithOnlyANewline_C_de531293_C_1056cd39 (0.00s)
+PASS internal/config.TestLoad_SSHProxyTokenSetTwice_C_aa113b10 (0.00s)
+PASS internal/config.TestLoad_UnreadableSSHProxyTokenFile_C_6f684b90 (0.00s)
+PASS internal/config.TestLoad_Defaults (0.00s)
+PASS internal/config.TestLoad_EnvironmentOverrides (0.00s)
+PASS internal/config.TestLoad_InvalidSessionTimeout (0.00s)
+PASS internal/config.TestLoad_InvalidMaxSessions (0.00s)
+PASS internal/config.TestLoad_InvalidCommandFilterMode (0.00s)
+PASS internal/config.TestLoad_InvalidRecordingRetention (0.00s)
+PASS internal/config (cached)
+PASS cmd/ssh-proxy.TestParseLogLevel/__Debug_ (0.00s)
+PASS internal/auth.TestJWKSCache_decodeBase64URL/valid_base64url_-_no_padding_needed (0.00s)
+PASS cmd/ssh-proxy.TestParseLogLevel/info (0.00s)
+PASS internal/auth.TestJWKSCache_decodeBase64URL/valid_base64url_-_2_char_padding (0.00s)
+PASS cmd/ssh-proxy.TestParseLogLevel/INFO (0.00s)
+PASS internal/auth.TestJWKSCache_decodeBase64URL/valid_base64url_-_1_char_padding (0.00s)
+PASS cmd/ssh-proxy.TestParseLogLevel/warn (0.00s)
+PASS internal/auth.TestJWKSCache_decodeBase64URL/valid_base64url_with_URL-safe_chars (0.00s)
+PASS cmd/ssh-proxy.TestParseLogLevel/WARN (0.00s)
+PASS internal/auth.TestJWKSCache_decodeBase64URL/invalid_base64url_-_wrong_length (0.00s)
+PASS cmd/ssh-proxy.TestParseLogLevel/warning (0.00s)
+PASS internal/auth.TestJWKSCache_decodeBase64URL (0.00s)
+PASS cmd/ssh-proxy.TestParseLogLevel/error (0.00s)
+PASS internal/auth.TestHandler_AuthenticateJWT_InvalidToken (0.00s)
+PASS cmd/ssh-proxy.TestParseLogLevel/ERROR (0.00s)
+PASS internal/auth.TestHandler_AuthenticatePublicKey_RejectsWhenVaultNotWired (0.00s)
+PASS cmd/ssh-proxy.TestParseLogLevel/#00 (0.00s)
+PASS internal/auth.TestHandler_AuthenticatePublicKey_InvalidKey (0.00s)
+PASS cmd/ssh-proxy.TestParseLogLevel/verbose (0.00s)
+PASS internal/auth.TestJWTTokenCreation (0.00s)
+PASS cmd/ssh-proxy.TestParseLogLevel/trace (0.00s)
+PASS internal/auth (cached)
+PASS cmd/ssh-proxy.TestParseLogLevel (0.00s)
+PASS cmd/ssh-proxy (cached)
+PASS internal/filter.TestNewFilter/valid_allowlist (0.00s)
+PASS internal/filter.TestNewFilter/valid_denylist (0.00s)
+PASS internal/filter.TestNewFilter/empty_patterns (0.00s)
+PASS internal/filter.TestNewFilter/invalid_mode (0.00s)
+PASS internal/filter.TestNewFilter/invalid_regex (0.00s)
+PASS internal/filter.TestNewFilter (0.00s)
+PASS internal/filter.TestFilter_IsAllowed/allowlist_-_command_allowed (0.00s)
+PASS internal/filter.TestFilter_IsAllowed/allowlist_-_command_denied (0.00s)
+PASS internal/filter.TestFilter_IsAllowed/denylist_-_command_allowed (0.00s)
+PASS internal/filter.TestFilter_IsAllowed/denylist_-_command_denied (0.00s)
+PASS internal/filter.TestFilter_IsAllowed/empty_allowlist_-_denies_all (0.00s)
+PASS internal/filter.TestFilter_IsAllowed/empty_denylist_-_allows_all (0.00s)
+PASS internal/filter.TestFilter_IsAllowed/regex_pattern_matching (0.00s)
+PASS internal/filter.TestFilter_IsAllowed/regex_pattern_not_matching (0.00s)
+PASS internal/filter.TestFilter_IsAllowed (0.00s)
+PASS internal/filter.TestFilter_Check (0.00s)
+PASS internal/filter.TestCommandBlockedError (0.00s)
+PASS internal/filter.TestParseCommand/simple_command (0.00s)
+PASS internal/filter.TestParseCommand/command_with_args (0.00s)
+PASS internal/filter.TestParseCommand/command_with_leading_whitespace (0.00s)
+PASS internal/filter.TestParseCommand/command_with_trailing_whitespace (0.00s)
+PASS internal/filter.TestParseCommand/empty_command (0.00s)
+PASS internal/filter.TestParseCommand/whitespace_only (0.00s)
+PASS internal/filter.TestParseCommand (0.00s)
+PASS internal/filter.TestParseCommandWithArgs/simple_command (0.00s)
+PASS internal/filter.TestParseCommandWithArgs/command_with_args (0.00s)
+PASS internal/filter.TestParseCommandWithArgs/empty_command (0.00s)
+PASS internal/filter.TestParseCommandWithArgs (0.00s)
+PASS internal/filter.TestParser_Parse/simple_command (0.00s)
+PASS internal/filter.TestParser_Parse/command_with_single_quotes (0.00s)
+PASS internal/filter.TestParser_Parse/command_with_double_quotes (0.00s)
+PASS internal/filter.TestParser_Parse/command_with_escaped_space (0.00s)
+PASS internal/filter.TestParser_Parse/command_with_environment_variable (0.00s)
+PASS internal/filter.TestParser_Parse (0.00s)
+PASS internal/filter.TestParser_ExtractCommand/simple_command (0.00s)
+PASS internal/filter.TestParser_ExtractCommand/command_with_env_var (0.00s)
+PASS internal/filter.TestParser_ExtractCommand/only_env_vars (0.00s)
+PASS internal/filter.TestParser_ExtractCommand/empty_tokens (0.00s)
+PASS internal/filter.TestParser_ExtractCommand (0.00s)
+PASS internal/filter.TestParser_HasPipe (0.00s)
+PASS internal/filter.TestParser_HasRedirect (0.00s)
+PASS internal/filter.TestParser_HasBackground (0.00s)
+PASS internal/filter.TestParser_SplitPipeline (0.00s)
+PASS internal/filter.TestIsShellBuiltin (0.00s)
+PASS internal/filter.TestIsDangerousCommand (0.00s)
+PASS internal/filter (cached)
+PASS internal/metrics.TestRecordSessionStart (0.00s)
+PASS internal/metrics.TestRecordSessionEnd (0.00s)
+PASS internal/metrics.TestRecordAuthFailure (0.00s)
+PASS internal/metrics.TestRecordCommandBlock (0.00s)
+PASS internal/metrics.TestRecordSessionTimeout (0.00s)
+PASS internal/metrics.TestRecordBackendConnectionError (0.00s)
+PASS internal/metrics.TestRecordCommand (0.00s)
+PASS internal/metrics.TestRecordSFTPOperation (0.00s)
+PASS internal/metrics.TestMetricsRegistration (0.00s)
+PASS internal/metrics (cached)
+PASS internal/recording.TestNewRecorder (0.00s)
+PASS internal/recording.TestRecorder_WriteOutput (0.00s)
+PASS internal/recording.TestRecorder_WriteInput (0.00s)
+PASS internal/recording.TestRecorder_Close_Idempotent (0.00s)
+PASS internal/recording.TestRecorder_IntegrityDigest (0.00s)
+PASS internal/recording.TestRecorder_SidecarFile (0.00s)
+PASS internal/recording.TestAsciicastWriter (0.00s)
+PASS internal/recording.TestAsciicastReader (0.00s)
+PASS internal/recording.TestLocalStorage (0.00s)
+PASS internal/recording.TestLocalStorage_Cleanup (0.00s)
+PASS internal/recording.TestLocalStorage_PathTraversal (0.00s)
+PASS internal/recording (cached)
+PASS internal/server.TestNew (0.00s)
+PASS internal/session.TestNewManager (0.00s)
+PASS internal/revocation.TestNewHandler (0.00s)
+PASS internal/session.TestManager_ActiveCount (0.00s)
+PASS internal/revocation.TestNewHandler_EmptyURL (0.00s)
+PASS internal/session.TestSessionContext_Serialize (0.00s)
+PASS internal/revocation.TestHandler_StartStop (0.00s)
+PASS internal/revocation.TestHandler_HandleEvent (0.00s)
+PASS internal/session.TestParseSessionContext/valid_context (0.00s)
+PASS internal/revocation.TestHandler_Listen_ContextCancellation (0.00s)
+PASS internal/session.TestParseSessionContext/invalid_format_-_missing_fields (0.00s)
+PASS internal/revocation.TestHandler_Listen_StopChannel (0.00s)
+PASS internal/session.TestParseSessionContext/invalid_format_-_empty_string (0.00s)
+PASS internal/revocation (cached)
+PASS internal/session.TestParseSessionContext (0.00s)
+PASS internal/session.TestSession_Terminate (0.00s)
+PASS internal/session.TestSession_BytesTracking (0.00s)
+PASS internal/session.TestSession_ExecHandler_EndToEnd (0.00s)
+PASS internal/session.TestSession_ExecHandler_FilterDeniesCommand (0.00s)
+PASS internal/session.TestSession_ShellHandler_RecorderWritten (0.06s)
+PASS internal/sftp.TestParsePacket/valid_INIT_packet (0.00s)
+PASS internal/sftp.TestParsePacket/packet_too_short (0.00s)
+PASS internal/sftp.TestParsePacket/packet_length_mismatch (0.00s)
+PASS internal/sftp.TestParsePacket (0.00s)
+PASS internal/sftp.TestParseOperation/OPEN_operation (0.00s)
+PASS internal/sftp.TestParseOperation/OPEN_operation_with_write_flag (0.00s)
+PASS internal/sftp.TestParseOperation/REMOVE_operation (0.00s)
+PASS internal/sftp.TestParseOperation/MKDIR_operation (0.00s)
+PASS internal/sftp.TestParseOperation/RMDIR_operation (0.00s)
+PASS internal/sftp.TestParseOperation/RENAME_operation (0.00s)
+PASS internal/sftp.TestParseOperation/unknown_operation (0.00s)
+PASS internal/sftp.TestParseOperation (0.00s)
+PASS internal/session.TestSession_EnvHandler_RejectsNonWhitelisted (0.00s)
+PASS internal/sftp.TestExtractString/valid_string (0.00s)
+PASS internal/sftp.TestExtractString/data_too_short (0.00s)
+PASS internal/sftp.TestExtractString/string_length_mismatch (0.00s)
+PASS internal/sftp.TestExtractString (0.00s)
+PASS internal/sftp.TestSFTPConstants (0.00s)
+PASS internal/sftp (cached)
+PASS internal/trace.TestTracer (0.00s)
+PASS internal/trace.TestStartSpan (0.00s)
+PASS internal/trace.TestStartSessionSpan (0.00s)
+PASS internal/trace.TestStartAuthSpan (0.00s)
+PASS internal/session (cached)
+EMPTY internal/vault
+PASS internal/trace.TestStartFetchCredentialSpan (0.00s)
+PASS internal/trace.TestStartConnectBackendSpan (0.00s)
+PASS internal/trace.TestStartBridgeChannelsSpan (0.00s)
+PASS internal/trace.TestRecordSessionEnd (0.00s)
+PASS internal/trace.TestRecordError (0.00s)
+PASS internal/trace.TestConstants (0.00s)
+PASS internal/trace.TestSpanAttributes (0.00s)
+PASS internal/trace.TestNestedSpans (0.00s)
+PASS internal/trace.TestSpanWithExporter (0.00s)
+PASS internal/trace (cached)
+PASS internal/server.TestServer_StartStop (0.00s)
+PASS internal/server.TestServer_ActiveSessions (0.00s)
+PASS internal/server.TestServer_HealthHandler (0.00s)
+PASS internal/server.TestServer_LoadOrGenerateHostKey (0.00s)
+PASS internal/server.TestServer_LoadHostKey_GenerationDisabled (0.00s)
+PASS internal/server.TestServer_AcceptLoop_Shutdown (0.00s)
+PASS internal/server.TestChannelDenylist_DirectTCPIP (0.00s)
+PASS internal/server.TestChannelDenylist_HandleChannelRejectsDenied/direct-tcpip (0.00s)
+PASS internal/server.TestChannelDenylist_HandleChannelRejectsDenied/forwarded-tcpip (0.00s)
+PASS internal/server.TestChannelDenylist_HandleChannelRejectsDenied/x11 (0.00s)
+PASS internal/server.TestChannelDenylist_HandleChannelRejectsDenied/direct-streamlocal@openssh.com (0.00s)
+PASS internal/server.TestChannelDenylist_HandleChannelRejectsDenied/auth-agent@openssh.com (0.00s)
+PASS internal/server.TestChannelDenylist_HandleChannelRejectsDenied (0.00s)
+PASS internal/server.TestGlobalRequest_TCPIPForwardRejected/tcpip-forward (0.00s)
+PASS internal/server.TestGlobalRequest_TCPIPForwardRejected/cancel-tcpip-forward (0.00s)
+PASS internal/server.TestGlobalRequest_TCPIPForwardRejected/streamlocal-forward@openssh.com (0.00s)
+PASS internal/server.TestGlobalRequest_TCPIPForwardRejected/cancel-streamlocal-forward@openssh.com (0.00s)
+PASS internal/server.TestGlobalRequest_TCPIPForwardRejected (0.00s)
+PASS internal/server.TestGlobalRequest_KeepaliveNotAudited (0.00s)
+PASS internal/server.TestRateLimit_SemaphoreFull (0.00s)
+PASS internal/server.TestServerVersion (0.00s)
+PASS internal/server.TestMaxAuthTries (0.00s)
+PASS internal/server.TestHostKeyGenerateDefault (0.00s)
+PASS internal/server.TestSelfFlip_ChannelDenylist (0.00s)
+PASS internal/server.TestPasswordCallback_FailIncrementsMetricAndWarns (0.00s)
+PASS internal/server.TestPublicKeyCallback_FailIncrementsMetricAndWarns (0.00s)
+PASS internal/server (cached)
+
+DONE 212 tests in 0.013s
+EMPTY cmd/vault-adapter
+EMPTY cmd/vault-migrate-pg-to-hashicorp
+EMPTY cmd/vault-migrate-sqlite-to-pg
+PASS internal/applejwt.TestGenerate_HappyPath (0.00s)
+PASS internal/applejwt.TestGenerate_BadPEM (0.00s)
+PASS internal/applejwt.TestGenerate_NonECKey (0.18s)
+PASS internal/applejwt.TestGenerate_StrictTTL (0.00s)
+PASS internal/cache.TestCacheHit (0.00s)
+PASS internal/applejwt.TestAudienceConstant (0.00s)
+PASS internal/applejwt (cached)
+PASS internal/changes.TestHandleCredentialRotated (0.00s)
+PASS internal/changes.TestHandleUnknownEventType (0.00s)
+PASS internal/changes.TestHandleMalformedJSON (0.00s)
+PASS internal/changes.TestLagSeconds_NeverReceived (0.00s)
+PASS internal/changes.TestLagSeconds_AfterMessage (0.00s)
+PASS internal/cache.TestCacheMiss (0.00s)
+PASS internal/changes.TestLagSeconds_UpdatedByHandleNotification (0.00s)
+PASS internal/cache.TestCacheExpiry (0.02s)
+PASS internal/changes (cached)
+PASS internal/cache.TestCacheInvalidateByServicePair (0.00s)
+PASS internal/cache.TestCacheMetrics (0.00s)
+PASS internal/cache.TestCacheHitsMissesGetters (0.00s)
+PASS internal/cache.TestCacheConcurrentHitsMisses (0.00s)
+PASS internal/cache.TestCacheMetricsInWriteToOutput (0.00s)
+PASS internal/cache (cached)
+EMPTY internal/config
+PASS internal/crypto.TestSealOpenRoundtrip (0.00s)
+PASS internal/crypto.TestSealProducesUniqueCiphertexts (0.00s)
+PASS internal/crypto.TestOpenTamperedPayloadFails (0.00s)
+PASS internal/crypto.TestOpenTamperedDEKFails (0.00s)
+PASS internal/crypto (cached)
+PASS internal/emailvault.TestEncodeDecodeEmailPassword_HappyPath (0.00s)
+PASS internal/emailvault.TestEncodeEmailPassword_MissingUsername (0.00s)
+PASS internal/emailvault.TestEncodeEmailPassword_MissingPassword (0.00s)
+PASS internal/emailvault.TestEncodeEmailPassword_InvalidIMAPPort (0.00s)
+PASS internal/emailvault.TestEncodeEmailPassword_InvalidSMTPPort (0.00s)
+PASS internal/emailvault.TestDecodeEmailPassword_MalformedJSON (0.00s)
+PASS internal/emailvault.TestDecodeEmailPassword_MissingRequiredFields (0.00s)
+PASS internal/emailvault.TestEncodeDecodeEmailOAuth2_Gmail (0.00s)
+PASS internal/emailvault.TestEncodeDecodeEmailOAuth2_Outlook (0.00s)
+PASS internal/emailvault.TestEncodeEmailOAuth2_InvalidProvider (0.00s)
+PASS internal/emailvault.TestEncodeEmailOAuth2_EmptyRefreshToken (0.00s)
+PASS internal/emailvault.TestEncodeEmailOAuth2_EmptyEmailAddress (0.00s)
+PASS internal/emailvault.TestDecodeEmailOAuth2_MalformedJSON (0.00s)
+PASS internal/emailvault.TestEncodeDecodeEmailAppPassword_HappyPath (0.00s)
+PASS internal/emailvault.TestEncodeEmailAppPassword_MissingAppPassword (0.00s)
+PASS internal/emailvault.TestEncodeEmailAppPassword_InvalidPort (0.00s)
+PASS internal/emailvault.TestDecodeEmailAppPassword_MalformedJSON (0.00s)
+PASS internal/emailvault.TestPortBoundary_Min (0.00s)
+PASS internal/emailvault.TestPortBoundary_Max (0.00s)
+PASS internal/emailvault (cached)
+PASS internal/googleserviceaccount.TestCache_SetAndGet (0.00s)
+PASS internal/kek.TestLoad_MissingSource (0.00s)
+PASS internal/googleserviceaccount.TestCache_MissUnknownKey (0.00s)
+PASS internal/kek.TestLoad_Keyfile (0.00s)
+PASS internal/googleserviceaccount.TestCache_NearExpiryMiss (0.00s)
+PASS internal/kek.TestLoad_Keyfile_WrongLength (0.00s)
+PASS internal/kek.TestLoad_EnvVar_RejectedInProduction (0.00s)
+PASS internal/googleserviceaccount.TestCache_StillValidHit (0.00s)
+PASS internal/kek.TestLoad_EnvVar_AllowedInDev (0.00s)
+PASS internal/googleserviceaccount.TestCache_Invalidate (0.00s)
+PASS internal/kek (cached)
+PASS internal/googleserviceaccount.TestCache_InvalidateDoesNotAffectOtherKeys (0.00s)
+PASS internal/googleserviceaccount.TestGlobalCacheDocComment (0.00s)
+PASS internal/googleserviceaccount.TestParseStoredBlob_HappyPath (0.00s)
+PASS internal/googleserviceaccount.TestParseStoredBlob_MissingScope (0.00s)
+PASS internal/googleserviceaccount.TestParseStoredBlob_MissingJSONKey (0.00s)
+PASS internal/googleserviceaccount.TestParseStoredBlob_InvalidOuterJSON (0.00s)
+PASS internal/googleserviceaccount.TestParseStoredBlob_InvalidInnerJSON (0.00s)
+PASS internal/googleserviceaccount.TestFetchAccessToken_HappyPath (0.16s)
+PASS internal/googleserviceaccount.TestFetchAccessToken_BadPEM (0.00s)
+PASS internal/googleserviceaccount.TestFetchAccessToken_NonRSAKey (0.00s)
+PASS internal/googleserviceaccount.TestFetchAccessToken_TokenEndpoint401 (0.26s)
+PASS internal/googleserviceaccount.TestFetchAccessToken_PKCS1Fallback (0.05s)
+PASS internal/googleserviceaccount (cached)
+PASS internal/server.TestEgressScopeRoundTrip_C_cbe614ee/C-cbe614ee (0.01s)
+PASS internal/server.TestEgressScopeRoundTrip_C_cbe614ee (0.01s)
+PASS internal/server.TestEgressScopeRotationKeepsScope_C_b52d2f54/C-b52d2f54 (0.00s)
+PASS internal/server.TestEgressScopeRotationKeepsScope_C_b52d2f54 (0.00s)
+PASS internal/server.TestEgressScopeFirstPutAndConcurrentPuts_C_43146073/C-43146073/no_rows_error (0.00s)
+EMPTY internal/sshvault
+PASS internal/server.TestEgressScopeFirstPutAndConcurrentPuts_C_43146073/C-43146073/nil_nil (0.00s)
+PASS internal/server.TestEgressScopeFirstPutAndConcurrentPuts_C_43146073/C-43146073/concurrent (0.01s)
+PASS internal/server.TestEgressScopeFirstPutAndConcurrentPuts_C_43146073 (0.01s)
+PASS internal/server.TestEgressScopeUnusableValueRefused_C_48ff464c/C-48ff464c (0.00s)
+PASS internal/server.TestEgressScopeUnusableValueRefused_C_48ff464c (0.00s)
+PASS internal/server.TestEgressScopeFailingLookupFailsPut_C_eac1baf3/C-eac1baf3 (0.00s)
+PASS internal/server.TestEgressScopeFailingLookupFailsPut_C_eac1baf3 (0.00s)
+PASS internal/server.TestEgressScopeEverySchemeResponse_C_a4ac0a47/C-a4ac0a47 (0.09s)
+PASS internal/server.TestEgressScopeEverySchemeResponse_C_a4ac0a47 (0.09s)
+PASS internal/server.TestAdminApiScope_PutAgentSecret_Allowed (0.00s)
+PASS internal/server.TestAdminApiScope_DeleteAgentSecret_Allowed (0.00s)
+PASS internal/server.TestAdminApiScope_GetAgentSecret_Denied (0.00s)
+PASS internal/server.TestAgentSecretsVault_PutAndGet_RoundTrip (0.00s)
+PASS internal/server.TestAgentSecretsVault_Put_EmptyValue (0.00s)
+EMPTY vaulttest
+PASS internal/server.TestAgentSecretsVault_Put_OversizedValue (0.00s)
+PASS internal/store.TestEveryTargetURLFileHandlesEgressScope_C_1971e22f/C-1971e22f (0.00s)
+PASS internal/store.TestEveryTargetURLFileHandlesEgressScope_C_1971e22f (0.00s)
+PASS internal/server.TestAgentSecretsVault_Put_MissingTenantID (0.00s)
+PASS internal/server.TestAgentSecretsVault_Get_NotFound (0.00s)
+PASS internal/store.TestStoreNotFoundIsSqlErrNoRows_C_0704866f/C-0704866f (0.00s)
+PASS internal/store.TestStoreNotFoundIsSqlErrNoRows_C_0704866f (0.00s)
+PASS internal/server.TestAgentSecretsVault_Delete_ExistingRow (0.00s)
+PASS internal/store.TestHashicorpDocEgressScope_C_adac8186/C-adac8186 (0.00s)
+PASS internal/store.TestHashicorpDocEgressScope_C_adac8186 (0.00s)
+PASS internal/server.TestAgentSecretsVault_Delete_IdempotentAbsent (0.00s)
+PASS internal/store.TestHashiCorpDoc_DataPath (0.00s)
+PASS internal/server.TestAgentSecretsVault_ScopeEnforcement_NoScope (0.00s)
+PASS internal/store.TestHashiCorpDoc_IndexPath (0.00s)
+PASS internal/server.TestAgentSecretsVault_ScopeEnforcement_NoToken (0.00s)
+PASS internal/store.TestHashiCorpDoc_VersionDocRoundTrip (0.00s)
+PASS internal/server.TestAgentSecretsVault_Put_Overwrite_FreshDEK (0.00s)
+PASS internal/store.TestHashiCorpDoc_LimitClamp (0.00s)
+PASS internal/store.TestHashiCorpDoc_IndexRoundTrip (0.00s)
+PASS internal/server.TestAgentSecretsVault_TableDriven/small_ASCII (0.00s)
+PASS internal/store.TestPostgresGet_JoinDoesNotCastUUID_Regression/is_current_branch (0.00s)
+PASS internal/server.TestAgentSecretsVault_TableDriven/JSON_payload (0.00s)
+PASS internal/store.TestPostgresGet_JoinDoesNotCastUUID_Regression (0.00s)
+PASS internal/store.TestCredentialRecord_ServiceBaseUrl_DefaultEmpty (0.00s)
+PASS internal/server.TestAgentSecretsVault_TableDriven/SSH_key-like (0.00s)
+PASS internal/store.TestSQLiteGet_ServiceBaseUrl_IsEmpty (0.01s)
+PASS internal/server.TestAgentSecretsVault_TableDriven/64KiB_boundary (0.00s)
+PASS internal/store.TestCredentialRecord_ServiceBaseUrl_SetAndRead (0.00s)
+PASS internal/server.TestAgentSecretsVault_TableDriven (0.00s)
+PASS internal/store.TestPutGet (0.01s)
+PASS internal/store.TestGetCurrentVersion (0.01s)
+PASS internal/server.TestErrAgentSecretNotFound_Exported (0.00s)
+PASS internal/store.TestGetWrongVersion (0.01s)
+PASS internal/server.TestGoogleServiceAccount_HappyPath_CacheMiss (0.03s)
+PASS internal/store.TestPutIncrements (0.01s)
+PASS internal/server.TestGoogleServiceAccount_HappyPath_CacheHit (0.04s)
+PASS internal/store.TestRevoke (0.01s)
+PASS internal/store.TestRevokeCurrentFails (0.00s)
+PASS internal/server.TestGoogleServiceAccount_InvalidEnvelope_BadJSON (0.00s)
+PASS internal/store.TestListVersions (0.01s)
+PASS internal/store.TestValidateSSHPubKey_ED25519 (0.00s)
+PASS internal/server.TestGoogleServiceAccount_InvalidEnvelope_MissingFields (0.00s)
+PASS internal/store.TestValidateSSHPubKey_Deterministic (0.00s)
+PASS internal/server.TestGoogleServiceAccount_TokenEndpoint500 (0.23s)
+PASS internal/store.TestValidateSSHPubKey_Empty (0.00s)
+PASS internal/server.TestGoogleServiceAccount_ZeroizationCheck (0.13s)
+PASS internal/store.TestValidateSSHPubKey_Multiline (0.00s)
+PASS internal/store.TestValidateSSHPubKey_UnknownPrefix (0.00s)
+PASS internal/server.TestSSHVault_GetAgentByFingerprint_HappyPath (0.00s)
+PASS internal/store.TestValidateSSHPubKey_InvalidBase64Body (0.00s)
+PASS internal/server.TestSSHVault_GetAgentByFingerprint_NotFound (0.00s)
+PASS internal/store.TestComputeSSHFingerprint_MatchesSSHPackage (0.00s)
+PASS internal/server.TestSSHVault_GetAgentByFingerprint_MissingToken (0.00s)
+PASS internal/store.TestNewFromEnv_DefaultsToPostgres (0.00s)
+PASS internal/store.TestNewFromEnv_Sqlite (0.00s)
+PASS internal/server.TestSSHVault_GetHostKeyFingerprint_HappyPath (0.00s)
+PASS internal/store.TestNewFromEnv_PostgresMissingDSN (0.00s)
+PASS internal/server.TestSSHVault_GetHostKeyFingerprint_TOFUFirstUse (0.00s)
+PASS internal/store.TestNewFromEnv_UnknownBackend (0.00s)
+PASS internal/server.TestSSHVault_StoreHostKeyFingerprint_HappyPath (0.00s)
+PASS internal/store.TestNewFromEnv_HashicorpMissingRoleID (0.00s)
+PASS internal/server.TestSSHVault_StoreHostKeyFingerprint_MissingArgs (0.00s)
+PASS internal/store.TestNewFromEnv_HashicorpMissingAddr (0.00s)
+PASS internal/store (cached)
+PASS internal/server.TestGRPCListVersions_TwoVersions (0.00s)
+PASS internal/server.TestGRPCListVersions_Empty (0.00s)
+PASS internal/server.TestGRPCListVersions_MissingTenantID (0.00s)
+PASS internal/server.TestGRPCListVersions_PutAndGetUnaffected (0.00s)
+PASS internal/server.TestGRPCPutGetHeaderName (0.00s)
+PASS internal/server.TestGRPCPutGetQueryParam (0.00s)
+PASS internal/server.TestGRPCGetCredential_NullHeaderName (0.00s)
+PASS internal/server.TestGRPCOAuth2PasswordGrant_RoundTrip (0.00s)
+PASS internal/server.TestGRPCOAuth2PasswordGrant_MinimalPayload (0.00s)
+PASS internal/server.TestGRPCScopeEnforcement_GetCredential_RequiresVaultRead (0.00s)
+PASS internal/server.TestGRPCScopeEnforcement_GetCredential_AllowedWithVaultRead (0.00s)
+PASS internal/server.TestGRPCScopeEnforcement_MissingToken (0.00s)
+PASS internal/server.TestGRPCScopeEnforcement_AdminAPIIdentity_PutAndGet (0.00s)
+PASS internal/server.TestGRPCScopeEnforcement_AdminAPIIdentity_PermissionDenied_NoToken (0.00s)
+PASS internal/server.TestGRPCScopeEnforcement_AdminAPIIdentity_WrongScopeIdentity (0.00s)
+PASS internal/server.TestCredentialStorageRoundTrip (0.01s)
+PASS internal/server.TestGRPCAppleJWT_HappyPath (0.00s)
+PASS internal/server.TestGRPCAppleJWT_EmptyP8KeyPEM (0.00s)
+PASS internal/server.TestGRPCValidateServiceIdentity_HappyPath (0.00s)
+PASS internal/server.TestGRPCValidateServiceIdentity_MissingToken (0.00s)
+PASS internal/server.TestGRPCValidateServiceIdentity_WrongToken (0.00s)
+PASS internal/server.TestGRPCAppleJWT_WrongSchemeField (0.00s)
+PASS internal/server.TestRegisterBootIdentitiesFromEnv_TokenFromFile_C_5c46e7e4 (0.00s)
+PASS internal/server.TestRegisterBootIdentitiesFromEnv_UnreadableTokenFile_C_48ed3d61 (0.00s)
+PASS internal/server.TestRegisterBootIdentities_EveryTokenSet_C_bb56de98 (0.00s)
+PASS internal/server.TestRegisterBootIdentities_IDVariableSet_C_d7a0bdd1 (0.00s)
+PASS internal/server.TestRegisterBootIdentities_EmptyTokenNotRegistered_C_03905893 (0.00s)
+PASS internal/server.TestRegisterBootIdentities_LookupErrorRegistersNothing_C_75a979b4 (0.00s)
+PASS internal/server.TestRegisterBootIdentitiesFromEnv_ReadsEnvironment_C_312b2c0e (0.00s)
+PASS internal/server.TestRegisterBootIdentities_ProductionRequiresProxyAndAdmin_C_93d873f6 (0.00s)
+PASS internal/server.TestRegisterBootIdentities_ProductionWithoutOptionalTokens_C_57495bbe (0.00s)
+PASS internal/server.TestRegisterBootIdentities_DevWithoutProxyToken_C_869146df (0.00s)
+PASS internal/server.TestRegisterServiceIdentity_EmptyTokenRefused_C_aed1806a (0.00s)
+PASS internal/server.TestRegisterServiceIdentity_EmptyIDRefused_C_138aad20 (0.00s)
+PASS internal/server.TestValidateServiceIdentity_AllocatesUnderOneMiB_C_ca32998a (0.00s)
+PASS internal/server.TestRegisterServiceIdentity_AllocatesUnderOneMiB_C_526209eb (0.00s)
+PASS internal/server.TestValidateServiceIdentity_RightToken_C_926d2b3e (0.00s)
+PASS internal/server.TestValidateServiceIdentity_OtherTokensRefused_C_208852d8 (0.00s)
+PASS internal/server.TestValidateServiceIdentity_UnknownIdentity_C_985b05b1 (0.00s)
+PASS internal/server.TestRegisterServiceIdentity_ScopesAreCopied_C_69da84c9 (0.00s)
+PASS internal/server.TestBootIdentities_LeastPrivilegeScopes_C_5ecd45eb (0.00s)
+PASS internal/server.TestProxyIdentity_CannotPutCredential_AdminCan_C_b2d83dba (0.00s)
+PASS internal/server.TestSSHProxyIdentity_StoresHostKeyButCannotPutCredential_C_35dca710 (0.00s)
+PASS internal/server.TestScopeInterceptor_NoIdentityRefusedOnEveryListedMethod_C_c547eb9c (0.00s)
+PASS internal/server.TestScopeInterceptor_WrongTokenRefusedOnEveryListedMethod_C_e4e95bdb (0.00s)
+PASS internal/server.TestScopeInterceptor_UnlistedMethodRefused_C_377bc9e7 (0.00s)
+PASS internal/server.TestMethodTable_NotWrittenByRegistration_C_56f4739c (0.00s)
+PASS internal/server.TestScopeInterceptor_HealthMethodsNeedNoIdentity_C_ac51d472_C_377bc9e7 (0.00s)
+PASS internal/server.TestListVersions_RequiresIdentity_C_2d4f1ec1 (0.00s)
+PASS internal/server.TestValidateServiceIdentity_RequiresIdentityButNoScope_C_08b38088 (0.00s)
+PASS internal/server.TestMethodTable_ScopePerMethod_C_8c1bdc49 (0.00s)
+PASS internal/server.TestScopeInterceptor_ReadOnlyIdentityCannotWrite_C_78d436a5 (0.00s)
+PASS internal/server.TestScopeInterceptor_FullIdentityServedEverywhere_C_70816534 (0.00s)
+PASS internal/server.TestMethodTable_CoversEveryServedMethod_C_8bf69f2c (0.00s)
+PASS internal/server.TestBuiltServer_OnlyHealthWatchStreams_C_6484c16c (0.00s)
+PASS internal/server.TestPutAndGetCredential (0.00s)
+PASS internal/server.TestPutCredential_Rotation (0.00s)
+PASS internal/server.TestGetCredential_WrongVersion_NotFound (0.00s)
+PASS internal/server.TestRevokeCredential (0.00s)
+PASS internal/server.TestRevokeCredential_Current_Fails (0.00s)
+PASS internal/server.TestListVersions (0.00s)
+PASS internal/server.TestListVersions_Pagination (0.00s)
+PASS internal/server.TestValidateServiceIdentity_ValidToken (0.00s)
+PASS internal/server.TestValidateServiceIdentity_InvalidToken (0.00s)
+PASS internal/server.TestValidateServiceIdentity_UnknownIdentity (0.00s)
+PASS internal/server.TestPutCredential_MissingTenantID (0.00s)
+PASS internal/server.TestPutCredential_EmptyPlaintext (0.00s)
+PASS internal/server.TestGetCredential_MissingServiceID (0.00s)
+PASS internal/server.TestRevokeCredential_ZeroVersion (0.00s)
+PASS internal/server.TestNewCredentialID_Format (0.00s)
+PASS internal/server.TestGetCredential_TenantIsolation (0.00s)
+PASS internal/server.TestRotateCredential_IncrementsVersion (0.00s)
+PASS internal/server.TestRotateCredential_OldVersionStillReadable (0.00s)
+PASS internal/server.TestRotateCredential_NewVersionIsCurrent (0.00s)
+PASS internal/server.TestRotateCredential_AtomicNoGap (0.00s)
+PASS internal/server.TestSQLDriverAvailable (0.00s)
+PASS internal/server (cached)
+
+DONE 222 tests in 0.015s
+[WARN] The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.onlyBuiltDependencies", "pnpm.overrides". See https://pnpm.io/settings for the new home of each setting.
+
+ RUN  v5.1.0 /home/runner/.cache/l4/worktrees/mintkey-3bb372dab2/openspec/agent-service-tools/apps/admin-ui
+
+ ✓ tests/unit/budget-consumers-filter.property.test.ts (5 tests) 101ms
+ ✓ tests/test_budget_consumers_bff.test.ts (9 tests) 129ms
+ ✓ tests/test_budget_bff.test.ts (15 tests) 163ms
+ ✓ tests/test_logout_router.test.ts (4 tests) 75ms
+ ✓ tests/unit/budget-bff-proxy.property.test.ts (5 tests) 104ms
+stderr | tests/test_logout_session.test.ts > createLogoutHandler — C-a4f02538 the session store fails to destroy > C-a4f02538: still clears the three cookies and redirects when destroy reports an error
+logout: failed to destroy the AdminJS session Error: destroy failed
+    at FailingDestroyStore.destroy (/home/runner/.cache/l4/worktrees/mintkey-3bb372dab2/openspec/agent-service-tools/apps/admin-ui/tests/test_logout_session.test.ts:191:18)
+    at Session.destroy (/home/runner/.cache/l4/worktrees/mintkey-3bb372dab2/openspec/agent-service-tools/apps/admin-ui/node_modules/.pnpm/express-session@1.19.0_supports-color@5.5.0/node_modules/express-session/session/session.js:111:25)
+    at /home/runner/.cache/l4/worktrees/mintkey-3bb372dab2/openspec/agent-service-tools/apps/admin-ui/src/routes/logout.ts:89:13
+    at new Promise (<anonymous>)
+    at destroySession (/home/runner/.cache/l4/worktrees/mintkey-3bb372dab2/openspec/agent-service-tools/apps/admin-ui/src/routes/logout.ts:84:10)
+    at logoutHandler (/home/runner/.cache/l4/worktrees/mintkey-3bb372dab2/openspec/agent-service-tools/apps/admin-ui/src/routes/logout.ts:189:13)
+
+ ✓ tests/test_logout_session.test.ts (6 tests) 104ms
+ ✓ tests/unit/budget-consumers-bff.property.test.ts (2 tests) 54ms
+ ✓ tests/unit/budget-bff-url.property.test.ts (4 tests) 53ms
+ ✓ tests/test_login.test.ts (10 tests) 41ms
+ ✓ tests/unit/budget-validate.property.test.ts (3 tests) 53ms
+ ✓ tests/test_logout_guard.test.ts (13 tests) 18ms
+ ✓ tests/test_api_keys.test.ts (11 tests) 11ms
+ ✓ tests/test_form_record.test.ts (12 tests) 26ms
+ ✓ tests/test_auth_scheme.test.ts (34 tests) 26ms
+ ✓ tests/unit/budget-format.property.test.ts (4 tests) 39ms
+ ✓ tests/test_signed_request.test.ts (5 tests) 29ms
+ ✓ tests/test_agent_secret_grants.test.ts (19 tests) 21ms
+ ✓ tests/test_agent_secrets_update_delete.test.ts (24 tests) 19ms
+ ✓ tests/test_resources.test.ts (20 tests) 11ms
+ ✓ tests/test_agent_secrets_resource.test.ts (26 tests) 35ms
+stderr | tests/test_security_config.test.ts > getAdminPassword — KEK set but decryption fails (wrong key) > emits console.error and returns '' when ciphertext was encrypted with a different key
+admin-ui: bootstrap password decrypt failed: Fernet HMAC verification failed — wrong KEK or tampered ciphertext
+
+stderr | tests/test_security_config.test.ts > getAdminPassword — KEK set but decryption fails (wrong key) > console.error message mentions 'decrypt' or 'HMAC'
+admin-ui: bootstrap password decrypt failed: Fernet HMAC verification failed — wrong KEK or tampered ciphertext
+
+stderr | tests/test_security_config.test.ts > getAdminPassword — KEK set but decryption fails (wrong key) > does NOT fall back to ADMIN_PASSWORD when KEK is set and decrypt fails
+admin-ui: bootstrap password decrypt failed: Fernet HMAC verification failed — wrong KEK or tampered ciphertext
+
+ ✓ tests/test_security_config.test.ts (8 tests) 14ms
+ ✓ tests/unit/budget-validate.test.ts (16 tests) 20ms
+ ✓ tests/test_email_service_provider_prefill.test.ts (29 tests) 14ms
+ ✓ tests/test_agent_created_notice.test.ts (21 tests) 12ms
+ ✓ tests/test_dashboard.test.ts (9 tests) 14ms
+ ✓ tests/unit/components/intros.test.ts (16 tests) 11ms
+ ✓ tests/test_email_services_resource.test.ts (11 tests) 14ms
+ ✓ tests/test_permissions.test.ts (14 tests) 15ms
+ ✓ tests/test_agents.test.ts (19 tests) 36ms
+ ✓ tests/test_service_template_prefill.test.ts (31 tests) 16ms
+ ✓ tests/unit/budget-consumers-utils.test.ts (16 tests) 13ms
+ ✓ tests/unit/lib/rest-resource.test.ts (26 tests) 24ms
+ ✓ tests/test_service_template_bugs.test.ts (15 tests) 19ms
+ ✓ tests/unit/budget-format.test.ts (11 tests) 18ms
+ ✓ tests/test_api_keys_ui.test.ts (11 tests) 13ms
+ ✓ tests/test_set_credential_cta.test.ts (20 tests) 12ms
+ ✓ tests/test_oauth2_providers_resource.test.ts (11 tests) 37ms
+ ✓ tests/test_template_prefill_ee_fix.test.ts (13 tests) 7ms
+ ✓ tests/test_tenants.test.ts (15 tests) 15ms
+ ✓ tests/test_credential_payload_contract.test.ts (16 tests) 19ms
+ ✓ tests/test_credential_show_panel.test.ts (19 tests) 12ms
+ ✓ tests/test_p0_boot.test.ts (12 tests) 12ms
+ ✓ tests/test_operators.test.ts (6 tests) 15ms
+ ✓ tests/test_index_security_config.test.ts (11 tests) 7ms
+ ✓ tests/test_ssh_test_panel.test.ts (8 tests) 9ms
+ ✓ tests/test_oauth2_bff_route.test.ts (13 tests) 10ms
+ ✓ tests/test_audit.test.ts (10 tests) 11ms
+ ✓ tests/test_email_service_template_picker.test.ts (11 tests) 9ms
+ ✓ tests/test_credential_hint_display.test.ts (5 tests) 7ms
+ ✓ tests/test_platform_admin.test.ts (7 tests) 8ms
+ ✓ tests/test_copyable_value.test.ts (14 tests) 10ms
+ ✓ tests/test_descriptive_show_property.test.ts (6 tests) 7ms
+ ✓ tests/test_credential_error_display.test.ts (11 tests) 11ms
+ ✓ tests/test_logout.test.ts (2 tests) 13ms
+ ✓ tests/test_services_payload.test.ts (8 tests) 13ms
+ ✓ tests/test_confirm_action.test.ts (9 tests) 9ms
+ ✓ tests/test_logout_wiring.test.ts (2 tests) 6ms
+ ✓ tests/test_email_permission_grants_pickers.test.ts (8 tests) 9ms
+ ✓ tests/test_test_connection.test.ts (6 tests) 8ms
+ ✓ tests/test_credential_clarity.test.ts (8 tests) 6ms
+
+ Test Files  60 passed (60)
+      Tests  735 passed (735)
+   Start at  01:03:49
+   Duration  20.43s (import 94%, tests 3%, worker 2%, transform 1%)
+
+    Isolate  60 workers spawned · ~155ms startup each (spawn + environment, per file)
+             at least ~2.94s faster with isolate: false — reuses workers across files instead of one per file
+
+JUNIT report written to /home/runner/.cache/l4/worktrees/mintkey-3bb372dab2/openspec/agent-service-tools/.l4-out/junit-admin-ui.xml

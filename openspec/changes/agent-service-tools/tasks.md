@@ -16,7 +16,7 @@ names that must be absent), not equality with a fixed set.
 
 ## 2. The forwarding client and the tools
 
-- [ ] 2.1 Tests first, new file `apps/mcp-server/tests/test_service_publishing_tools.py`, covering the four scenarios of "The
+- [x] 2.1 Tests first, new file `apps/mcp-server/tests/test_service_publishing_tools.py`, covering the four scenarios of "The
   publisher tools reach admin-api with the caller's key" (JSON-RPC through `create_app()` and `httpx.ASGITransport` as
   `test_tools_list_trim.py` does; REST by the same client with `Authorization: Bearer mk_agent_x`, and once with only `X-API-Key: mk_agent_x`; the scenario
   "the key forms and a detail that never echoes a value" captures log records with `caplog`). Then add

@@ -59,4 +59,11 @@ class AdminApiClient:
         api_key: str,
         json: dict[str, Any] | None = None,
     ) -> httpx.Response:
-        raise NotImplementedError
+        """Send an agent-authenticated request to admin-api (10 s timeout)."""
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            return await client.request(
+                method,
+                f"{self._base_url}{path}",
+                headers={"Authorization": f"Bearer {api_key}"},
+                json=json,
+            )
