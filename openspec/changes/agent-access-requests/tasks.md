@@ -55,7 +55,7 @@ MCP tests patch `validate_agent_key` in `mcp_server.main` and `mcp_server.tools.
 
 ## 4. The routes
 
-- [ ] 4.1 Tests first, new file `tests/unit/admin_api/test_agent_access_requests_routes.py`, covering the six scenarios of
+- [x] 4.1 Tests first, new file `tests/unit/admin_api/test_agent_access_requests_routes.py`, covering the six scenarios of
   "The agent request routes" other than the route table (a consumer principal for the first, a publisher for the others; the
   consumer scenario patches `admin_api.auth.agent_principal.AsyncSessionLocal` and `audit_emit` as
   `test_agent_role_refusal.py` in that directory does). Red creates `apps/admin-api/src/admin_api/api/agent_access_requests.py`
