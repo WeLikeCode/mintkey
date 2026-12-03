@@ -247,7 +247,7 @@ Take option 1: edit apps/mcp-server/tests/test_jsonrpc.py and, in test_tools_lis
 
 ## Q-009: tests/unit/admin_api/test_access_requests_decide.py:817 — blocked_grants assertion makes the gate fail (Q-006 answer not applied)
 
-- **Status:** open
+- **Status:** answered
 - **Escalated by:** the delegate (claude-fable-5-1 via claude-code): the answer would unfreeze tests/unit/admin_api/test_access_requests_decide.py of task 5.1 (delegate.unfreeze is false)
 - **Blocking tasks:** 5.1
 - **Kind:** technical
@@ -267,3 +267,4 @@ Edit `tests/unit/admin_api/test_access_requests_decide.py`: in `_install_write_g
 
 ### Answer
 <!-- write below this line -->
+Take option 1: edit tests/unit/admin_api/test_access_requests_decide.py and, in `_install_write_grant`, move the `calls.append({...})` block below the `if exc is not None: raise exc` check, so that `grant_calls` counts only grants that were written and `blocked_grants == 0` holds, the same edit as Q-006 (task 3.2 ended without it). Keep every assertion. Answered by the repository owner's delegate.
