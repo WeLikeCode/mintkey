@@ -63,7 +63,7 @@ MCP tests patch `validate_agent_key` in `mcp_server.main` and `mcp_server.tools.
   `ttl_seconds` of a decision typed `object` and passed to `check_decision_ttl`; query parameters checked by hand) and in `apps/admin-api/src/admin_api/api/agent.py`
   `router.include_router(agent_access_requests.router)`.
 
-- [ ] 4.2 Tests first, new file `tests/unit/admin_api/test_access_requests_operator_routes.py`, covering the three scenarios of
+- [x] 4.2 Tests first, new file `tests/unit/admin_api/test_access_requests_operator_routes.py`, covering the three scenarios of
   "The operator request routes" other than the registration one (the no-session scenario builds the router without the
   `require_tenant_session` override and with its real 401). Red creates `apps/admin-api/src/admin_api/api/access_requests.py`
   with the `router` and no routes. Then add the four routes.
