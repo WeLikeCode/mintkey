@@ -92,6 +92,7 @@ Both scenarios hold; they do not conflict. Each checks different definitions in 
 ## Q-004: tests/architecture/test_rls_coverage.py: the red test requires changing this frozen test file
 
 - **Status:** open
+- **Escalated by:** the delegate (claude-fable-5-1 via claude-code): the answer would unfreeze tests/architecture/test_rls_coverage.py of task 1.1 (delegate.unfreeze is false)
 - **Blocking tasks:** 1.1
 - **Kind:** technical
 - **Asked:** 2026-12-03T10:29Z by deepseek, run r-20261203T0951Z-e5c5, task 1.1
