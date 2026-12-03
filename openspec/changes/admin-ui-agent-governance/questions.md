@@ -12,7 +12,7 @@ Do not change question IDs. Commit and push to the l4/… branch to resume the r
 | ID | Status | Blocking | Kind | Question |
 |----|--------|----------|------|----------|
 | Q-001 | answered | 1.1, 1.2, 2.1, 3.1, 4.1, 5.1, 6.1, 7.1 | ambiguous | Should the operator's grant form accept an expiry? Recommendation: yes, in a follow-up, now that th… |
-| Q-002 | open | 1.1, 1.2, 2.1, 3.1, 4.1, 5.1, 6.1, 7.1 | ambiguous | Should the transfer form offer a list of active publishers? Recommendation: yes, with the role filt… |
+| Q-002 | answered | 1.1, 1.2, 2.1, 3.1, 4.1, 5.1, 6.1, 7.1 | ambiguous | Should the transfer form offer a list of active publishers? Recommendation: yes, with the role filt… |
 <!-- l4:index:end -->
 
 ---
@@ -38,7 +38,8 @@ No, not in this change. The proposal lists an expiry on the operator's grant for
 
 ## Q-002: Should the transfer form offer a list of active publishers? Recommendation: yes, with the role filt…
 
-- **Status:** open
+- **Status:** answered
+- **Answered by:** the delegate (claude-fable-5-1 via claude-code)
 - **Blocking tasks:** 1.1, 1.2, 2.1, 3.1, 4.1, 5.1, 6.1, 7.1
 - **Kind:** ambiguous
 - **Asked:** intake (open questions in design.md)
@@ -51,3 +52,4 @@ Open-question-hash: d8cf5f858ec8de4f
 
 ### Answer
 <!-- write below this line -->
+No, not in this change. The proposal lists a picker for the new owner under Out of scope (the form takes an id), and design decision D7 says the new owner is typed: the transfer form takes an agent id, empty or operators makes the service operator-owned, admin-api checks that the target is an active publisher, and the form shows the refusal reason in words through governanceErrorMessage. The spec accordingly gives transferOwnership a PayloadActionForm with custom.fields of exactly one text field to_agent_id, and PayloadActionForm renders one text input per field. Do not add a list, dropdown or lookup of active publishers, and do not add a read of the agents list to the transfer action. A picker built on the agents list's role filter is a separate follow-up change, as the design's open question recommends.
