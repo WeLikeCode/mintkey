@@ -31,6 +31,6 @@ names that must be absent), not equality with a fixed set.
 
 ## 3. The contract
 
-- [ ] 3.1 Tests first, new file `apps/mcp-server/tests/test_service_tools_contract.py` (`yaml.safe_load` of
+- [x] 3.1 Tests first, new file `apps/mcp-server/tests/test_service_tools_contract.py` (`yaml.safe_load` of
   `docs/architecture/contracts/mcp/tools.yaml`; the `TOOLS` list imported from `mcp_server.tools.jsonrpc`), covering the
   scenario of "The contract lists the four tools"; it fails before the change. Then add the four entries to the file.
