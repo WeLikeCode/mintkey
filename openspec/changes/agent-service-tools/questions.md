@@ -18,7 +18,7 @@ Do not change question IDs. Commit and push to the l4/… branch to resume the r
 
 ## Q-001: apps/mcp-server/tests/test_service_publishing_tools.py:570 (also 496, 502, 530, 538, 546): REST POST calls send no agent key yet expect forwarding
 
-- **Status:** open
+- **Status:** answered
 - **Escalated by:** the delegate (claude-fable-5-1 via claude-code): the answer would unfreeze apps/mcp-server/tests/test_service_publishing_tools.py of task 2.1 (delegate.unfreeze is false)
 - **Blocking tasks:** 2.1
 - **Kind:** technical
@@ -37,3 +37,4 @@ Edit `apps/mcp-server/tests/test_service_publishing_tools.py`: add `headers={"Au
 
 ### Answer
 <!-- write below this line -->
+Take option 1: edit apps/mcp-server/tests/test_service_publishing_tools.py so that the six `_send(...)` POST calls to /v1/tools/service_update and /v1/tools/service_set_credential (lines 496, 502, 530, 538, 546 and 570) pass `headers={"Authorization": f"Bearer {_AGENT_KEY}"}`. As written they send no agent key, while the spec answers 401 mintkey:auth_required for a REST tool request without one and the tests expect 200 or 422 and assert that the key was forwarded. Change only those calls; keep every assertion. Answered by the repository owner's delegate.
