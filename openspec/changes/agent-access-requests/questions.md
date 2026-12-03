@@ -91,7 +91,7 @@ Both scenarios hold; they do not conflict. Each checks different definitions in 
 
 ## Q-004: tests/architecture/test_rls_coverage.py: the red test requires changing this frozen test file
 
-- **Status:** open
+- **Status:** answered
 - **Escalated by:** the delegate (claude-fable-5-1 via claude-code): the answer would unfreeze tests/architecture/test_rls_coverage.py of task 1.1 (delegate.unfreeze is false)
 - **Blocking tasks:** 1.1
 - **Kind:** technical
@@ -118,3 +118,4 @@ Edit `tests/architecture/test_rls_coverage.py`: add `"service_access_requests",`
 
 ### Answer
 <!-- write below this line -->
+Take option 1: edit tests/architecture/test_rls_coverage.py and add "service_access_requests" to the TENANT_SCOPED set, after "budget_counters", as task 1.1 says (only the set changes). The new table is tenant-scoped, so the RLS coverage test must list it. Answered by the repository owner's delegate.
