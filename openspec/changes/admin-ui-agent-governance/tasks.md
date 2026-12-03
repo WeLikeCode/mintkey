@@ -39,7 +39,7 @@ response, context)` with `context.currentAdmin` `{operatorId: "op_123", tenantId
 
 ## 3. The Agents resource
 
-- [ ] 3.1 Tests first, new file `apps/admin-ui/tests/test_agents_governance.test.ts`, covering the scenario of "Agents show and
+- [x] 3.1 Tests first, new file `apps/admin-ui/tests/test_agents_governance.test.ts`, covering the scenario of "Agents show and
   filter the role", the two of "An operator changes an agent's role" and the one of "The agent page shows ownership, grants and
   requests". Then edit `apps/admin-ui/src/resources/agents.ts`: the `role` and `_governance` properties and lists, `"role"`
   in `filterKeys`, the actions `makePublisher`, `makeConsumer` and `governanceSummary`.
