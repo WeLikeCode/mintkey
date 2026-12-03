@@ -9,6 +9,8 @@ from uuid import UUID
 from fastapi.responses import JSONResponse
 from mintkey_models.audit import audit_emit
 from mintkey_models.roles import normalize_role
+from mintkey_models.tenant_ctx import set_tenant_context
+from mcp_server.utils.wire_ids import db_uuid_to_wire, wire_to_db_uuid
 from sqlalchemy.ext.asyncio import AsyncSession
 
 logger = logging.getLogger(__name__)
@@ -72,6 +74,25 @@ def _tenant_uuid(agent_ctx: dict[str, Any]) -> UUID:
     return UUID(int=0)
 
 
+def _agent_uuid(agent_ctx: dict[str, Any]) -> UUID | None:
+    """Return the caller's agent id as a UUID, accepting raw UUIDs or wire ids."""
+    raw = agent_ctx.get("agent_id")
+    if isinstance(raw, UUID):
+        return raw
+    if raw is None:
+        return None
+    text = str(raw)
+    if text.startswith("agent_"):
+        try:
+            text = wire_to_db_uuid(text, "agent")
+        except ValueError:
+            return None
+    try:
+        return UUID(text)
+    except (TypeError, ValueError):
+        return None
+
+
 async def enforce_tool_role(
     session: AsyncSession,
     agent_ctx: dict[str, Any],
@@ -82,20 +103,28 @@ async def enforce_tool_role(
     if tool_allowed(role, tool_name):
         return None
 
+    tenant_id = _tenant_uuid(agent_ctx)
+    agent_id = _agent_uuid(agent_ctx)
+    agent_wire_id = (
+        db_uuid_to_wire(agent_id, "agent")
+        if agent_id is not None
+        else agent_ctx.get("agent_id")
+    )
     payload = {
-        "agent_id": agent_ctx.get("agent_id"),
+        "agent_id": agent_wire_id,
         "role": role,
         "operation": tool_name,
     }
     try:
+        await set_tenant_context(session, tenant_id)
         await audit_emit(
             session=session,
-            tenant_id=_tenant_uuid(agent_ctx),
+            tenant_id=tenant_id,
             event_type="agent.operation.denied",
-            actor_id=None,
+            actor_id=agent_id,
             actor_type="agent",
-            target_id=None,
-            target_type=None,
+            target_id=agent_id,
+            target_type="agent",
             payload=payload,
         )
     except Exception:
