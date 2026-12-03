@@ -431,3 +431,8 @@ async def get_access_request(
 ) -> dict[str, Any]:
     """Return one request of the tenant or raise the not-found error."""
     raise NotImplementedError
+
+
+def check_decision_ttl(value: object) -> int | None:
+    """Check a decision's ``ttl_seconds``; None means "no approved TTL"."""
+    raise NotImplementedError
