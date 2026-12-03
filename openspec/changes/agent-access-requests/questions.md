@@ -18,6 +18,7 @@ Do not change question IDs. Commit and push to the l4/… branch to resume the r
 | Q-005 | answered | 1.1 | technical | tests/unit/admin_api/test_access_requests_migration.py:510 needs tests/architecture/test_rls_coverage.py unfrozen to add "service_access_requests" |
 | Q-006 | answered | 3.2 | technical | tests/unit/admin_api/test_access_requests_decide.py:817 — blocked_grants can never reach 0 |
 | Q-007 | answered | 4.3 | technical | tests/unit/admin_api/test_access_requests_isolation.py:266 — the snapshot fixture lacks the access_requests entry task 4.3 authorises adding |
+| Q-008 | open | 5.1 | technical | apps/mcp-server/tests/test_jsonrpc.py:329 — test_tools_list_tool_names asserts a consumer has exactly the old ten tools |
 <!-- l4:index:end -->
 
 ---
@@ -214,3 +215,27 @@ Edit `tests/acceptance/openapi_snapshot.json`: add `"access_requests": "/v1/tena
 ### Answer
 <!-- write below this line -->
 Take option 1: edit tests/acceptance/openapi_snapshot.json and add the one entry "access_requests": "/v1/tenants/{tenant_id}/access-requests" before "agent", changing no other line, as task 4.3 and design D7 say. Answered by the repository owner's delegate.
+
+---
+
+## Q-008: apps/mcp-server/tests/test_jsonrpc.py:329 — test_tools_list_tool_names asserts a consumer has exactly the old ten tools
+
+- **Status:** open
+- **Blocking tasks:** 5.1
+- **Kind:** technical
+- **Asked:** 2026-12-03T19:39Z by deepseek, run r-20261203T1843Z-4fc0, task 5.1
+
+### Context
+Scenario C-e864c534 (apps/mcp-server/tests/test_access_request_tools.py::test_C_e864c534_tools_list_equals_the_registry) requires a consumer tools/list to return 13 names: the ten base tools plus mintkey_request_access, mintkey_list_my_access_requests and mintkey_cancel_access_request, equal to roles.CONSUMER_TOOLS. The task text also says a context without a role is a consumer. apps/mcp-server/tests/test_jsonrpc.py::test_tools_list_tool_names (line 329) uses _FAKE_CTX, which has no role, yet asserts `names == expected` where `expected` is only the old ten tool names. Once TOOLS gains the three access-request tools, this pre-existing test fails while the red scenario passes; the two assertions have the same WHEN (a consumer calls tools/list) and different THEN. Both files are frozen in this GREEN step (the red-step ledger note also flags that this test would need updating or an explicit exemption). No workaround in src/ can satisfy both, because the role default is mandated to be consumer.
+
+Harness note: the red tests and test-support files of this task are frozen. To let the next green change `apps/mcp-server/tests/test_access_request_tools.py`, `apps/mcp-server/tests/test_jsonrpc.py`, set **Status** to `accepted` or `answered` to take option 1, which names the file, or write an answer that names its path or run `l4 questions accept Q-NNN --unit agent-access-requests`, then commit and push. An ignore file is never unfrozen by an answer, whatever it says. An answer that does not name the file leaves it frozen, and an answer edited after a run has used it counts as an override and unfreezes nothing.
+
+### Options
+1. Edit `apps/mcp-server/tests/test_jsonrpc.py`: in `test_tools_list_tool_names`, add `mintkey_request_access`, `mintkey_list_my_access_requests` and `mintkey_cancel_access_request` to the `expected` set so it asserts the 13 consumer names.
+2. Exempt `apps/mcp-server/tests/test_jsonrpc.py::test_tools_list_tool_names` from this task's gate as superseded by C-e864c534.
+
+### Clarifier suggestion
+Edit `apps/mcp-server/tests/test_jsonrpc.py`: in `test_tools_list_tool_names`, add `mintkey_request_access`, `mintkey_list_my_access_requests` and `mintkey_cancel_access_request` to the `expected` set so it asserts the 13 consumer names.
+
+### Answer
+<!-- write below this line -->
