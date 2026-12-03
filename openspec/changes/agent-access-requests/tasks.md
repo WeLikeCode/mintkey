@@ -20,7 +20,7 @@ MCP tests patch `validate_agent_key` in `mcp_server.main` and `mcp_server.tools.
 
 ## 1. The schema
 
-- [ ] 1.1 Tests first, new file `tests/unit/admin_api/test_access_requests_migration.py` (paths from
+- [x] 1.1 Tests first, new file `tests/unit/admin_api/test_access_requests_migration.py` (paths from
   `Path(__file__).resolve().parents[3]`, `yaml.safe_load`, `from mintkey_models import db`), covering the two scenarios of
   "The schema stores access requests"; it fails before the change. Then create
   `apps/admin-api/db/changelog/032-service-access-requests.yaml` (changesets `032-service-access-requests`,
@@ -31,13 +31,13 @@ MCP tests patch `validate_agent_key` in `mcp_server.main` and `mcp_server.tools.
 
 ## 2. The audit contract
 
-- [ ] 2.1 Tests first, new file `tests/unit/admin_api/test_audit_schema_access_requests.py` (loads
+- [x] 2.1 Tests first, new file `tests/unit/admin_api/test_audit_schema_access_requests.py` (loads
   `docs/architecture/contracts/events/audit-event.schema.json`), covering the scenario "the contract lists them"; it fails
   before the change. Then edit the schema file. The admin UI's audit filter list is `admin-ui-agent-governance`'s.
 
 ## 3. The rules
 
-- [ ] 3.1 Tests first, new file `tests/unit/admin_api/test_access_requests_create.py`, covering the first scenario of "Pending
+- [x] 3.1 Tests first, new file `tests/unit/admin_api/test_access_requests_create.py`, covering the first scenario of "Pending
   requests end after 72 hours" and the four of "An agent asks for access to a service". Red stubs
   `apps/admin-api/src/admin_api/services/access_requests.py` with every name of the spec (`PENDING_WINDOW_SECONDS`,
   `AccessRequestError`, `access_request_view`, `approved_ttl_seconds`, `expire_pending_requests`, `create_access_request`,
@@ -45,7 +45,7 @@ MCP tests patch `validate_agent_key` in `mcp_server.main` and `mcp_server.tools.
   the view, the error class and `create_access_request`; the request id is `uuid.uuid4()`, its wire form
   `db_uuid_to_wire(id, "areq")`.
 
-- [ ] 3.2 Tests first, new file `tests/unit/admin_api/test_access_requests_decide.py`, covering the two scenarios of "A requester
+- [x] 3.2 Tests first, new file `tests/unit/admin_api/test_access_requests_decide.py`, covering the two scenarios of "A requester
   cancels its own pending request", the eight scenarios of "The owner or an operator decides a request" (with
   `monkeypatch.setenv` and `delenv` for `MINTKEY_AGENT_GRANT_MAX_TTL`; the sweep scenario makes the fake `UPDATE` return the
   request), the two scenarios of "Requests are listed by their audience" and the second scenario of "Pending requests end after 72
@@ -55,7 +55,7 @@ MCP tests patch `validate_agent_key` in `mcp_server.main` and `mcp_server.tools.
 
 ## 4. The routes
 
-- [ ] 4.1 Tests first, new file `tests/unit/admin_api/test_agent_access_requests_routes.py`, covering the six scenarios of
+- [x] 4.1 Tests first, new file `tests/unit/admin_api/test_agent_access_requests_routes.py`, covering the six scenarios of
   "The agent request routes" other than the route table (a consumer principal for the first, a publisher for the others; the
   consumer scenario patches `admin_api.auth.agent_principal.AsyncSessionLocal` and `audit_emit` as
   `test_agent_role_refusal.py` in that directory does). Red creates `apps/admin-api/src/admin_api/api/agent_access_requests.py`
@@ -63,12 +63,12 @@ MCP tests patch `validate_agent_key` in `mcp_server.main` and `mcp_server.tools.
   `ttl_seconds` of a decision typed `object` and passed to `check_decision_ttl`; query parameters checked by hand) and in `apps/admin-api/src/admin_api/api/agent.py`
   `router.include_router(agent_access_requests.router)`.
 
-- [ ] 4.2 Tests first, new file `tests/unit/admin_api/test_access_requests_operator_routes.py`, covering the three scenarios of
+- [x] 4.2 Tests first, new file `tests/unit/admin_api/test_access_requests_operator_routes.py`, covering the three scenarios of
   "The operator request routes" other than the registration one (the no-session scenario builds the router without the
   `require_tenant_session` override and with its real 401). Red creates `apps/admin-api/src/admin_api/api/access_requests.py`
   with the `router` and no routes. Then add the four routes.
 
-- [ ] 4.3 Tests first, new file `tests/unit/admin_api/test_access_requests_isolation.py` (builds `create_app()` with
+- [x] 4.3 Tests first, new file `tests/unit/admin_api/test_access_requests_isolation.py` (builds `create_app()` with
   `MINTKEY_AUDIT_HMAC_KEY` and `MINTKEY_VAULT_BACKEND=sqlite` set as `tests/unit/admin_api/test_agent_routes_isolation.py`
   does, walks the routes and their dependency trees, reads `apps/admin-api/src/admin_api/main.py` as text and
   `tests/acceptance/openapi_snapshot.json`), covering the route-table scenario of "The agent request routes" and the
@@ -80,7 +80,7 @@ MCP tests patch `validate_agent_key` in `mcp_server.main` and `mcp_server.tools.
 
 ## 5. The tools
 
-- [ ] 5.1 Tests first, new file `apps/mcp-server/tests/test_access_request_tools.py`, covering the five scenarios of "The
+- [x] 5.1 Tests first, new file `apps/mcp-server/tests/test_access_request_tools.py`, covering the five scenarios of "The
   request tools reach the routes with the caller's key" (JSON-RPC through `create_app()` and `httpx.ASGITransport`; REST by
   the same client with `Authorization: Bearer mk_agent_x`; `tools.yaml` through `yaml.safe_load`). In the existing
   `apps/mcp-server/tests/test_jsonrpc.py` the tests `test_tools_list_with_auth_returns_tools` and `test_tools_list_count_is_10`

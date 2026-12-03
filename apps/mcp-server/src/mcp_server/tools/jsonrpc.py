@@ -40,6 +40,7 @@ from mcp_server.policy.roles import (
     agent_role,
     tool_allowed,
 )
+from mcp_server.tools.access_requests import validate_tool_arguments
 from mcp_server.tools.bootstrap import (
     _RESOURCE_URI,
     _SKILL_MARKDOWN as _BOOTSTRAP_FULL_MD,
@@ -372,7 +373,89 @@ TOOLS: list[dict] = [
             "additionalProperties": False,
         },
     },
+    # Access-request tools (agent-access-requests)
+    {
+        "name": "mintkey_request_access",
+        "description": (
+            "Ask a service owner for time-boxed access to one of its services."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "service_id": {"type": "string"},
+                "ttl_seconds": {"type": "integer"},
+                "action": {"type": "string", "default": "call"},
+                "reason": {"type": "string"},
+            },
+            "required": ["service_id", "ttl_seconds"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "mintkey_list_my_access_requests",
+        "description": "List the access requests you made.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "status": {"type": "string"},
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "mintkey_cancel_access_request",
+        "description": "Cancel one of your pending access requests.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "request_id": {"type": "string"},
+            },
+            "required": ["request_id"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "mintkey_list_incoming_access_requests",
+        "description": (
+            "List the access requests for the services you own."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "status": {"type": "string"},
+                "service_id": {"type": "string"},
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "mintkey_decide_access_request",
+        "description": (
+            "Approve or deny an access request for a service you own."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "request_id": {"type": "string"},
+                "decision": {"type": "string"},
+                "ttl_seconds": {"type": "integer"},
+                "note": {"type": "string"},
+            },
+            "required": ["request_id", "decision"],
+            "additionalProperties": False,
+        },
+    },
 ]
+
+_ACCESS_REQUEST_TOOLS: frozenset[str] = frozenset(
+    {
+        "mintkey_request_access",
+        "mintkey_list_my_access_requests",
+        "mintkey_cancel_access_request",
+        "mintkey_list_incoming_access_requests",
+        "mintkey_decide_access_request",
+    }
+)
 
 # ---------------------------------------------------------------------------
 # MCP Resource descriptors + handlers (FR-7)
@@ -782,6 +865,56 @@ async def _dispatch_tool(
             "/v1/tools/list_service_grants",
             headers=auth_header,
             params=query_params,
+        )
+
+    # Access-request tools (agent-access-requests)
+    if name in _ACCESS_REQUEST_TOOLS:
+        invalid = validate_tool_arguments(name, args)
+        if invalid is not None:
+            return _synthetic_error_response(
+                422,
+                {
+                    "code": "mintkey:invalid_params",
+                    "title": "Invalid parameters",
+                    "detail": invalid,
+                },
+            )
+
+    if name == "mintkey_request_access":
+        return await client.post(
+            "/v1/tools/request_access", headers=auth_header, json=args
+        )
+
+    if name == "mintkey_list_my_access_requests":
+        query_params = {}
+        if "status" in args:
+            query_params["status"] = args["status"]
+        return await client.get(
+            "/v1/tools/list_my_access_requests",
+            headers=auth_header,
+            params=query_params,
+        )
+
+    if name == "mintkey_cancel_access_request":
+        return await client.post(
+            "/v1/tools/cancel_access_request", headers=auth_header, json=args
+        )
+
+    if name == "mintkey_list_incoming_access_requests":
+        query_params = {}
+        if "status" in args:
+            query_params["status"] = args["status"]
+        if "service_id" in args:
+            query_params["service_id"] = args["service_id"]
+        return await client.get(
+            "/v1/tools/list_incoming_access_requests",
+            headers=auth_header,
+            params=query_params,
+        )
+
+    if name == "mintkey_decide_access_request":
+        return await client.post(
+            "/v1/tools/decide_access_request", headers=auth_header, json=args
         )
 
     return None  # unknown tool

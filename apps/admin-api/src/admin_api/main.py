@@ -29,6 +29,7 @@ logging.basicConfig(
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 
+from admin_api.api.access_requests import router as access_requests_router
 from admin_api.api.agent import router as agent_router
 from admin_api.api.agent_secrets import router as agent_secrets_router
 from admin_api.api.budget_consumers import router as budget_consumers_router
@@ -86,6 +87,7 @@ def create_app() -> FastAPI:
 
     app.include_router(health_router)
     app.include_router(agent_router)
+    app.include_router(access_requests_router)
     app.include_router(auth_router)
     app.include_router(email_permission_grants_router)
     app.include_router(email_services_router)

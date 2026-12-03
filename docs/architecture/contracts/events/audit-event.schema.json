@@ -108,7 +108,8 @@
         "email_permission_grant",
         "agent_secret",
         "agent_secret_grant",
-        "budget"
+        "budget",
+        "access_request"
       ]
     },
     "auth_scheme": {
@@ -3163,6 +3164,154 @@
         }
       },
       "required": ["event_type", "target_type", "payload"]
+    },
+    "ev_access_request_created": {
+      "title": "access_request.created",
+      "description": "An agent asked for time-boxed access to a service of its tenant.",
+      "allOf": [{"$ref": "#/$defs/envelope"}],
+      "properties": {
+        "event_type": {"const": "access_request.created"},
+        "target_type": {"const": "access_request"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "request_id": {"$ref": "#/$defs/prefixed_ulid"},
+            "service_id": {"$ref": "#/$defs/service_id"},
+            "requester_agent_id": {"$ref": "#/$defs/agent_id"},
+            "action": {"type": "string"},
+            "requested_ttl_seconds": {"type": "integer", "minimum": 60, "maximum": 7776000}
+          },
+          "required": [
+            "request_id",
+            "service_id",
+            "requester_agent_id",
+            "action",
+            "requested_ttl_seconds"
+          ]
+        }
+      },
+      "required": ["event_type", "target_type", "payload"]
+    },
+    "ev_access_request_approved": {
+      "title": "access_request.approved",
+      "description": "The owner agent or an operator approved a request, creating a grant.",
+      "allOf": [{"$ref": "#/$defs/envelope"}],
+      "properties": {
+        "event_type": {"const": "access_request.approved"},
+        "target_type": {"const": "access_request"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "request_id": {"$ref": "#/$defs/prefixed_ulid"},
+            "service_id": {"$ref": "#/$defs/service_id"},
+            "requester_agent_id": {"$ref": "#/$defs/agent_id"},
+            "action": {"type": "string"},
+            "grant_id": {"$ref": "#/$defs/permission_id"},
+            "expires_at": {"$ref": "#/$defs/timestamp_utc"},
+            "decided_by_type": {"type": "string", "enum": ["operator", "agent"]},
+            "decided_by_id": {"type": ["string", "null"]}
+          },
+          "required": [
+            "request_id",
+            "service_id",
+            "requester_agent_id",
+            "action",
+            "grant_id",
+            "expires_at",
+            "decided_by_type",
+            "decided_by_id"
+          ]
+        }
+      },
+      "required": ["event_type", "target_type", "payload"]
+    },
+    "ev_access_request_denied": {
+      "title": "access_request.denied",
+      "description": "The owner agent or an operator denied a request.",
+      "allOf": [{"$ref": "#/$defs/envelope"}],
+      "properties": {
+        "event_type": {"const": "access_request.denied"},
+        "target_type": {"const": "access_request"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "request_id": {"$ref": "#/$defs/prefixed_ulid"},
+            "service_id": {"$ref": "#/$defs/service_id"},
+            "requester_agent_id": {"$ref": "#/$defs/agent_id"},
+            "action": {"type": "string"},
+            "decided_by_type": {"type": "string", "enum": ["operator", "agent"]},
+            "decided_by_id": {"type": ["string", "null"]},
+            "decision_note": {"type": ["string", "null"], "maxLength": 500}
+          },
+          "required": [
+            "request_id",
+            "service_id",
+            "requester_agent_id",
+            "action",
+            "decided_by_type",
+            "decided_by_id",
+            "decision_note"
+          ]
+        }
+      },
+      "required": ["event_type", "target_type", "payload"]
+    },
+    "ev_access_request_cancelled": {
+      "title": "access_request.cancelled",
+      "description": "The requester cancelled its own pending request.",
+      "allOf": [{"$ref": "#/$defs/envelope"}],
+      "properties": {
+        "event_type": {"const": "access_request.cancelled"},
+        "target_type": {"const": "access_request"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "request_id": {"$ref": "#/$defs/prefixed_ulid"},
+            "service_id": {"$ref": "#/$defs/service_id"},
+            "requester_agent_id": {"$ref": "#/$defs/agent_id"},
+            "action": {"type": "string"}
+          },
+          "required": [
+            "request_id",
+            "service_id",
+            "requester_agent_id",
+            "action"
+          ]
+        }
+      },
+      "required": ["event_type", "target_type", "payload"]
+    },
+    "ev_access_request_expired": {
+      "title": "access_request.expired",
+      "description": "The 72-hour pending window elapsed and the request expired.",
+      "allOf": [{"$ref": "#/$defs/envelope"}],
+      "properties": {
+        "event_type": {"const": "access_request.expired"},
+        "target_type": {"const": "access_request"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "request_id": {"$ref": "#/$defs/prefixed_ulid"},
+            "service_id": {"$ref": "#/$defs/service_id"},
+            "requester_agent_id": {"$ref": "#/$defs/agent_id"},
+            "action": {"type": "string"},
+            "pending_until": {"$ref": "#/$defs/timestamp_utc"}
+          },
+          "required": [
+            "request_id",
+            "service_id",
+            "requester_agent_id",
+            "action",
+            "pending_until"
+          ]
+        }
+      },
+      "required": ["event_type", "target_type", "payload"]
     }
   },
   "oneOf": [
@@ -3384,6 +3533,21 @@
     },
     {
       "$ref": "#/$defs/ev_agent_operation_denied"
+    },
+    {
+      "$ref": "#/$defs/ev_access_request_created"
+    },
+    {
+      "$ref": "#/$defs/ev_access_request_approved"
+    },
+    {
+      "$ref": "#/$defs/ev_access_request_denied"
+    },
+    {
+      "$ref": "#/$defs/ev_access_request_cancelled"
+    },
+    {
+      "$ref": "#/$defs/ev_access_request_expired"
     }
   ],
   "discriminator": {
@@ -3464,7 +3628,12 @@
       "budget.exceeded": "#/$defs/ev_budget_exceeded",
       "budget.config_updated": "#/$defs/ev_budget_config_updated",
       "budget.reset": "#/$defs/ev_budget_reset",
-      "agent.operation.denied": "#/$defs/ev_agent_operation_denied"
+      "agent.operation.denied": "#/$defs/ev_agent_operation_denied",
+      "access_request.created": "#/$defs/ev_access_request_created",
+      "access_request.approved": "#/$defs/ev_access_request_approved",
+      "access_request.denied": "#/$defs/ev_access_request_denied",
+      "access_request.cancelled": "#/$defs/ev_access_request_cancelled",
+      "access_request.expired": "#/$defs/ev_access_request_expired"
     }
   },
   "examples": [
