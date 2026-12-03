@@ -1,0 +1,15 @@
+{
+  "confirmed_at": "2026-12-03T09:46:17Z",
+  "integrated_revision": "45483dae6debe98c1b7ad82114687f2e6cd9d7dc",
+  "merge_commit": "45483dae6debe98c1b7ad82114687f2e6cd9d7dc",
+  "plan_digest": "04a35d5f4509a2d9",
+  "plan_id": "agent-governance",
+  "postcheck": "pass",
+  "pr": "<forge>/WeLikeCode/mintkey/pull/480",
+  "receipt_id": "agent-governance/openspec:agent-granted-access/1",
+  "repository": "https://github.com/WeLikeCode/mintkey",
+  "reviewed_head": null,
+  "spec_digest": "967cf45f903b09be",
+  "target": "staging",
+  "unit_id": "openspec:agent-granted-access"
+}
