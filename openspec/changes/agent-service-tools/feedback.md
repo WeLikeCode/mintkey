@@ -10,14 +10,14 @@ verification round, turns them into a fix unit and checks that each one was addr
 <!-- l4:feedback-index:start -->
 | ID | Status | Kind | Where | Feedback |
 |----|--------|------|-------|----------|
-| FB-001 | submitted | behaviour |  | A refused publisher tool call is recorded in the caller's audit chain |
+| FB-001 | taken | behaviour |  | A refused publisher tool call is recorded in the caller's audit chain |
 <!-- l4:feedback-index:end -->
 
 ---
 
 ## FB-001: A refused publisher tool call is recorded in the caller's audit chain
 
-- **Status:** submitted
+- **Status:** taken
 - **Kind:** behaviour
 - **Lesson:** no
 - **By:** CiprianSpot, 2026-12-03T02:33:15Z
@@ -31,3 +31,4 @@ Read in the code: enforce_tool_role (apps/mcp-server/src/mcp_server/policy/roles
 
 ### Outcome
 <!-- written by the harness -->
+Taken in round 3 into agent-service-tools-fix-2
