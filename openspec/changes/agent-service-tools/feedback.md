@@ -10,14 +10,14 @@ verification round, turns them into a fix unit and checks that each one was addr
 <!-- l4:feedback-index:start -->
 | ID | Status | Kind | Where | Feedback |
 |----|--------|------|-------|----------|
-| FB-001 | taken | behaviour |  | A refused publisher tool call is recorded in the caller's audit chain |
+| FB-001 | addressed | behaviour |  | A refused publisher tool call is recorded in the caller's audit chain |
 <!-- l4:feedback-index:end -->
 
 ---
 
 ## FB-001: A refused publisher tool call is recorded in the caller's audit chain
 
-- **Status:** taken
+- **Status:** addressed
 - **Kind:** behaviour
 - **Lesson:** no
 - **By:** CiprianSpot, 2026-12-03T02:33:15Z
@@ -31,4 +31,4 @@ Read in the code: enforce_tool_role (apps/mcp-server/src/mcp_server/policy/roles
 
 ### Outcome
 <!-- written by the harness -->
-Taken in round 3 into agent-service-tools-fix-2
+Addressed in round 4 at b74e90b620: roles.py enforce_tool_role calls set_tenant_context(session, tenant_id) before audit_emit with actor_id/target_id=agent UUID, target_type="agent", payload agent_id as db_uuid_to_wire wire id; test_audit_denied_role.py asserts these, the tenant set_config statement, and schema fields for both REST...
