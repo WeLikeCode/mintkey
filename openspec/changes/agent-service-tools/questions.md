@@ -19,6 +19,7 @@ Do not change question IDs. Commit and push to the l4/… branch to resume the r
 ## Q-001: apps/mcp-server/tests/test_service_publishing_tools.py:570 (also 496, 502, 530, 538, 546): REST POST calls send no agent key yet expect forwarding
 
 - **Status:** open
+- **Escalated by:** the delegate (claude-fable-5-1 via claude-code): the answer would unfreeze apps/mcp-server/tests/test_service_publishing_tools.py of task 2.1 (delegate.unfreeze is false)
 - **Blocking tasks:** 2.1
 - **Kind:** technical
 - **Asked:** 2026-12-03T00:25Z by deepseek-free, run r-20261202T2203Z-13e5, task 2.1
