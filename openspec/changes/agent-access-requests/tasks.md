@@ -31,7 +31,7 @@ MCP tests patch `validate_agent_key` in `mcp_server.main` and `mcp_server.tools.
 
 ## 2. The audit contract
 
-- [ ] 2.1 Tests first, new file `tests/unit/admin_api/test_audit_schema_access_requests.py` (loads
+- [x] 2.1 Tests first, new file `tests/unit/admin_api/test_audit_schema_access_requests.py` (loads
   `docs/architecture/contracts/events/audit-event.schema.json`), covering the scenario "the contract lists them"; it fails
   before the change. Then edit the schema file. The admin UI's audit filter list is `admin-ui-agent-governance`'s.
 
