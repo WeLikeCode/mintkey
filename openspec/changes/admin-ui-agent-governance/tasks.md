@@ -60,7 +60,7 @@ response, context)` with `context.currentAdmin` `{operatorId: "op_123", tenantId
 
 ## 6. The Access requests resource
 
-- [ ] 6.1 Tests first, new file `apps/admin-ui/tests/test_access_requests_resource.test.ts` (it reads
+- [x] 6.1 Tests first, new file `apps/admin-ui/tests/test_access_requests_resource.test.ts` (it reads
   `apps/admin-ui/src/index.ts` as text for the registration), covering the scenario of "Access requests have their own
   resource" and the two of "An operator approves or denies a pending request"; red creates
   `apps/admin-ui/src/resources/access-requests.ts` exporting `AccessRequestsResource` with only its `RestResource`. Then fill
