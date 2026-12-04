@@ -69,7 +69,7 @@ response, context)` with `context.currentAdmin` `{operatorId: "op_123", tenantId
 
 ## 7. The audit filter
 
-- [ ] 7.1 Tests first, new file `apps/admin-ui/tests/test_audit_governance.test.ts` (reads
+- [x] 7.1 Tests first, new file `apps/admin-ui/tests/test_audit_governance.test.ts` (reads
   `docs/architecture/contracts/events/audit-event.schema.json` with `path.resolve(__dirname, "../../../docs/...")`), covering
   the scenario of "The audit filter knows the new events"; it fails before the change. Then add the values to the three
   `availableValues` lists of `apps/admin-ui/src/resources/audit.ts`.
