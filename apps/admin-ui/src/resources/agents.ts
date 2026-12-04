@@ -16,6 +16,13 @@ import { RestResource } from "../lib/rest-resource.js";
 import { apiWrite, operatorOptsFromAdmin, tenantIdFromAdmin } from "../lib/api-client.js";
 import { recordJSON } from "../lib/record-helpers.js";
 import { Components } from "../components/index.js";
+import {
+  AGENT_ROLE_VALUES,
+  governanceErrorMessage,
+} from "../lib/agent-governance.js";
+import { fetchGovernanceSummary } from "../lib/governance-bff.js";
+
+const ADMIN_API_URL = process.env.ADMIN_API_URL ?? "http://admin-api:8080";
 
 const _agentsResource = new RestResource({
   id: "agents", name: "Agents",
@@ -23,12 +30,13 @@ const _agentsResource = new RestResource({
   getPath: "/v1/tenants/{tenantId}/agents/{id}",
   listKey: "agents",
   idField: "id",
-  filterKeys: ["q", "has_access_to_service_id", "status"],
+  filterKeys: ["q", "has_access_to_service_id", "status", "role"],
   properties: [
     { path: "id", type: "string", isId: true },
     { path: "name", type: "string" },
     { path: "description", type: "string" },
     { path: "status", type: "string" },
+    { path: "role", type: "string", availableValues: AGENT_ROLE_VALUES },
     { path: "api_key_fingerprint", type: "string" },
     { path: "api_key_expires_at", type: "datetime" },
     { path: "api_key_version", type: "number" },
@@ -43,6 +51,7 @@ const _agentsResource = new RestResource({
     { path: "has_access_to_service_id", type: "string" },
     // Virtual show-page properties
     { path: "_grants_warning", type: "string" },
+    { path: "_governance", type: "string" },
   ],
 });
 
@@ -52,10 +61,10 @@ export const AgentsResource: ResourceWithOptions & { adminResource: typeof _agen
   options: {
     navigation: { name: "Agents", icon: "Bot" },
     // api_key_fingerprint in list/show — NEVER api_key (S-SEC-1)
-    listProperties: ["id", "name", "status", "grants_count", "api_key_fingerprint", "api_key_expires_at", "rate_limit_rps", "created_at"],
-    showProperties: ["_grants_warning", "id", "name", "description", "status", "api_key_fingerprint", "api_key_expires_at", "api_key_version", "api_key_last_rotated_at", "mcp_endpoint", "rate_limit_rps", "created_at", "updated_at"],
+    listProperties: ["id", "name", "status", "role", "grants_count", "api_key_fingerprint", "api_key_expires_at", "rate_limit_rps", "created_at"],
+    showProperties: ["_grants_warning", "id", "name", "description", "status", "role", "api_key_fingerprint", "api_key_expires_at", "api_key_version", "api_key_last_rotated_at", "mcp_endpoint", "rate_limit_rps", "created_at", "updated_at", "_governance"],
     editProperties: ["name", "description", "mcp_endpoint", "rate_limit_rps"],
-    filterProperties: ["q", "has_access_to_service_id", "name", "status"],
+    filterProperties: ["q", "has_access_to_service_id", "name", "status", "role"],
     properties: propertyOptions({
       _grants_warning: {
         isVisible: { show: true, list: false, edit: false, new: false, filter: false },
@@ -97,6 +106,17 @@ export const AgentsResource: ResourceWithOptions & { adminResource: typeof _agen
           { value: "active", label: "active" },
           { value: "revoked", label: "revoked" },
         ],
+      },
+      role: {
+        isVisible: { list: true, show: true, edit: false, filter: true },
+        availableValues: AGENT_ROLE_VALUES,
+        description: "Whether this agent consumes services (consumer) or also owns services and can grant access to them (publisher).",
+      },
+      _governance: {
+        isVisible: { list: false, show: true, edit: false, new: false, filter: false },
+        label: "Governance",
+        description: "The services this agent owns, the grants it has received and given, and the access requests it made and received.",
+        components: { show: Components.AgentGovernancePanel },
       },
       q: {
         isVisible: { list: false, show: false, edit: false, filter: true },
@@ -200,6 +220,126 @@ export const AgentsResource: ResourceWithOptions & { adminResource: typeof _agen
             record: await recordJSON(context),
             notice: { message: "Agent deleted", type: "success" },
             redirectUrl: "/admin/resources/agents",
+          };
+        },
+      },
+
+      // Promote / demote an agent's governance role. The body is exactly
+      // {"role": ...} and nothing else; the operator API rejects any other key.
+      makePublisher: {
+        actionType: "record",
+        component: Components.ConfirmAction,
+        label: "Make publisher",
+        icon: "ArrowUp",
+        custom: {
+          description: "A publisher can own services and grant other agents access to them.",
+        },
+        isVisible: (context) => {
+          const rec = context.record as { params?: Record<string, unknown> } | undefined;
+          return rec?.params?.status !== "revoked" && rec?.params?.role !== "publisher";
+        },
+        handler: async (request, response, context) => {
+          if (request.method === "get") {
+            return { record: await recordJSON(context) };
+          }
+          const { currentAdmin } = context;
+          const tenantId = tenantIdFromAdmin(currentAdmin);
+          const agentId = request.params.recordId ?? "";
+          const operatorOpts = operatorOptsFromAdmin(currentAdmin as Record<string, unknown>);
+
+          const resp = await apiWrite(
+            `/v1/tenants/${tenantId}/agents/${agentId}`,
+            "PATCH",
+            { role: "publisher" },
+            operatorOpts
+          );
+
+          if (!resp.ok) {
+            const body = await resp.json().catch(() => ({}));
+            return {
+              record: await recordJSON(context),
+              notice: {
+                message: governanceErrorMessage(body, "Failed to change role"),
+                type: "error",
+              },
+            };
+          }
+
+          return {
+            record: await recordJSON(context),
+            notice: { message: "Role set to publisher.", type: "success" },
+          };
+        },
+      },
+
+      makeConsumer: {
+        actionType: "record",
+        component: Components.ConfirmAction,
+        label: "Make consumer",
+        icon: "ArrowDown",
+        custom: {
+          description: "A consumer can use services it holds a grant for but cannot own services or grant access.",
+        },
+        isVisible: (context) => {
+          const rec = context.record as { params?: Record<string, unknown> } | undefined;
+          return rec?.params?.role === "publisher";
+        },
+        handler: async (request, response, context) => {
+          if (request.method === "get") {
+            return { record: await recordJSON(context) };
+          }
+          const { currentAdmin } = context;
+          const tenantId = tenantIdFromAdmin(currentAdmin);
+          const agentId = request.params.recordId ?? "";
+          const operatorOpts = operatorOptsFromAdmin(currentAdmin as Record<string, unknown>);
+
+          const resp = await apiWrite(
+            `/v1/tenants/${tenantId}/agents/${agentId}`,
+            "PATCH",
+            { role: "consumer" },
+            operatorOpts
+          );
+
+          if (!resp.ok) {
+            const body = await resp.json().catch(() => ({}));
+            return {
+              record: await recordJSON(context),
+              notice: {
+                message: governanceErrorMessage(body, "Failed to change role"),
+                type: "error",
+              },
+            };
+          }
+
+          return {
+            record: await recordJSON(context),
+            notice: { message: "Role set to consumer.", type: "success" },
+          };
+        },
+      },
+
+      // The five-list read behind the agent show page's governance panel.
+      governanceSummary: {
+        actionType: "record",
+        isVisible: false,
+        handler: async (request, response, context) => {
+          const { currentAdmin } = context;
+          const tenantId = tenantIdFromAdmin(currentAdmin);
+          const agentId = request.params.recordId ?? "";
+
+          const summary = await fetchGovernanceSummary({
+            apiUrl: ADMIN_API_URL,
+            tenantId,
+            agentId,
+            currentAdmin: currentAdmin as
+              | { sessionToken?: string; isPlatformAdmin?: boolean }
+              | null
+              | undefined,
+          });
+
+          return {
+            record: await recordJSON(context),
+            summary,
           };
         },
       },

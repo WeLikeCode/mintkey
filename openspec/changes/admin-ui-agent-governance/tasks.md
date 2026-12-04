@@ -15,18 +15,18 @@ response, context)` with `context.currentAdmin` `{operatorId: "op_123", tenantId
 
 ## 1. The helpers
 
-- [ ] 1.1 Tests first, new file `apps/admin-ui/tests/test_agent_governance_lib.test.ts`, covering the five scenarios of "Pure
+- [x] 1.1 Tests first, new file `apps/admin-ui/tests/test_agent_governance_lib.test.ts`, covering the five scenarios of "Pure
   helpers decide the labels and bodies"; red stubs `apps/admin-ui/src/lib/agent-governance.ts` with the exports and signatures
   of the spec (`AGENT_ROLE_VALUES` is already filled). Then fill it in; `credentialLabel` calls `getCredentialStatus` of
   `apps/admin-ui/src/lib/credential-status.ts` and does not copy its strings.
 
-- [ ] 1.2 Tests first, new file `apps/admin-ui/tests/test_governance_bff.test.ts` (`vi.stubGlobal("fetch", ...)`), covering the
+- [x] 1.2 Tests first, new file `apps/admin-ui/tests/test_governance_bff.test.ts` (`vi.stubGlobal("fetch", ...)`), covering the
   two scenarios of "One server-side read gathers an agent's governance data"; red stubs
   `apps/admin-ui/src/lib/governance-bff.ts`. Then fill it in (the five requests run with `Promise.all`).
 
 ## 2. The components
 
-- [ ] 2.1 Tests first, new file `apps/admin-ui/tests/GovernanceComponents.render.test.tsx` (jsdom project; `adminjs`
+- [x] 2.1 Tests first, new file `apps/admin-ui/tests/GovernanceComponents.render.test.tsx` (jsdom project; `adminjs`
   and `@adminjs/design-system` are the stubs of `vitest.render.config.ts`; `recordAction` comes from
   `apps/admin-ui/tests/__mocks__/adminjs-stub.ts` as in `apps/admin-ui/tests/AgentSecretNewForm.render.test.tsx`), covering the
   the four render scenarios of "Generic components render the new views"; new file
@@ -39,14 +39,14 @@ response, context)` with `context.currentAdmin` `{operatorId: "op_123", tenantId
 
 ## 3. The Agents resource
 
-- [ ] 3.1 Tests first, new file `apps/admin-ui/tests/test_agents_governance.test.ts`, covering the scenario of "Agents show and
+- [x] 3.1 Tests first, new file `apps/admin-ui/tests/test_agents_governance.test.ts`, covering the scenario of "Agents show and
   filter the role", the two of "An operator changes an agent's role" and the one of "The agent page shows ownership, grants and
   requests". Then edit `apps/admin-ui/src/resources/agents.ts`: the `role` and `_governance` properties and lists, `"role"`
   in `filterKeys`, the actions `makePublisher`, `makeConsumer` and `governanceSummary`.
 
 ## 4. The Services resource
 
-- [ ] 4.1 Tests first, new file `apps/admin-ui/tests/test_services_governance.test.ts`, covering the two scenarios of
+- [x] 4.1 Tests first, new file `apps/admin-ui/tests/test_services_governance.test.ts`, covering the two scenarios of
   "Services show their owner and credential, and an operator transfers them". Then edit
   `apps/admin-ui/src/resources/services.ts`: the properties, `listProperties` and the one-line `showProperties`,
   `filterKeys` `["q", "owner_agent_id"]` and `filterProperties`, `decorateServiceRecord` in `recordTransform` after
@@ -54,13 +54,13 @@ response, context)` with `context.currentAdmin` `{operatorId: "op_123", tenantId
 
 ## 5. The Permissions resource
 
-- [ ] 5.1 Tests first, new file `apps/admin-ui/tests/test_permissions_governance.test.ts`, covering the two scenarios of
+- [x] 5.1 Tests first, new file `apps/admin-ui/tests/test_permissions_governance.test.ts`, covering the two scenarios of
   "Permissions show the grantor and the expiry". Then edit `apps/admin-ui/src/resources/permissions.ts`: the properties and
   lists, `filterKeys` `["q", "service_id", "agent_id", "grantor_agent_id"]`, and `recordTransform`.
 
 ## 6. The Access requests resource
 
-- [ ] 6.1 Tests first, new file `apps/admin-ui/tests/test_access_requests_resource.test.ts` (it reads
+- [x] 6.1 Tests first, new file `apps/admin-ui/tests/test_access_requests_resource.test.ts` (it reads
   `apps/admin-ui/src/index.ts` as text for the registration), covering the scenario of "Access requests have their own
   resource" and the two of "An operator approves or denies a pending request"; red creates
   `apps/admin-ui/src/resources/access-requests.ts` exporting `AccessRequestsResource` with only its `RestResource`. Then fill
@@ -69,7 +69,7 @@ response, context)` with `context.currentAdmin` `{operatorId: "op_123", tenantId
 
 ## 7. The audit filter
 
-- [ ] 7.1 Tests first, new file `apps/admin-ui/tests/test_audit_governance.test.ts` (reads
+- [x] 7.1 Tests first, new file `apps/admin-ui/tests/test_audit_governance.test.ts` (reads
   `docs/architecture/contracts/events/audit-event.schema.json` with `path.resolve(__dirname, "../../../docs/...")`), covering
   the scenario of "The audit filter knows the new events"; it fails before the change. Then add the values to the three
   `availableValues` lists of `apps/admin-ui/src/resources/audit.ts`.
