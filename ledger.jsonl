@@ -199,3 +199,4 @@
 {"at":"2026-12-04T02:01:57Z","detail":"13 gate(s) passed; skipped (not configured): build, e2e","profile":"all","revision":"b8cbd21f515fa6cdd810d31d78a29d6178deaef3","status":"pass","type":"unit.postcheck","unit":"openspec:admin-ui-agent-governance"}
 {"at":"2026-12-04T02:01:57Z","revision":"b8cbd21f515fa6cdd810d31d78a29d6178deaef3","type":"unit.integrated","unit":"openspec:admin-ui-agent-governance"}
 {"at":"2026-12-04T02:01:57Z","attempt":1,"cost_usd":5.152819,"runs":3,"type":"plan.charged","unit":"openspec:admin-ui-agent-governance"}
+{"at":"2026-12-04T02:03:33Z","batch":"agent-governance","profile":"none","revision":"b8cbd21f515fa6cdd810d31d78a29d6178deaef3","type":"batch.accepted"}
