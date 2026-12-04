@@ -54,7 +54,7 @@ response, context)` with `context.currentAdmin` `{operatorId: "op_123", tenantId
 
 ## 5. The Permissions resource
 
-- [ ] 5.1 Tests first, new file `apps/admin-ui/tests/test_permissions_governance.test.ts`, covering the two scenarios of
+- [x] 5.1 Tests first, new file `apps/admin-ui/tests/test_permissions_governance.test.ts`, covering the two scenarios of
   "Permissions show the grantor and the expiry". Then edit `apps/admin-ui/src/resources/permissions.ts`: the properties and
   lists, `filterKeys` `["q", "service_id", "agent_id", "grantor_agent_id"]`, and `recordTransform`.
 
