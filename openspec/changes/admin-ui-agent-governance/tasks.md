@@ -46,7 +46,7 @@ response, context)` with `context.currentAdmin` `{operatorId: "op_123", tenantId
 
 ## 4. The Services resource
 
-- [ ] 4.1 Tests first, new file `apps/admin-ui/tests/test_services_governance.test.ts`, covering the two scenarios of
+- [x] 4.1 Tests first, new file `apps/admin-ui/tests/test_services_governance.test.ts`, covering the two scenarios of
   "Services show their owner and credential, and an operator transfers them". Then edit
   `apps/admin-ui/src/resources/services.ts`: the properties, `listProperties` and the one-line `showProperties`,
   `filterKeys` `["q", "owner_agent_id"]` and `filterProperties`, `decorateServiceRecord` in `recordTransform` after

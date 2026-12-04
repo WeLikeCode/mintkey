@@ -20,6 +20,11 @@ import { apiWrite, getApiSession, operatorOptsFromAdmin, tenantIdFromAdmin } fro
 import { recordJSON } from "../lib/record-helpers.js";
 import { Components } from "../components/index.js";
 import { resolveProxyPublicUrl } from "../lib/public-urls.js";
+import {
+  decorateServiceRecord,
+  governanceErrorMessage,
+  transferBody,
+} from "../lib/agent-governance.js";
 
 // (OPS-X) Read the proxy base URL at startup time (server-side only).
 // Resolves via MINTKEY_PROXY_PUBLIC_URL → MINTKEY_PROXY_URL → http://localhost:8000.
@@ -31,7 +36,7 @@ const _servicesResource = new RestResource({
   getPath: "/v1/tenants/{tenantId}/services/{id}",
   listKey: "services",
   idField: "id",
-  filterKeys: ["q"],
+  filterKeys: ["q", "owner_agent_id"],
   properties: [
     { path: "id", type: "string", isId: true },
     { path: "name", type: "string" },
@@ -42,22 +47,29 @@ const _servicesResource = new RestResource({
     { path: "description", type: "string" },
     { path: "openapi_url", type: "string" },
     { path: "current_key_version", type: "number" },
+    // agent-roles-and-ownership: owner / creator of the service (read-only)
+    { path: "owner_agent_id", type: "string" },
+    { path: "created_by_agent_id", type: "string" },
     { path: "created_at", type: "datetime" },
     { path: "updated_at", type: "datetime" },
     // Virtual filter-only: free-text search forwarded to admin-api ?q=
     { path: "q", type: "string" },
+    // Virtual: decorated from owner_agent_id / credential status at read time
+    { path: "owner", type: "string" },
+    { path: "credential", type: "string" },
     // (OPS-X) Virtual synthetic property — computed at show time, not stored in DB
     { path: "proxy_url", type: "string" },
     // (UX-FB-B) Virtual warning — red callout rendered when no credential is configured
     { path: "_credential_warning", type: "string" },
   ],
-  // (OPS-X) Inject proxy_url into each record so CopyableValue can render it
+  // (OPS-X) Inject proxy_url into each record so CopyableValue can render it,
+  // then add the owner / credential labels (agent-governance).
   recordTransform: (item: Record<string, unknown>): Record<string, unknown> => {
     const id = item.id as string | undefined;
     if (id) {
       item.proxy_url = `${PROXY_PUBLIC_URL}/v1/call/${id}/{path}`;
     }
-    return item;
+    return decorateServiceRecord(item);
   },
 });
 
@@ -66,10 +78,10 @@ export const ServicesResource: ResourceWithOptions & { adminResource: typeof _se
   adminResource: _servicesResource,
   options: {
     navigation: { name: "Services", icon: "Network" },
-    listProperties: ["id", "name", "slug", "base_url", "auth_scheme", "status", "created_at"],
+    listProperties: ["id", "name", "slug", "base_url", "auth_scheme", "status", "owner", "credential", "created_at"],
     editProperties: ["name", "slug", "base_url", "auth_scheme", "description", "openapi_url"],
-    showProperties: ["_credential_warning", "id", "name", "slug", "base_url", "auth_scheme", "description", "openapi_url", "proxy_url", "status", "current_key_version", "created_at", "updated_at"],
-    filterProperties: ["q", "name", "slug", "auth_scheme", "status"],
+    showProperties: ["_credential_warning", "id", "name", "slug", "base_url", "auth_scheme", "description", "openapi_url", "proxy_url", "owner", "credential", "status", "current_key_version", "created_at", "updated_at"],
+    filterProperties: ["q", "name", "slug", "auth_scheme", "status", "owner_agent_id"],
     properties: propertyOptions({
       auth_scheme: {
         availableValues: AUTH_SCHEMES,
@@ -87,6 +99,27 @@ export const ServicesResource: ResourceWithOptions & { adminResource: typeof _se
         components: {
           show: Components.CopyableValue,
         },
+      },
+      // agent-roles-and-ownership: the service's owner, or the platform operators.
+      owner: {
+        isVisible: { list: true, show: true, edit: false, new: false, filter: false },
+        label: "Owner",
+        description: "The agent that owns this service, or `operators` when it is owned by the platform operators.",
+      },
+      credential: {
+        isVisible: { list: true, show: true, edit: false, new: false, filter: false },
+        label: "Credential",
+        description: "Whether the service has an active credential configured (server-decided from the current key version).",
+      },
+      owner_agent_id: {
+        isVisible: { list: false, show: false, edit: false, new: false, filter: true },
+        label: "Owner Agent (ID)",
+        description: "Filter services by owner. Paste an agent_… wire ID, or `operators` for services owned by the platform operators.",
+      },
+      created_by_agent_id: {
+        isVisible: { list: false, show: true, edit: false, new: false, filter: false },
+        label: "Created By Agent (ID)",
+        description: "The agent that created this service, or blank for a service created by an operator.",
       },
       // (UX-FB-B) Virtual credential warning — renders red callout when no active credential
       _credential_warning: {
@@ -202,6 +235,64 @@ export const ServicesResource: ResourceWithOptions & { adminResource: typeof _se
           };
         },
       },
+      // agent-roles-and-ownership: transfer a service from an agent owner back
+      // to another agent, or to the platform operators when the field is empty.
+      transferOwnership: {
+        actionType: "record",
+        component: Components.PayloadActionForm,
+        label: "Transfer ownership",
+        icon: "Repeat",
+        custom: {
+          fields: [
+            {
+              name: "to_agent_id",
+              label: "New owner agent ID",
+              hint: "Paste an agent_… ID, or leave empty (or type `operators`) to give the service back to the platform operators.",
+            },
+          ],
+        },
+        isVisible: true,
+        handler: async (request, _response, context) => {
+          if (request.method === "get") {
+            return { record: await recordJSON(context) };
+          }
+          const { currentAdmin } = context;
+          const tenantId = tenantIdFromAdmin(currentAdmin);
+          const serviceId = request.params.recordId;
+          const operatorOpts = operatorOptsFromAdmin(currentAdmin as Record<string, unknown>);
+          const body = transferBody(request.payload);
+
+          const resp = await apiWrite(
+            `/v1/tenants/${tenantId}/services/${serviceId}/transfer`,
+            "POST",
+            body,
+            operatorOpts
+          );
+
+          if (!resp.ok) {
+            const err = await resp.json().catch(() => ({}));
+            return {
+              record: await recordJSON(context),
+              notice: {
+                message: governanceErrorMessage(err, "Failed to transfer ownership"),
+                type: "error",
+              },
+            };
+          }
+
+          return {
+            record: await recordJSON(context),
+            notice: {
+              message:
+                body.to_agent_id === null
+                  ? "Ownership transferred to operators."
+                  : `Ownership transferred to ${body.to_agent_id}.`,
+              type: "success",
+            },
+          };
+        },
+      },
+
       // (OPS-S) Template picker — resource action that renders the template browser
       templates: {
         actionType: "resource",
