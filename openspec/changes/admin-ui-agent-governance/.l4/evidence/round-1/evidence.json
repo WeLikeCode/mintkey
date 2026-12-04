@@ -1,0 +1,357 @@
+{
+  "schema": "l4/evidence@1",
+  "holds": [],
+  "items": {},
+  "scope": {
+    "declared": [
+      "UI/lib/rest-resource.ts",
+      "apps/admin-ui/src/lib/credential-status.ts",
+      "n/a",
+      "UI/resources/audit.ts",
+      "src/lib/agent-governance.ts",
+      "src/lib/governance-bff.ts",
+      "src/components/index.ts",
+      "apps/admin-ui/src/resources/agents.ts",
+      "apps/admin-ui/src/index.ts",
+      "apps/admin-ui/src/components/index.ts",
+      "apps/admin-ui/src/lib/agent-governance.ts",
+      "apps/admin-ui/src/lib/governance-bff.ts",
+      "apps/admin-ui/src/resources/access-requests.ts",
+      "apps/admin-ui/src/components/actions/PayloadActionForm.tsx",
+      "apps/admin-ui/src/components/sections/AgentGovernancePanel.tsx",
+      "apps/admin-ui/src/components/properties/GrantExpiryBadge.tsx",
+      "tests/test_copyable_value.test.ts",
+      "tests/test_agent_secrets_resource.test.ts",
+      "tests/test_agent_created_notice.test.ts",
+      "apps/admin-ui/e2e",
+      "apps/admin-ui",
+      "apps/admin-ui/tests/test_agents.test.ts",
+      "apps/admin-ui/src/resources/services.ts",
+      "apps/admin-ui/tests/test_agent_governance_lib.test.ts",
+      "apps/admin-ui/tests/test_governance_bff.test.ts",
+      "apps/admin-ui/tests/GovernanceComponents.render.test.tsx",
+      "@adminjs/design-system",
+      "apps/admin-ui/tests/__mocks__/adminjs-stub.ts",
+      "apps/admin-ui/tests/AgentSecretNewForm.render.test.tsx",
+      "apps/admin-ui/tests/test_governance_wiring.test.ts",
+      "sections/AgentGovernancePanel.tsx",
+      "properties/GrantExpiryBadge.tsx",
+      "apps/admin-ui/src/components/sections/TenantServicesPanel.tsx",
+      "apps/admin-ui/tests/test_agents_governance.test.ts",
+      "apps/admin-ui/tests/test_services_governance.test.ts",
+      "apps/admin-ui/tests/test_permissions_governance.test.ts",
+      "apps/admin-ui/src/resources/permissions.ts",
+      "apps/admin-ui/tests/test_access_requests_resource.test.ts",
+      "apps/admin-ui/tests/test_audit_governance.test.ts",
+      "docs/architecture/contracts/events/audit-event.schema.json",
+      "apps/admin-ui/src/resources/audit.ts",
+      "**/services.ts",
+      "**/agents.ts",
+      "**/index.ts",
+      "tests/**/*.test.ts",
+      "tests/**/*.render.test.tsx",
+      "**/{note?}",
+      "**/permissions.ts",
+      "**/audit.ts",
+      "**/test_agents.test.ts",
+      "**/vitest.render.config.ts",
+      "module @adminjs",
+      "module UI",
+      "module admin-ui",
+      "module components",
+      "module docs",
+      "module lib",
+      "module n",
+      "module properties",
+      "module sections",
+      "module tests"
+    ],
+    "skipped": false,
+    "note": "",
+    "holds": [],
+    "files": [
+      {
+        "path": "apps/admin-ui/src/components/actions/PayloadActionForm.tsx",
+        "module": "admin-ui",
+        "kind": "code",
+        "label": "relevant",
+        "reason": "named in the spec"
+      },
+      {
+        "path": "apps/admin-ui/src/components/index.ts",
+        "module": "admin-ui",
+        "kind": "code",
+        "label": "relevant",
+        "reason": "named in the spec"
+      },
+      {
+        "path": "apps/admin-ui/src/components/properties/GrantExpiryBadge.tsx",
+        "module": "admin-ui",
+        "kind": "code",
+        "label": "relevant",
+        "reason": "named in the spec"
+      },
+      {
+        "path": "apps/admin-ui/src/components/sections/AgentGovernancePanel.tsx",
+        "module": "admin-ui",
+        "kind": "code",
+        "label": "relevant",
+        "reason": "named in the spec"
+      },
+      {
+        "path": "apps/admin-ui/src/index.ts",
+        "module": "admin-ui",
+        "kind": "code",
+        "label": "relevant",
+        "reason": "named in the spec"
+      },
+      {
+        "path": "apps/admin-ui/src/lib/agent-governance.ts",
+        "module": "admin-ui",
+        "kind": "code",
+        "label": "relevant",
+        "reason": "named in the spec"
+      },
+      {
+        "path": "apps/admin-ui/src/lib/governance-bff.ts",
+        "module": "admin-ui",
+        "kind": "code",
+        "label": "relevant",
+        "reason": "named in the spec"
+      },
+      {
+        "path": "apps/admin-ui/src/resources/access-requests.ts",
+        "module": "admin-ui",
+        "kind": "code",
+        "label": "relevant",
+        "reason": "named in the spec"
+      },
+      {
+        "path": "apps/admin-ui/src/resources/agents.ts",
+        "module": "admin-ui",
+        "kind": "code",
+        "label": "relevant",
+        "reason": "named in the spec"
+      },
+      {
+        "path": "apps/admin-ui/src/resources/audit.ts",
+        "module": "admin-ui",
+        "kind": "code",
+        "label": "relevant",
+        "reason": "named in the spec"
+      },
+      {
+        "path": "apps/admin-ui/src/resources/permissions.ts",
+        "module": "admin-ui",
+        "kind": "code",
+        "label": "relevant",
+        "reason": "named in the spec"
+      },
+      {
+        "path": "apps/admin-ui/src/resources/services.ts",
+        "module": "admin-ui",
+        "kind": "code",
+        "label": "relevant",
+        "reason": "named in the spec"
+      },
+      {
+        "path": "apps/admin-ui/tests/GovernanceComponents.render.test.tsx",
+        "module": null,
+        "kind": "test",
+        "label": "relevant",
+        "reason": "new test file"
+      },
+      {
+        "path": "apps/admin-ui/tests/test_access_requests_resource.test.ts",
+        "module": null,
+        "kind": "test",
+        "label": "relevant",
+        "reason": "new test file"
+      },
+      {
+        "path": "apps/admin-ui/tests/test_agent_governance_lib.test.ts",
+        "module": null,
+        "kind": "test",
+        "label": "relevant",
+        "reason": "new test file"
+      },
+      {
+        "path": "apps/admin-ui/tests/test_agents_governance.test.ts",
+        "module": null,
+        "kind": "test",
+        "label": "relevant",
+        "reason": "new test file"
+      },
+      {
+        "path": "apps/admin-ui/tests/test_audit_governance.test.ts",
+        "module": null,
+        "kind": "test",
+        "label": "relevant",
+        "reason": "new test file"
+      },
+      {
+        "path": "apps/admin-ui/tests/test_governance_bff.test.ts",
+        "module": null,
+        "kind": "test",
+        "label": "relevant",
+        "reason": "new test file"
+      },
+      {
+        "path": "apps/admin-ui/tests/test_governance_render_runner.test.ts",
+        "module": null,
+        "kind": "test",
+        "label": "relevant",
+        "reason": "new test file"
+      },
+      {
+        "path": "apps/admin-ui/tests/test_governance_wiring.test.ts",
+        "module": null,
+        "kind": "test",
+        "label": "relevant",
+        "reason": "new test file"
+      },
+      {
+        "path": "apps/admin-ui/tests/test_permissions_governance.test.ts",
+        "module": null,
+        "kind": "test",
+        "label": "relevant",
+        "reason": "new test file"
+      },
+      {
+        "path": "apps/admin-ui/tests/test_services_governance.test.ts",
+        "module": null,
+        "kind": "test",
+        "label": "relevant",
+        "reason": "new test file"
+      },
+      {
+        "path": "openspec/changes/admin-ui-agent-governance/.l4/ledger/r-20261203T2136Z-d5a6.jsonl",
+        "module": null,
+        "kind": "exempt",
+        "label": null,
+        "reason": "exempt: harness, spec or documentation path"
+      },
+      {
+        "path": "openspec/changes/admin-ui-agent-governance/.l4/ledger/r-20261203T2139Z-28d7.jsonl",
+        "module": null,
+        "kind": "exempt",
+        "label": null,
+        "reason": "exempt: harness, spec or documentation path"
+      },
+      {
+        "path": "openspec/changes/admin-ui-agent-governance/.l4/ledger/r-20261203T2347Z-68e3.jsonl",
+        "module": null,
+        "kind": "exempt",
+        "label": null,
+        "reason": "exempt: harness, spec or documentation path"
+      },
+      {
+        "path": "openspec/changes/admin-ui-agent-governance/questions.md",
+        "module": null,
+        "kind": "exempt",
+        "label": null,
+        "reason": "exempt: harness, spec or documentation path"
+      },
+      {
+        "path": "openspec/changes/admin-ui-agent-governance/tasks.md",
+        "module": null,
+        "kind": "exempt",
+        "label": null,
+        "reason": "exempt: harness, spec or documentation path"
+      }
+    ]
+  },
+  "diff_coverage": {
+    "status": "not_applicable",
+    "reason": "diff coverage measures python only; changed code outside it: apps/admin-ui/src/components/actions/PayloadActionForm.tsx, apps/admin-ui/src/components/index.ts, apps/admin-ui/src/components/properties/GrantExpiryBadge.tsx, apps/admin-ui/src/components/sections/AgentGovernancePanel.tsx, apps/admin-ui/src/index.ts and 7 more",
+    "percent": 0.0,
+    "unmeasured_files": [],
+    "other_files": [
+      "apps/admin-ui/src/components/actions/PayloadActionForm.tsx",
+      "apps/admin-ui/src/components/index.ts",
+      "apps/admin-ui/src/components/properties/GrantExpiryBadge.tsx",
+      "apps/admin-ui/src/components/sections/AgentGovernancePanel.tsx",
+      "apps/admin-ui/src/index.ts",
+      "apps/admin-ui/src/lib/agent-governance.ts",
+      "apps/admin-ui/src/lib/governance-bff.ts",
+      "apps/admin-ui/src/resources/access-requests.ts",
+      "apps/admin-ui/src/resources/agents.ts",
+      "apps/admin-ui/src/resources/audit.ts",
+      "apps/admin-ui/src/resources/permissions.ts",
+      "apps/admin-ui/src/resources/services.ts"
+    ],
+    "functions": []
+  },
+  "tests_ran": {
+    "tests_ok": true,
+    "summary": {
+      "total": 3336,
+      "passed": 3282,
+      "failed": 0,
+      "errored": 0,
+      "skipped": 54,
+      "new": 38,
+      "new_passed": 38,
+      "skipped_unchanged": [
+        "apps.mcp-server.tests.test_bootstrap::test_integration_bootstrap_unauthenticated",
+        "apps.mcp-server.tests.test_bootstrap::test_integration_discover_without_auth_is_401",
+        "apps.mcp-server.tests.test_describe_service::test_integration_describe_service_returns_new_fields",
+        "apps.mcp-server.tests.test_request_token::test_integration_slug_resolves_to_permission_not_found",
+        "apps.mcp-server.tests.test_request_token::test_integration_unknown_slug_returns_404_error_shape",
+        "github.com/mintkey/mintkey/packages/go/auditq::TestCompactionTimerTrigger",
+        "github.com/mintkey/mintkey/services/broker/internal/api/resolve::TestConstantTimeTiming",
+        "tests.acceptance.test_admin_ui_boot::test_login_page_returns_200",
+        "tests.acceptance.test_admin_ui_boot::test_login_with_bootstrap_credentials",
+        "tests.acceptance.test_admin_ui_boot::test_resource_list_returns_200_with_data[/admin/api/resources/agents/actions/list]",
+        "tests.acceptance.test_admin_ui_boot::test_resource_list_returns_200_with_data[/admin/api/resources/services/actions/list]",
+        "tests.acceptance.test_agent_wire_id_handling::test_get_agent_and_permissions_wire_id_end_to_end",
+        "tests.acceptance.test_agent_wire_id_handling::test_post_returned_id_round_trips",
+        "tests.acceptance.test_api_keys_and_permissions_carry_forward::test_get_api_key_wire_agent_id",
+        "tests.acceptance.test_api_keys_and_permissions_carry_forward::test_grant_permission_wire_svc_no_constraints",
+        "tests.acceptance.test_api_keys_and_permissions_carry_forward::test_list_api_keys_wire_agent_id",
+        "tests.acceptance.test_api_keys_and_permissions_carry_forward::test_revoke_api_key_wire_agent_id",
+        "tests.acceptance.test_api_keys_and_permissions_carry_forward::test_rotate_api_key_wire_agent_id",
+        "tests.acceptance.test_api_keys_and_permissions_chain::test_create_api_key_with_wire_form_agent_id_a1",
+        "tests.acceptance.test_api_keys_and_permissions_chain::test_end_to_end_chain",
+        "tests.acceptance.test_api_keys_and_permissions_chain::test_tenant_permissions_list_returns_grants_a2",
+        "tests.acceptance.test_async_audit_emission::test_aud_mismatch_rejected_event_emitted_in_strict_mode",
+        "tests.acceptance.test_async_audit_emission::test_hash_chain_validates_after_async_appends",
+        "tests.acceptance.test_async_audit_emission::test_proxy_hit_actor_id_non_null",
+        "tests.acceptance.test_async_audit_emission::test_proxy_hit_event_appears_after_proxy_call",
+        "tests.acceptance.test_async_audit_emission::test_token_issued_event_appears_after_jwt_issue",
+        "tests.acceptance.test_budget_config_propagation::test_e2e_config_update_propagation",
+        "tests.acceptance.test_budget_enforcement::test_e2e_budget_ceiling_5_calls_then_429",
+        "tests.acceptance.test_budget_manual_reset::test_e2e_manual_reset_allows_next_call",
+        "tests.acceptance.test_budget_period_rollover::test_e2e_period_rollover_new_counter_created",
+        "tests.acceptance.test_classical_key::test_classical_key_full_flow",
+        "tests.acceptance.test_data_plane_resilience::test_expired_jwt_rejected_by_proxy",
+        "tests.acceptance.test_data_plane_resilience::test_revoked_agent_cannot_issue_jwt",
+        "tests.acceptance.test_data_plane_resilience::test_vault_down_returns_502_no_cred_leak",
+        "tests.acceptance.test_data_plane_resilience::test_wrong_scope_jwt_rejected",
+        "tests.acceptance.test_data_plane_resilience::test_wrong_scope_strict_mode_rejects_with_403",
+        "tests.acceptance.test_data_plane_smoke::test_broker_smoke",
+        "tests.acceptance.test_data_plane_smoke::test_kong_smoke",
+        "tests.acceptance.test_data_plane_smoke::test_proxy_plugin_smoke",
+        "tests.acceptance.test_data_plane_smoke::test_vault_adapter_smoke",
+        "tests.acceptance.test_golden_path::test_ws10_list_versions_end_to_end",
+        "tests.acceptance.test_golden_path::test_ws8_golden_path_agent_to_upstream",
+        "tests.acceptance.test_golden_path::test_ws9_vault_grpc_end_to_end",
+        "tests.acceptance.test_mcp_auth_chain::test_mcp_auth_chain_end_to_end",
+        "tests.acceptance.test_observability::test_audit_chain_valid",
+        "tests.acceptance.test_observability::test_prometheus_targets_all_up",
+        "tests.acceptance.test_ops_hardening::test_cadvisor_returns_metrics",
+        "tests.acceptance.test_ops_hardening::test_prometheus_alert_rules_loaded",
+        "tests.acceptance.test_services_uuid_derivation::test_create_api_key_with_svc_wire_form_post_r12",
+        "tests.acceptance.test_services_uuid_derivation::test_create_service_uuid_derivation_probe",
+        "tests.acceptance.test_test_service_body_parsing::test_test_service_default_body_no_5xx",
+        "tests.acceptance.test_test_service_body_parsing::test_test_service_path_with_leading_slash",
+        "tests.acceptance.test_test_service_body_parsing::test_test_service_unsupported_method_returns_422",
+        "tests.acceptance.test_test_service_body_parsing::test_test_service_with_health_path_returns_ok"
+      ],
+      "skipped_predating": [],
+      "skipped_source": "",
+      "skipped_note": ""
+    },
+    "findings": []
+  }
+}
