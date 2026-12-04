@@ -423,3 +423,8 @@
 {"ts": "2026-12-04T01:49:30.986176Z", "run_id": "r-20261203T2347Z-68e3", "unit": "openspec:admin-ui-agent-governance", "seq": 423, "type": "step.timed", "phase": "verify", "round": 1, "seconds": 830.4}
 {"ts": "2026-12-04T01:49:30.986935Z", "run_id": "r-20261203T2347Z-68e3", "unit": "openspec:admin-ui-agent-governance", "seq": 424, "type": "phase.changed", "from": "verifying", "to": "verified", "trigger": "verify_pass", "exit_code": null}
 {"ts": "2026-12-04T01:49:33.921207Z", "run_id": "r-20261203T2347Z-68e3", "unit": "openspec:admin-ui-agent-governance", "seq": 425, "type": "pr.labels", "number": 484, "labels": ["l4:verified", "l4:needs-answers", "l4:needs-person"]}
+{"ts": "2026-12-04T01:49:40.565892Z", "run_id": "r-20261203T2347Z-68e3", "unit": "openspec:admin-ui-agent-governance", "seq": 426, "type": "pr.ready", "url": "<forge>/WeLikeCode/mintkey/pull/484", "number": 484, "head": "a5a01681e7ffbba3cde79dc84608aa568ee9c3a6"}
+{"ts": "2026-12-04T01:49:40.567178Z", "run_id": "r-20261203T2347Z-68e3", "unit": "openspec:admin-ui-agent-governance", "seq": 427, "type": "phase.changed", "from": "verified", "to": "in_review", "trigger": "hand_off_pushed", "exit_code": 0}
+{"ts": "2026-12-04T01:49:43.065723Z", "run_id": "r-20261203T2347Z-68e3", "unit": "openspec:admin-ui-agent-governance", "seq": 428, "type": "pr.labels", "number": 484, "labels": ["l4:in_review", "l4:needs-answers", "l4:needs-person"]}
+{"ts": "2026-12-04T01:49:44.180128Z", "run_id": "r-20261203T2347Z-68e3", "unit": "openspec:admin-ui-agent-governance", "seq": 429, "type": "lock.released"}
+{"ts": "2026-12-04T01:49:44.180658Z", "run_id": "r-20261203T2347Z-68e3", "unit": "openspec:admin-ui-agent-governance", "seq": 430, "type": "run.finished", "exit_code": 0}
