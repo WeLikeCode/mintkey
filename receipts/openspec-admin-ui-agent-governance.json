@@ -1,0 +1,15 @@
+{
+  "confirmed_at": "2026-12-04T02:01:57Z",
+  "integrated_revision": "b8cbd21f515fa6cdd810d31d78a29d6178deaef3",
+  "merge_commit": "b8cbd21f515fa6cdd810d31d78a29d6178deaef3",
+  "plan_digest": "04a35d5f4509a2d9",
+  "plan_id": "agent-governance",
+  "postcheck": "pass",
+  "pr": "<forge>/WeLikeCode/mintkey/pull/484",
+  "receipt_id": "agent-governance/openspec:admin-ui-agent-governance/1",
+  "repository": "https://github.com/WeLikeCode/mintkey",
+  "reviewed_head": null,
+  "spec_digest": "d3bc7546aab065c0",
+  "target": "staging",
+  "unit_id": "openspec:admin-ui-agent-governance"
+}
