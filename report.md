@@ -1,13 +1,13 @@
 # Delivery plan agent-governance
 
-- Status: stopped
+- Status: completed
 - Repository: https://github.com/WeLikeCode/mintkey
-- Target: staging at 1b32274d37ef4dc97d4639fb1e8d9793aab734c8
+- Target: staging at b8cbd21f515fa6cdd810d31d78a29d6178deaef3
 - Merge: human
 - Activated by: the+github@ciprianiacobescu.com (agent: CLAUDECODE)
 - No promotion target is set. Promotion was not performed.
-- Written: 2026-12-02T21:35:04Z
-- Stopped: unit_escalated (openspec:agent-service-routes): feedback round limit reached (6)
+- Written: 2026-12-04T02:05:05Z
+- Completed at: b8cbd21f515fa6cdd810d31d78a29d6178deaef3
 
 ## Units
 
@@ -61,50 +61,50 @@
 - Usage: $1.88, 3 run(s), 1 attempt(s)
 
 ### openspec:agent-service-routes
-- Result: not integrated
+- Result: integrated at a3233d7ed471530fbb1f4639d39337e402f83e46
 - Pull request: <forge>/WeLikeCode/mintkey/pull/467
-- Merge commit: none
-- Post-merge check: not run
-- Usage: $38.47, 9 run(s), 1 attempt(s)
-- Delegate decisions:
-  - agent-service-routes-fix-6/Q-001 (ambiguous): answer by the delegate (claude-fable-5-1 via claude-code), $1.58
-  - agent-service-routes-fix-1/Q-001 (ambiguous): answer by the delegate (claude-fable-5-1 via claude-code), $1.34
-  - Q-001 (technical): escalated by the delegate (claude-fable-5-1 via claude-code), $1.05: the answer would unfreeze tests/acceptance/openapi_snapshot.json of task 6.1 (delegate.unfreeze is false)
+- Merge commit: a3233d7ed471530fbb1f4639d39337e402f83e46
+- Post-merge check: pass with profile all (13 gate(s) passed; skipped (not configured): build, e2e)
+- Usage: $42.64, 10 run(s), 1 attempt(s)
 
 ### openspec:agent-service-tools
-- Result: not integrated
-- Pull request: none
-- Merge commit: none
-- Post-merge check: not run
-- Usage: $0.00, 0 run(s), 1 attempt(s)
+- Result: integrated at e0ea168576c2e3eb8cc206a5563ad4b27173b479
+- Pull request: <forge>/WeLikeCode/mintkey/pull/478
+- Merge commit: e0ea168576c2e3eb8cc206a5563ad4b27173b479
+- Post-merge check: pass with profile all (13 gate(s) passed; skipped (not configured): build, e2e)
+- Usage: $4.02, 3 run(s), 1 attempt(s)
 
 ### openspec:agent-granted-access
-- Result: not integrated
-- Pull request: none
-- Merge commit: none
-- Post-merge check: not run
-- Usage: $0.00, 0 run(s), 1 attempt(s)
+- Result: integrated at 45483dae6debe98c1b7ad82114687f2e6cd9d7dc
+- Pull request: <forge>/WeLikeCode/mintkey/pull/480
+- Merge commit: 45483dae6debe98c1b7ad82114687f2e6cd9d7dc
+- Post-merge check: pass with profile all (13 gate(s) passed; skipped (not configured): build, e2e)
+- Usage: $3.80, 4 run(s), 1 attempt(s)
 
 ### openspec:agent-access-requests
-- Result: not integrated
-- Pull request: none
-- Merge commit: none
-- Post-merge check: not run
-- Usage: $0.00, 0 run(s), 1 attempt(s)
+- Result: integrated at b56d2c2b8c14dd34b9896402a848a07441c4d748
+- Pull request: <forge>/WeLikeCode/mintkey/pull/482
+- Merge commit: b56d2c2b8c14dd34b9896402a848a07441c4d748
+- Post-merge check: pass with profile all (13 gate(s) passed; skipped (not configured): build, e2e)
+- Usage: $15.97, 11 run(s), 1 attempt(s)
 
 ### openspec:admin-ui-agent-governance
-- Result: not integrated
-- Pull request: none
-- Merge commit: none
-- Post-merge check: not run
-- Usage: $0.00, 0 run(s), 1 attempt(s)
+- Result: integrated at b8cbd21f515fa6cdd810d31d78a29d6178deaef3
+- Pull request: <forge>/WeLikeCode/mintkey/pull/484
+- Merge commit: b8cbd21f515fa6cdd810d31d78a29d6178deaef3
+- Post-merge check: pass with profile all (13 gate(s) passed; skipped (not configured): build, e2e)
+- Usage: $5.15, 3 run(s), 1 attempt(s)
+- Delegate decisions:
+  - Q-001 (ambiguous): answer by the delegate (claude-fable-5-1 via claude-code), $0.88
+  - Q-002 (ambiguous): answer by the delegate (claude-fable-5-1 via claude-code), $0.77
+  - Q-003 (technical): escalated by the delegate (claude-fable-5-1 via claude-code), $1.51: the answer would unfreeze apps/admin-ui/tests/test_services_governance.test.ts of task 4.1 (delegate.unfreeze is false)
 
 ## Batches
 
-- agent-governance (profile none): not checked
+- agent-governance (profile none): accepted at b8cbd21f515fa6cdd810d31d78a29d6178deaef3
 
 ## Usage
 
-- Cost: $91.25
+- Cost: $124.36
 - Of which the readiness review: $13.32
-- Runs that dispatched a unit: 39
+- Runs that dispatched a unit: 61
