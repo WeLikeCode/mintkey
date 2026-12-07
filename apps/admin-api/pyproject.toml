@@ -10,19 +10,19 @@ dependencies = [
     "fastapi[standard]>=0.163.1",
     "sqlalchemy[asyncio]>=2.1.8",
     "asyncpg>=0.32.0",
-    "opentelemetry-sdk>=1.45.2",
+    "opentelemetry-sdk>=1.45.3",
     "opentelemetry-instrumentation-fastapi>=0.50b0",
     "argon2-cffi>=25.1.0",
-    "authlib>=1.9.5",
+    "authlib>=1.9.11",
     "joserfc>=1.8.0",
     "structlog>=26.1.0",
-    "httpx>=0.27",
+    "httpx>=0.29.0",
     "psycopg2-binary>=2.9.13",
-    "grpcio>=1.85.1",
+    "grpcio>=1.86.0",
     "protobuf>=7.36.2",
-    "opentelemetry-exporter-otlp-proto-grpc>=1.45.2",
+    "opentelemetry-exporter-otlp-proto-grpc>=1.45.3",
     "prometheus-client>=0.26.0",
-    "asyncssh>=2.24.1",
+    "asyncssh>=2.24.2",
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -37,9 +37,9 @@ dev = [
     "testcontainers[postgres]>=4.15.0",
     "grpc-stubs>=1.53.0.6",
     "types-protobuf>=7.35.1.20260906",
-    "types-authlib>=1.8.0.20260911",
+    "types-authlib>=1.9.10.20261123",
     "types-PyYAML>=6.0",
-    "hypothesis>=6.170.15",
+    "hypothesis>=6.170.28",
 ]
 
 [tool.uv]
