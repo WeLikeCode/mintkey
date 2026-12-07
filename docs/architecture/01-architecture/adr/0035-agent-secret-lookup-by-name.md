@@ -50,7 +50,7 @@ Each item gets `owner_agent_id`, the `agent_` wire form of the agent that owns t
 | Risk | Severity | Mitigation |
 |---|---|---|
 | By-name lookup leaks another agent's secret or its existence | High | The lookup filters on name, the caller's `agent_id` and `tenant_id` and does not mention `agent_secret_grants`. Unit tests, which fake the database, assert the SQL text and the bound values, that the tenant context is set before the lookup, and that a shared secret by name answers like a missing one; the behaviour on a real Postgres is checked by the e2e smoke step and by RLS (ADR-0008), not by these tests |
-| A name travels in the URL query, so it can appear in access logs and spans, as `secret_id` already does | Low | The value is never in the URL. Guides tell agents not to put sensitive text in a secret's name |
+| A name travels in the URL query, so it can appear in access logs and spans, as `secret_id` already does | Low | The secret's value is never in the URL. Guides tell agents not to put sensitive text in a secret's name |
 | `owner_agent_id` exposes an agent id to a grantee | Low | Decided in D4; the grantee can already read the value; ids are not credentials |
 
 ## Alternatives Considered
