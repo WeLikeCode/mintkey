@@ -1,10 +1,12 @@
 """
 MCP secret_get tool.
 
-GET /v1/tools/secret_get?secret_id=<sec_…>
+GET /v1/tools/secret_get?secret_id=<sec_…>   or   ?name=<name>
 
 Reads the plaintext value of a secret the calling agent owns or has been
-granted read access to.
+granted read access to. Exactly one of secret_id / name is given. A name
+resolves only among the caller's OWN secrets (tenant, caller, name); a shared
+secret is read by secret_id only (ADR-0035).
 
 Anti-enumeration: returns the same status + body for nonexistent AND
 not-visible secrets (ADR-0025.D5, D6).
@@ -12,7 +14,7 @@ not-visible secrets (ADR-0025.D5, D6).
 Plaintext is returned in the response body ONLY. It MUST NOT appear in
 logs, audit payloads, span attributes, or change-event payloads.
 
-Source: ADR-0025; spec agent-secret-storage; design.md D3, D6.
+Source: ADR-0025, ADR-0035; spec agent-secret-storage; design.md D3, D6.
 """
 from __future__ import annotations
 
@@ -41,11 +43,20 @@ _SECRET_NOT_FOUND = JSONResponse(
     },
 )
 
+_EXACTLY_ONE = JSONResponse(
+    status_code=422,
+    content={
+        "code": "mintkey:invalid_argument",
+        "title": "give exactly one of secret_id or name",
+    },
+)
+
 
 @router.get("/secret_get")
 async def secret_get(
     request: Request,
-    secret_id: str = Query(...),
+    secret_id: Optional[str] = Query(default=None),
+    name: Optional[str] = Query(default=None),
     session: AsyncSession = Depends(get_db_session),
     agent_ctx: Optional[dict] = Depends(get_agent_context),
 ) -> JSONResponse:
@@ -54,8 +65,10 @@ async def secret_get(
 
     Parameters
     ----------
-    secret_id : str
+    secret_id : str, optional
         sec_ wire form of the secret.
+    name : str, optional
+        Name of one of the caller's own secrets. Give this or secret_id.
     """
     if agent_ctx is None:
         return JSONResponse(status_code=401, content={"code": "mintkey:auth_required"})
@@ -63,43 +76,62 @@ async def secret_get(
     agent_id: str = agent_ctx["agent_id"]
     tenant_id: str = agent_ctx["tenant_id"]
 
-    # Decode secret_id to DB UUID — return uniform not-found on malformed input
-    if not secret_id.startswith("sec_"):
-        return _SECRET_NOT_FOUND
-    try:
-        secret_db_id = wire_to_db_uuid(secret_id, "sec")
-        uuid.UUID(secret_db_id)  # validate
-    except (ValueError, AttributeError):
-        return _SECRET_NOT_FOUND
+    # Exactly one of secret_id / name; an empty string counts as not given
+    if bool(secret_id) == bool(name):
+        return _EXACTLY_ONE
 
-    await set_tenant_context(session, tenant_id)
+    if name:
+        await set_tenant_context(session, tenant_id)
 
-    # Resolve owner-or-shared visibility with a single SQL query
-    vis = await session.execute(
-        text(
-            "SELECT s.id, s.name, s.version, s.content_type,"
-            "  CASE WHEN s.agent_id = :cagent THEN 'owner' ELSE 'shared' END AS access"
-            " FROM agent_secrets s"
-            " WHERE s.id = :gsecret AND s.tenant_id = :gtid"
-            "   AND ("
-            "     s.agent_id = :cagent2"
-            "     OR EXISTS ("
-            "       SELECT 1 FROM agent_secret_grants g"
-            "       WHERE g.secret_id = s.id AND g.recipient_agent_id = :cagent3"
-            "         AND g.tenant_id = :gtid2"
-            "     )"
-            "   )"
-        ),
-        {
-            "cagent": agent_id,
-            "gsecret": secret_db_id,
-            "gtid": tenant_id,
-            "cagent2": agent_id,
-            "cagent3": agent_id,
-            "gtid2": tenant_id,
-        },
-    )
-    row = vis.fetchone()
+        # By name: the caller's OWN secrets only — never reads share grants
+        found = await session.execute(
+            text(
+                "SELECT s.id, s.name, s.version, s.content_type, 'owner' AS access"
+                " FROM agent_secrets s"
+                " WHERE s.name = :gname AND s.agent_id = :gnagent"
+                "   AND s.tenant_id = :gntid"
+            ),
+            {"gname": name, "gnagent": agent_id, "gntid": tenant_id},
+        )
+        row = found.fetchone()
+    else:
+        # Decode secret_id to DB UUID — return uniform not-found on malformed input
+        if not secret_id.startswith("sec_"):
+            return _SECRET_NOT_FOUND
+        try:
+            secret_db_id = wire_to_db_uuid(secret_id, "sec")
+            uuid.UUID(secret_db_id)  # validate
+        except (ValueError, AttributeError):
+            return _SECRET_NOT_FOUND
+
+        await set_tenant_context(session, tenant_id)
+
+        # Resolve owner-or-shared visibility with a single SQL query
+        vis = await session.execute(
+            text(
+                "SELECT s.id, s.name, s.version, s.content_type,"
+                "  CASE WHEN s.agent_id = :cagent THEN 'owner' ELSE 'shared' END AS access"
+                " FROM agent_secrets s"
+                " WHERE s.id = :gsecret AND s.tenant_id = :gtid"
+                "   AND ("
+                "     s.agent_id = :cagent2"
+                "     OR EXISTS ("
+                "       SELECT 1 FROM agent_secret_grants g"
+                "       WHERE g.secret_id = s.id AND g.recipient_agent_id = :cagent3"
+                "         AND g.tenant_id = :gtid2"
+                "     )"
+                "   )"
+            ),
+            {
+                "cagent": agent_id,
+                "gsecret": secret_db_id,
+                "gtid": tenant_id,
+                "cagent2": agent_id,
+                "cagent3": agent_id,
+                "gtid2": tenant_id,
+            },
+        )
+        row = vis.fetchone()
     if row is None:
         return _SECRET_NOT_FOUND
 

@@ -1,15 +1,18 @@
 """
 MCP secret_list tool.
 
-GET /v1/tools/secret_list[?after=sec_…&limit=N]
+GET /v1/tools/secret_list[?after=sec_…&limit=N&name=<name>]
 
 Returns metadata for all secrets the calling agent owns plus all secrets
-shared with it. Never returns secret values.
+shared with it. Never returns secret values. The optional name is an
+exact-match filter over both sets; it combines with after and limit. Each item
+carries owner_agent_id (agent_ wire form) so shared secrets of the same name
+can be told apart (ADR-0035).
 
 Pagination: cursor-based (ordered by UUID PK — stable but not time-ordered,
 since IDs are random UUIDv4 values).
 
-Source: ADR-0025; tools.yaml secret_list schema; design.md D3.
+Source: ADR-0025, ADR-0035; tools.yaml secret_list schema; design.md D3.
 """
 from __future__ import annotations
 
@@ -34,6 +37,7 @@ async def secret_list(
     request: Request,
     after: Optional[str] = Query(default=None),
     limit: int = Query(default=50, ge=1, le=200),
+    name: Optional[str] = Query(default=None),
     session: AsyncSession = Depends(get_db_session),
     agent_ctx: Optional[dict] = Depends(get_agent_context),
 ) -> JSONResponse:
@@ -46,6 +50,8 @@ async def secret_list(
         Pagination cursor — sec_ wire ID from previous page (exclusive).
     limit : int
         Page size (1–200, default 50).
+    name : str, optional
+        Exact-match filter on the secret name (owned and shared).
     """
     if agent_ctx is None:
         return JSONResponse(status_code=401, content={"code": "mintkey:auth_required"})
@@ -78,63 +84,47 @@ async def secret_list(
 
     await set_tenant_context(session, tenant_id)
 
-    # Fetch owned + shared in one union query, ordered by id (UUID PK order)
-    if after_uuid is None:
-        result = await session.execute(
-            text(
-                "SELECT s.id, s.name, s.version, s.size_bytes, s.content_type,"
-                "       s.created_at, s.updated_at,"
-                "       'owner' AS access"
-                " FROM agent_secrets s"
-                " WHERE s.agent_id = :lagent AND s.tenant_id = :ltid"
-                " UNION ALL"
-                " SELECT s.id, s.name, s.version, s.size_bytes, s.content_type,"
-                "        s.created_at, s.updated_at,"
-                "        'shared' AS access"
-                " FROM agent_secrets s"
-                " JOIN agent_secret_grants g ON g.secret_id = s.id"
-                " WHERE g.recipient_agent_id = :lagent2 AND g.tenant_id = :ltid2"
-                " ORDER BY id"
-                " LIMIT :llimit"
-            ),
-            {
-                "lagent": agent_id,
-                "ltid": tenant_id,
-                "lagent2": agent_id,
-                "ltid2": tenant_id,
-                "llimit": limit + 1,
-            },
-        )
-    else:
-        result = await session.execute(
-            text(
-                "SELECT s.id, s.name, s.version, s.size_bytes, s.content_type,"
-                "       s.created_at, s.updated_at,"
-                "       'owner' AS access"
-                " FROM agent_secrets s"
-                " WHERE s.agent_id = :lagent AND s.tenant_id = :ltid"
-                "   AND s.id > :lafter"
-                " UNION ALL"
-                " SELECT s.id, s.name, s.version, s.size_bytes, s.content_type,"
-                "        s.created_at, s.updated_at,"
-                "        'shared' AS access"
-                " FROM agent_secrets s"
-                " JOIN agent_secret_grants g ON g.secret_id = s.id"
-                " WHERE g.recipient_agent_id = :lagent2 AND g.tenant_id = :ltid2"
-                "   AND s.id > :lafter2"
-                " ORDER BY id"
-                " LIMIT :llimit"
-            ),
-            {
-                "lagent": agent_id,
-                "ltid": tenant_id,
-                "lagent2": agent_id,
-                "ltid2": tenant_id,
-                "lafter": after_uuid,
-                "lafter2": after_uuid,
-                "llimit": limit + 1,
-            },
-        )
+    # Fetch owned + shared in one union query, ordered by id (UUID PK order).
+    # The cursor and the optional name filter are appended to BOTH branches;
+    # a filter that is not given adds no predicate and binds no NULL.
+    owner_extra = shared_extra = ""
+    params: dict = {
+        "lagent": agent_id,
+        "ltid": tenant_id,
+        "lagent2": agent_id,
+        "ltid2": tenant_id,
+        "llimit": limit + 1,
+    }
+    if after_uuid is not None:
+        owner_extra += " AND s.id > :lafter"
+        shared_extra += " AND s.id > :lafter2"
+        params["lafter"] = params["lafter2"] = after_uuid
+    if name:
+        owner_extra += " AND s.name = :lname"
+        shared_extra += " AND s.name = :lname2"
+        params["lname"] = params["lname2"] = name
+
+    result = await session.execute(
+        text(
+            "SELECT s.id, s.name, s.version, s.size_bytes, s.content_type,"
+            "       s.created_at, s.updated_at, s.agent_id AS owner_agent_id,"
+            "       'owner' AS access"
+            " FROM agent_secrets s"
+            " WHERE s.agent_id = :lagent AND s.tenant_id = :ltid"
+            + owner_extra +
+            " UNION ALL"
+            " SELECT s.id, s.name, s.version, s.size_bytes, s.content_type,"
+            "        s.created_at, s.updated_at, s.agent_id AS owner_agent_id,"
+            "        'shared' AS access"
+            " FROM agent_secrets s"
+            " JOIN agent_secret_grants g ON g.secret_id = s.id"
+            " WHERE g.recipient_agent_id = :lagent2 AND g.tenant_id = :ltid2"
+            + shared_extra +
+            " ORDER BY id"
+            " LIMIT :llimit"
+        ),
+        params,
+    )
 
     rows = result.fetchall()
 
@@ -152,6 +142,7 @@ async def secret_list(
             "size_bytes": int(row.size_bytes) if row.size_bytes is not None else 0,
             "content_type": row.content_type,
             "access": row.access,
+            "owner_agent_id": db_uuid_to_wire(str(row.owner_agent_id), "agent"),
             "created_at": row.created_at.isoformat() if row.created_at else None,
             "updated_at": row.updated_at.isoformat() if row.updated_at else None,
         }

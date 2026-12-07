@@ -216,22 +216,31 @@ TOOLS: list[dict] = [
     },
     {
         "name": "secret_get",
-        "description": "Read the plaintext value of a secret you own or were granted read access to.",
+        "description": (
+            "Read the plaintext value of a secret you own or were granted read access to. "
+            "Give exactly one of secret_id or name (a name finds only your own secrets)."
+        ),
         "inputSchema": {
             "type": "object",
             "properties": {
                 "secret_id": {
                     "type": "string",
-                    "description": "sec_ wire form of the secret ID.",
-                }
+                    "description": "sec_ wire form of the secret ID. Give this or name, not both.",
+                },
+                "name": {
+                    "type": "string",
+                    "description": "Name of one of your own secrets (exact match). Give this or secret_id, not both.",
+                },
             },
-            "required": ["secret_id"],
             "additionalProperties": False,
         },
     },
     {
         "name": "secret_list",
-        "description": "List metadata for secrets you own or that are shared with you. Never returns values.",
+        "description": (
+            "List metadata for secrets you own or that are shared with you. Never returns values. "
+            "Optional exact-match name filter."
+        ),
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -244,22 +253,32 @@ TOOLS: list[dict] = [
                     "description": "Page size (1–200, default 50).",
                     "default": 50,
                 },
+                "name": {
+                    "type": "string",
+                    "description": "Only secrets with exactly this name (owned and shared).",
+                },
             },
             "additionalProperties": False,
         },
     },
     {
         "name": "secret_delete",
-        "description": "Delete a secret you own. Cascades share grants. Idempotent.",
+        "description": (
+            "Delete a secret you own, by secret_id or name (give exactly one). Cascades share grants. "
+            "Safe to repeat: the second call changes nothing and answers secret_not_found."
+        ),
         "inputSchema": {
             "type": "object",
             "properties": {
                 "secret_id": {
                     "type": "string",
-                    "description": "sec_ wire form of the secret ID.",
-                }
+                    "description": "sec_ wire form of the secret ID. Give this or name, not both.",
+                },
+                "name": {
+                    "type": "string",
+                    "description": "Name of one of your own secrets (exact match). Give this or secret_id, not both.",
+                },
             },
-            "required": ["secret_id"],
             "additionalProperties": False,
         },
     },
@@ -714,6 +733,11 @@ async def _handle_tools_call(
     return _jsonrpc_result(request_id, _upstream_to_tool_result(upstream))
 
 
+def _secret_identifier(args: dict) -> dict:
+    """The secret_id / name arguments that were given (an empty string is not given)."""
+    return {k: args[k] for k in ("secret_id", "name") if args.get(k)}
+
+
 async def _dispatch_tool(
     client: httpx.AsyncClient,
     name: str,
@@ -796,14 +820,9 @@ async def _dispatch_tool(
         )
 
     if name == "secret_get":
-        secret_id = args.get("secret_id")
-        if not secret_id:
-            return _synthetic_error_response(
-                422,
-                {"code": "mintkey:invalid_params", "detail": "'secret_id' argument is required"},
-            )
+        # Forward what was given; the REST handler enforces "exactly one".
         return await client.get(
-            "/v1/tools/secret_get", headers=auth_header, params={"secret_id": secret_id}
+            "/v1/tools/secret_get", headers=auth_header, params=_secret_identifier(args)
         )
 
     if name == "secret_list":
@@ -812,19 +831,15 @@ async def _dispatch_tool(
             params["after"] = args["after"]
         if args.get("limit") is not None:
             params["limit"] = args["limit"]
+        if args.get("name"):
+            params["name"] = args["name"]
         return await client.get(
             "/v1/tools/secret_list", headers=auth_header, params=params
         )
 
     if name == "secret_delete":
-        secret_id = args.get("secret_id")
-        if not secret_id:
-            return _synthetic_error_response(
-                422,
-                {"code": "mintkey:invalid_params", "detail": "'secret_id' argument is required"},
-            )
         return await client.delete(
-            "/v1/tools/secret_delete", headers=auth_header, params={"secret_id": secret_id}
+            "/v1/tools/secret_delete", headers=auth_header, params=_secret_identifier(args)
         )
 
     # Publisher service tools (agent-service-tools)
