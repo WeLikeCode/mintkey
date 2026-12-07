@@ -38,6 +38,7 @@ When an open question is resolved, it moves into an ADR (or amendment) and the e
 | OQ‑024 | `/v1/services` and `/v1/agents` (tenant-prefix-less) — needed? | 🟢 | P2G coverage audit | Phase 2 | Open |
 | OQ‑025 | `/v1/audit` (tenant-prefix-less) — redundant with `/v1/tenants/{id}/audit`? | 🟢 | P2G coverage audit | Phase 2 | Open |
 | OQ‑026 | `/v1/tenants/{id}/changes` SSE feed — deferred; design needed | 🟡 | P2G coverage audit | Phase 2 | Open |
+| OQ‑027 | Short-lived token for the agent's own tools (`/v1/tools/*`) — design and revocation | 🟢 | Issue #491 item 6 / [P‑012](../proposal/P-012-agent-tools-token.md) | Phase 2 | Open |
 
 ---
 
@@ -96,6 +97,9 @@ OpenAPI lists `GET /v1/audit` without a tenant prefix, alongside the already-imp
 
 ### OQ‑026 — `/v1/tenants/{id}/changes` SSE feed deferred 🟡
 The OpenAPI contract defines `GET /v1/tenants/{id}/changes` as an SSE (Server-Sent Events) feed for per-tenant change events. This is architecturally distinct from the implemented `GET /v1/changes` (global feed with tenant filtering). The per-tenant SSE variant requires SSE response type support in FastAPI and a separate design decision on whether it duplicates or replaces the global feed. **Phase 2** — design the SSE response, decide on overlap with `/v1/changes`, then implement.
+
+### OQ‑027 — Short‑lived token for the agent's own tools (`/v1/tools/*`) 🟢
+An agent can authenticate its own tools (`secret_put/get/list/delete` and the other non‑brokered `/v1/tools/*` calls) only with the long‑lived `mk_agent_` key, so a child process that needs one secret must hold a credential that can do everything the agent can do, until the key is revoked. Service access already has a short‑lived token ([ADR‑0006](adr/0006-token-format-and-binding.md)); [ADR‑0025](adr/0025-agent-stored-secrets.md) D8 and its rejected alternative ("Brokered JWT for secret access") kept secrets off tokens. [P‑012](../proposal/P-012-agent-tools-token.md) sketches a separate token class (own audience, a named subset of tools, ~10‑minute TTL). **Open**: whether to build it; how revocation reaches the MCP server within the [S‑OPS‑1](03-quality-attributes.md) window (per‑call agent check vs. the revocation channel); whether `/mcp` accepts the token too; whether a token may be limited to named secrets. Needs a new ADR that amends ADR‑0025 D8 if accepted. **Phase 2** — raised by issue #491 item 6.
 
 ## Maintenance
 - New issues found in adversarial reviews land here as `OQ‑NNN`.
