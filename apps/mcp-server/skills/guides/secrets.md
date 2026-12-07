@@ -21,6 +21,14 @@ put an upstream service's URL or credential in `secret_put` to "call it later" �
 that is the proxy's job (`mintkey://guides/rest-api`). `secret_put` is config
 the agent holds, not a way to reach operator-registered services.
 
+## Where to call: `mcp_url`
+The secret tools are served by the MCP server, on the base URL that
+`mintkey_bootstrap` returns as `mcp_url` (`GET /v1/tools/bootstrap`, no key
+needed; `http://localhost:8082` locally), NOT by the admin API (`:8080`). Read it
+from the environment variable `MINTKEY_MCP_URL` in your client. Every REST path
+below is `<mcp_url>/v1/tools/…`. The REST contract is
+`docs/architecture/contracts/rest/agent-tools.openapi.yaml`.
+
 ## Authentication: your `mk_agent_` key directly — nothing else
 Secret tools do NOT use brokered JWTs. Do NOT call `mintkey_request_token` for
 them — there is no `read:secrets` action to request, and secrets are not in
@@ -31,10 +39,10 @@ your OWN secrets, and READ secrets an operator shared with you. Send your
 ## The 4 tools
 | Tool | Who may call | REST endpoint | Notes |
 |---|---|---|---|
-| `secret_put` | owner | `POST /v1/tools/secret_put` | create (version=1) or overwrite (version++) |
-| `secret_get` | owner or shared-with | `GET /v1/tools/secret_get?secret_id=sec_…` | returns plaintext (query param, not path) |
-| `secret_list` | owner or shared-with | `GET /v1/tools/secret_list` | metadata only, NO values; cursor paging |
-| `secret_delete` | owner only | `DELETE /v1/tools/secret_delete?secret_id=sec_…` | permanent; cascades share grants; idempotent |
+| `secret_put` | owner | `POST /v1/tools/secret_put` | create (version=1) or overwrite (version++); both answer 200 |
+| `secret_get` | owner or shared-with | `GET /v1/tools/secret_get?secret_id=sec_…` or `?name=…` | returns plaintext (query param, not path); give exactly one of `secret_id` / `name` |
+| `secret_list` | owner or shared-with | `GET /v1/tools/secret_list[?name=…]` | metadata only, NO values; cursor paging; optional exact-match `name` filter |
+| `secret_delete` | owner only | `DELETE /v1/tools/secret_delete?secret_id=sec_…` or `?name=…` | permanent; cascades share grants; safe to repeat: the 2nd call changes nothing and answers `404 secret_not_found` |
 
 ### Store (2-step total: just put — no token needed)
 ```json
@@ -43,27 +51,44 @@ your OWN secrets, and READ secrets an operator shared with you. Send your
                  "content_type": "text/plain" } }
 // → { "secret_id": "sec_01HX...", "name": "db-password", "version": 1 }
 ```
-### Read it back
+`secret_put` answers 200 both when it creates and when it overwrites; `version: 1`
+in the answer means it was created, a higher version means it overwrote.
+### Read it back (by id, or by the name you stored it under)
 ```json
 { "tool": "secret_get", "arguments": { "secret_id": "sec_01HX..." } }
+{ "tool": "secret_get", "arguments": { "name": "db-password" } }
 // → { "secret_id":"sec_01HX...", "name":"db-password", "version":1,
 //      "value":"s3cr3t", "access":"owner" }
 ```
+Give EXACTLY ONE of `secret_id` / `name` (both, or neither, is `422 invalid_argument`).
+A `name` finds only YOUR OWN secrets: a secret shared with you is read by
+`secret_id`, and by name it answers `404 secret_not_found`, like a name that does
+not exist.
 ### List (owned + shared, never values)
 ```json
 { "tool": "secret_list", "arguments": {} }
+{ "tool": "secret_list", "arguments": { "name": "db-password" } }
 // → { "secrets":[{ "secret_id":"sec_01HX...", "name":"db-password",
 //        "version":1, "size_bytes":6, "access":"owner",
+//        "owner_agent_id":"agent_01HY...",
 //        "created_at":"...", "updated_at":"..." }], "next_cursor": null }
 ```
+`name` is an exact-match filter over owned and shared secrets; it combines with
+`after` and `limit`. `owner_agent_id` tells which agent owns each secret, so two
+shared secrets with the same name can be told apart.
 ### Delete (owner only, permanent)
 ```json
 { "tool": "secret_delete", "arguments": { "secret_id": "sec_01HX..." } }
+{ "tool": "secret_delete", "arguments": { "name": "db-password" } }
 // → {}  (200)
 ```
+Safe to repeat, but not idempotent in status: deleting the same secret again
+changes nothing and answers `404 secret_not_found` (the same answer as an id that
+never existed or is not yours).
 
 ## Validation & limits
 - `name` must match `^[a-zA-Z0-9._-]{1,128}$`; else `422 invalid_argument`.
+- `secret_get` / `secret_delete`: both `secret_id` and `name`, or neither (an empty string counts as not given) → `422 invalid_argument`. No key → `401` first. A malformed `secret_id` → `404 secret_not_found`.
 - `value` ≤ 65,536 bytes UTF-8; base64-encode binary yourself; else `422`.
 - `content_type` is an optional free-text hint (e.g. `application/json`).
 
@@ -94,7 +119,7 @@ operator; there is no agent-side share API.
   reader_agent_id/access — never the value). Creates/updates/deletes audit too.
 - **Anti-enumeration**: `secret_get` and `secret_delete` return the SAME
   `404 secret_not_found` whether the secret doesn't exist OR exists but isn't
-  visible to you — you cannot probe for others' secrets.
+  visible to you — by id or by name — you cannot probe for others' secrets.
 - **Deletion is permanent** — metadata row + vault blob + share grants (CASCADE)
   all gone. No soft-delete, no recovery.
 

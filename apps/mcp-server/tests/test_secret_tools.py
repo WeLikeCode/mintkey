@@ -12,7 +12,7 @@ Key invariants asserted:
   - Oversized value rejected (>65536 bytes).
   - Unauthenticated calls return 401.
   - owner/shared distinction in list and get responses.
-  - Idempotent delete.
+  - Delete is safe to repeat: the second call is 404 secret_not_found.
   - Audit payload contains no plaintext value.
   - Lookup by name (ADR-0035): exactly one of secret_id / name, own secrets only.
   - secret_list name filter and owner_agent_id (ADR-0035).
