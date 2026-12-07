@@ -89,8 +89,12 @@ jobs:
         run: |
           python3 -c "
           import yaml, openapi_spec_validator as v
-          v.validate(yaml.safe_load(open('docs/architecture/contracts/rest/openapi.yaml')))
-          print('OpenAPI: OK')
+          for p in [
+            'docs/architecture/contracts/rest/openapi.yaml',
+            'docs/architecture/contracts/rest/agent-tools.openapi.yaml',
+          ]:
+            v.validate(yaml.safe_load(open(p)))
+            print(f'{p}: OK')
           "
       - name: Validate JSON Schemas
         run: |
