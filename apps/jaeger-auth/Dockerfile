@@ -20,7 +20,7 @@ RUN mkdir -p /tmp/build && cd /tmp/build && \
       -o /bin/oauth2-proxy github.com/oauth2-proxy/oauth2-proxy/v7
 
 # Pinned 2026-10-17; re-pin every quarter.
-FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
 
 # wget is needed for the HEALTHCHECK; xxd is no longer needed (cookie secret
 # is passed via --cookie-secret-file, not read/decoded in the entrypoint).
