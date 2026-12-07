@@ -70,6 +70,7 @@ func TestGuardedUpstreamDial(t *testing.T) {
 		{"rfc1918 172.16/12", "172.20.0.3", "172.20.0.3:8443"},
 		{"rfc1918 192.168/16", "192.168.1.10", "192.168.1.10:8443"},
 		{"ula", "fd00::1", "[fd00::1]:8443"},
+		{"orbstack host gateway", "0.250.250.254", "0.250.250.254:8443"},
 		{"public literal", "93.184.216.34", "93.184.216.34:8443"},
 		{"public hostname dials the vetted ip", "public.example", "93.184.216.34:8443"},
 		{"private hostname dials the vetted ip", "private.example", "10.213.1.5:8443"},

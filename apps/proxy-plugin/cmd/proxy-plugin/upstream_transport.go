@@ -25,7 +25,7 @@ var errUpstreamAddrRefused = errors.New("upstream address not permitted")
 var upstreamBlockedPrefixes = []netip.Prefix{
 	netip.MustParsePrefix("127.0.0.0/8"),    // loopback
 	netip.MustParsePrefix("169.254.0.0/16"), // link-local
-	netip.MustParsePrefix("0.0.0.0/8"),      // unspecified
+	netip.MustParsePrefix("0.0.0.0/32"),     // unspecified (not 0/8: OrbStack's host gateway is 0.250.250.254)
 	netip.MustParsePrefix("224.0.0.0/4"),    // multicast
 	netip.MustParsePrefix("240.0.0.0/4"),    // reserved
 	netip.MustParsePrefix("::1/128"),        // loopback
