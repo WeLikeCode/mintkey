@@ -15,8 +15,9 @@ info:
     ## Base URL
     The base URL of every `/v1/tools/*` path is the `mcp_url` field of the bootstrap
     answer (`mintkey_bootstrap`, or `GET /v1/tools/bootstrap`, which needs no key). A
-    client SHOULD read it from the environment variable `MINTKEY_MCP_URL`. The local
-    stack answers `http://localhost:8082`.
+    client SHOULD read it from the environment variable `MINTKEY_MCP_URL`. It is a bare
+    base URL with no trailing slash and no `/mcp` suffix; the server builds it from its own
+    `MINTKEY_MCP_PUBLIC_URL` (legacy alias `MINTKEY_MCP_URL`), default `http://localhost:8082`.
 
     ## Authentication
     Send the agent's own API key (`mk_agent_…`) as `Authorization: Bearer mk_agent_…` or as
