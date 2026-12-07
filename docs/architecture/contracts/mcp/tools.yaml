@@ -1381,6 +1381,9 @@ tools:
       The value is envelope-encrypted (AES-256-GCM, fresh DEK per write)
       before reaching storage. Requires `write:secrets` scope.
       Storing to an existing name increments the version.
+      Answers 200 both for a first store and for an overwrite; `version: 1`
+      in the answer means the secret was created, a higher version means it
+      was overwritten.
       REST: POST /v1/tools/secret_put
       Emits audit event: agent_secret.created (first store) or agent_secret.updated (overwrite).
     x-mintkey-scope: "write:secrets"
@@ -1434,10 +1437,13 @@ tools:
   - name: "secret_get"
     description: |
       Read the plaintext value of a secret the calling agent owns or has
-      been granted read access to. Returns the uniform not-found error for
-      both nonexistent and not-visible secrets (anti-enumeration, ADR-0025.D5).
+      been granted read access to. Give exactly one of `secret_id` or `name`
+      (ADR-0035): a `name` resolves only among the caller's OWN secrets, so a
+      secret shared with the caller is read by `secret_id` only. Returns the
+      uniform not-found error for both nonexistent and not-visible secrets
+      (anti-enumeration, ADR-0025.D5).
       Requires `read:secrets` scope.
-      REST: GET /v1/tools/secret_get?secret_id=<sec_…>
+      REST: GET /v1/tools/secret_get?secret_id=<sec_…> or ?name=<name>
       Emits audit event: agent_secret.read (identifier-only payload, no value).
     x-mintkey-scope: "read:secrets"
     x-mintkey-status: "implemented"
@@ -1445,10 +1451,17 @@ tools:
       $schema: "https://json-schema.org/draft/2020-12/schema"
       type: object
       additionalProperties: false
-      required: [secret_id]
       properties:
         secret_id:
           $ref: "#/$defs/secret_id"
+        name:
+          type: string
+          description: |
+            Name of one of the caller's own secrets (exact match). Give this
+            or `secret_id`, never both. An empty string counts as not given.
+      oneOf:
+        - required: [secret_id]
+        - required: [name]
     output_schema:
       $schema: "https://json-schema.org/draft/2020-12/schema"
       type: object
@@ -1480,7 +1493,10 @@ tools:
           Secret does not exist or is not visible to the calling agent
           (uniform not-found — indistinguishable by design, ADR-0025.D5).
       - code: "invalid_argument"
-        message: "`secret_id` is malformed."
+        message: |
+          Both `secret_id` and `name` were given, or neither (an empty string
+          counts as not given). A malformed `secret_id` is not an argument
+          error: it answers `secret_not_found`.
       - code: "not_authorized"
         message: "Agent is not authenticated or has been revoked."
       - code: "unavailable"
@@ -1492,7 +1508,11 @@ tools:
       List metadata for all secrets the calling agent owns plus all secrets
       shared with it. Never returns secret values. Requires `read:secrets` scope.
       REST: GET /v1/tools/secret_list
-      Pagination by ULID cursor (after / limit).
+      Pagination by ULID cursor (after / limit). The optional `name` filter
+      keeps only secrets whose name equals it (owned and shared); it combines
+      with `after` and `limit`, and the order and the cursor do not change.
+      Each item carries `owner_agent_id`, so two shared secrets with the
+      same name can be told apart (ADR-0035).
     x-mintkey-scope: "read:secrets"
     x-mintkey-status: "implemented"
     input_schema:
@@ -1508,6 +1528,12 @@ tools:
           minimum: 1
           maximum: 200
           default: 50
+        name:
+          type: string
+          description: |
+            Optional exact-match filter on the secret name. An empty string
+            means no filter; a name that does not match the secret_put
+            pattern matches nothing (empty page).
     output_schema:
       $schema: "https://json-schema.org/draft/2020-12/schema"
       type: object
@@ -1519,12 +1545,15 @@ tools:
           items:
             type: object
             additionalProperties: false
-            required: [secret_id, name, version, size_bytes, access, created_at, updated_at]
+            required: [secret_id, name, version, size_bytes, access, owner_agent_id, created_at, updated_at]
             properties:
               secret_id:
                 $ref: "#/$defs/secret_id"
               name:
                 type: string
+              owner_agent_id:
+                $ref: "#/$defs/agent_id"
+                description: The agent that owns the secret (the caller for access=owner).
               version:
                 type: integer
                 minimum: 1
@@ -1553,10 +1582,13 @@ tools:
   - name: "secret_delete"
     description: |
       Delete a secret owned by the calling agent. Cascades any share grants.
-      Idempotent: returns success for already-deleted secrets.
-      Returns the uniform not-found error for secrets not owned by the caller
-      (anti-enumeration, ADR-0025.D5). Requires `delete:secrets` scope.
-      REST: DELETE /v1/tools/secret_delete?secret_id=<sec_…>
+      Give exactly one of `secret_id` or `name` (ADR-0035); a `name` resolves
+      only among the caller's own secrets.
+      Safe to repeat: the second call changes nothing and answers
+      `secret_not_found`. The same uniform not-found error is returned for
+      secrets not owned by the caller (anti-enumeration, ADR-0025.D5).
+      Requires `delete:secrets` scope.
+      REST: DELETE /v1/tools/secret_delete?secret_id=<sec_…> or ?name=<name>
       Emits audit event: agent_secret.deleted.
     x-mintkey-scope: "delete:secrets"
     x-mintkey-status: "implemented"
@@ -1564,10 +1596,17 @@ tools:
       $schema: "https://json-schema.org/draft/2020-12/schema"
       type: object
       additionalProperties: false
-      required: [secret_id]
       properties:
         secret_id:
           $ref: "#/$defs/secret_id"
+        name:
+          type: string
+          description: |
+            Name of one of the caller's own secrets (exact match). Give this
+            or `secret_id`, never both. An empty string counts as not given.
+      oneOf:
+        - required: [secret_id]
+        - required: [name]
     output_schema:
       $schema: "https://json-schema.org/draft/2020-12/schema"
       type: object
@@ -1578,8 +1617,11 @@ tools:
         message: |
           Secret does not exist or is not owned by the calling agent
           (uniform not-found — indistinguishable by design, ADR-0025.D5).
+          Also the answer to a second delete of the same secret.
       - code: "invalid_argument"
-        message: "`secret_id` is malformed."
+        message: |
+          Both `secret_id` and `name` were given, or neither (an empty string
+          counts as not given). A malformed `secret_id` answers `secret_not_found`.
       - code: "not_authorized"
         message: "Agent is not authenticated or has been revoked."
       - code: "unavailable"

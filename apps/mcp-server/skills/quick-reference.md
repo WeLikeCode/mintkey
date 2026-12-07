@@ -27,10 +27,11 @@ Never add upstream auth — the proxy injects it silently.
 mintkey_discover()
 mintkey_describe_service({ service_id })
 mintkey_request_token({ service_id, action })  →  { token, expires_at, [ssh_connect] }
-secret_put({ name, value, [content_type] })    →  { secret_id, version }
-secret_get({ secret_id })                      →  { value, access }
-secret_list({ [after], [limit] })              →  { secrets[], next_cursor }
-secret_delete({ secret_id })
+secret_put({ name, value, [content_type] })    →  { secret_id, version }   (200 on create and overwrite; version 1 = created)
+secret_get({ secret_id } | { name })           →  { value, access }        (exactly one; name = your own secrets only)
+secret_list({ [after], [limit], [name] })      →  { secrets[], next_cursor }   (items have owner_agent_id)
+secret_delete({ secret_id } | { name })        →  {}   (a second delete answers 404 secret_not_found)
+Secret tools are served at bootstrap.mcp_url (env MINTKEY_MCP_URL), not the admin API.
 ```
 
 ## connect_type routing

@@ -1,0 +1,443 @@
+openapi: 3.1.0
+info:
+  title: Mintkey Agent Tools REST API (secret tools)
+  version: "0.1.0-preview.1"
+  summary: Agent-facing REST surface of the Mintkey MCP server — the four agent secret tools.
+  description: |
+    The REST form of the agent secret tools (`secret_put`, `secret_get`, `secret_list`,
+    `secret_delete`; ADR-0025, ADR-0035). The same tools are available as MCP tools over
+    JSON-RPC (`POST /mcp`); the catalog of those is `contracts/mcp/tools.yaml`.
+
+    **This is not the admin API.** The operator-facing control plane is
+    `openapi.yaml` in this folder and is served by admin-api (port 8080 locally). The paths
+    here are served by the MCP server (port 8082 locally) and are NOT in `openapi.yaml`.
+
+    ## Base URL
+    The base URL of every `/v1/tools/*` path is the `mcp_url` field of the bootstrap
+    answer (`mintkey_bootstrap`, or `GET /v1/tools/bootstrap`, which needs no key). A
+    client SHOULD read it from the environment variable `MINTKEY_MCP_URL`. It is a bare
+    base URL with no trailing slash and no `/mcp` suffix; the server builds it from its own
+    `MINTKEY_MCP_PUBLIC_URL` (legacy alias `MINTKEY_MCP_URL`), default `http://localhost:8082`.
+
+    ## Authentication
+    Send the agent's own API key (`mk_agent_…`) as `Authorization: Bearer mk_agent_…` or as
+    `X-API-Key: mk_agent_…`. These tools do NOT use brokered JWTs and do not call
+    `request_token`. A missing or rejected key answers `401 mintkey:auth_required`. When
+    the key could not be checked (the admin API did not answer) the server answers
+    `503 mintkey:auth_unavailable` with `Retry-After: 1`; retry.
+
+    ## Identifiers and errors
+    Secret ids are `sec_` + 26 Crockford base32 characters; agent ids are `agent_` + 26.
+    Errors Mintkey raises have the body `{"code": "mintkey:…", "title": "…"}`. Two
+    exceptions have another shape and are described where they occur: the validation
+    error FastAPI raises itself (`{"detail": […]}`, status 422), and an unhandled server
+    failure (status 500, plain text).
+
+    ## Tenant and agent scope
+    The tenant and the calling agent come from the key, never from an argument.
+    Secrets are unique per (tenant, owning agent, name).
+  license:
+    name: Apache-2.0
+    identifier: Apache-2.0
+servers:
+  - url: http://localhost:8082
+    description: Local stack. In general the `mcp_url` of the bootstrap answer (`MINTKEY_MCP_URL`).
+tags:
+  - name: AgentSecrets
+    description: Secrets an agent stores, reads back, lists and deletes (ADR-0025, ADR-0035).
+security:
+  - AgentBearer: []
+  - AgentApiKeyHeader: []
+paths:
+  /v1/tools/secret_put:
+    post:
+      tags: [AgentSecrets]
+      operationId: secretPut
+      summary: Store (or overwrite) a named secret owned by the calling agent.
+      description: |
+        Creates the secret when the caller owns none of that name, and overwrites it
+        otherwise. Both answer **200**. `version: 1` in the answer means the secret was
+        created; a higher version means it was overwritten (the version increments on
+        every overwrite). The value is envelope-encrypted before it is stored.
+        Audit event: `agent_secret.created` or `agent_secret.updated`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SecretPutRequest"
+      responses:
+        "200":
+          description: Stored. `version` is 1 for a new secret, higher for an overwrite.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SecretPutResponse"
+        "401":
+          $ref: "#/components/responses/AuthRequired"
+        "422":
+          description: |
+            The body is invalid. `mintkey:invalid_argument` when `name` does not match
+            `^[a-zA-Z0-9._-]{1,128}$` or `value` is larger than 65536 bytes; FastAPI's own
+            `{"detail": […]}` when a field is missing or has the wrong type.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/Error"
+                  - $ref: "#/components/schemas/RequestValidationError"
+        "500":
+          $ref: "#/components/responses/ServerError"
+        "503":
+          $ref: "#/components/responses/AuthUnavailable"
+  /v1/tools/secret_get:
+    get:
+      tags: [AgentSecrets]
+      operationId: secretGet
+      summary: Read the plaintext value of a secret the caller owns or was granted read access to.
+      description: |
+        Give **exactly one** of `secret_id` or `name`. An empty string counts as not given.
+        Both, or neither: `422 mintkey:invalid_argument`. Authentication is checked before
+        the arguments.
+
+        `name` resolves only among the caller's OWN secrets. A secret that is shared with
+        the caller is read by `secret_id` only; asking for it by name answers exactly like
+        a name that does not exist (`404 mintkey:secret_not_found`), as does a name that
+        does not match `^[a-zA-Z0-9._-]{1,128}$`.
+
+        A secret that does not exist and a secret that is not visible to the caller get the
+        same 404 (anti-enumeration, ADR-0025 D5). A malformed `secret_id` also answers 404.
+        The value appears only in this response; it is never logged or audited.
+        Audit event: `agent_secret.read` (identifiers only).
+      parameters:
+        - name: secret_id
+          in: query
+          required: false
+          description: "`sec_` wire id of the secret. Give this or `name`, not both."
+          schema:
+            type: string
+        - name: name
+          in: query
+          required: false
+          description: Name of one of the caller's own secrets (exact match). Give this or `secret_id`, not both.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The secret, with its plaintext value.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SecretGetResponse"
+        "401":
+          $ref: "#/components/responses/AuthRequired"
+        "404":
+          description: |
+            Not found or not visible to the caller (indistinguishable by design), or the
+            secret_id is malformed, or the name is not one of the caller's own.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                code: "mintkey:secret_not_found"
+                title: "Secret not found or not visible"
+        "422":
+          $ref: "#/components/responses/InvalidIdentifier"
+        "500":
+          $ref: "#/components/responses/ServerError"
+        "503":
+          $ref: "#/components/responses/AuthUnavailable"
+  /v1/tools/secret_list:
+    get:
+      tags: [AgentSecrets]
+      operationId: secretList
+      summary: List metadata of the secrets the caller owns plus the secrets shared with it.
+      description: |
+        Metadata only, never values. Pages are ordered by the secret's internal id (stable,
+        not time-ordered). `after` is the `next_cursor` of the previous page. The optional
+        `name` keeps only secrets whose name equals it, over owned and shared secrets; it
+        combines with `after` and `limit`, and the order and the cursor do not change.
+        `owner_agent_id` tells which agent owns each secret, so two shared secrets with the
+        same name can be told apart.
+      parameters:
+        - name: after
+          in: query
+          required: false
+          description: "Pagination cursor: the `next_cursor` of the previous page (exclusive)."
+          schema:
+            $ref: "#/components/schemas/SecretId"
+        - name: limit
+          in: query
+          required: false
+          description: Page size.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
+        - name: name
+          in: query
+          required: false
+          description: |
+            Exact-match filter on the secret name. An empty string means no filter.
+            A name that does not match `^[a-zA-Z0-9._-]{1,128}$` (what `secret_put`
+            accepts) matches nothing: the answer is an empty page.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: One page of secret metadata.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SecretListResponse"
+        "401":
+          $ref: "#/components/responses/AuthRequired"
+        "422":
+          description: |
+            `mintkey:invalid_argument` when `after` is not a `sec_` id or is malformed;
+            FastAPI's own `{"detail": […]}` when `limit` is not an integer from 1 to 200.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/Error"
+                  - $ref: "#/components/schemas/RequestValidationError"
+        "500":
+          $ref: "#/components/responses/ServerError"
+        "503":
+          $ref: "#/components/responses/AuthUnavailable"
+  /v1/tools/secret_delete:
+    delete:
+      tags: [AgentSecrets]
+      operationId: secretDelete
+      summary: Delete a secret the calling agent owns.
+      description: |
+        Give **exactly one** of `secret_id` or `name`. An empty string counts as not given.
+        Both, or neither: `422 mintkey:invalid_argument`. Authentication is checked before
+        the arguments. `name` resolves only among the caller's OWN secrets.
+
+        Removes the encrypted value and the metadata and cascades the share grants.
+        **Safe to repeat, not idempotent in status:** the second call changes nothing and
+        answers `404 mintkey:secret_not_found`, like an id that never existed or that belongs
+        to another agent (anti-enumeration, ADR-0025 D5). A 200 for an unknown id would tell
+        a client with a wrong id that its secret is gone.
+        Audit event: `agent_secret.deleted`, only when a secret was removed.
+      parameters:
+        - name: secret_id
+          in: query
+          required: false
+          description: "`sec_` wire id of the secret. Give this or `name`, not both."
+          schema:
+            type: string
+        - name: name
+          in: query
+          required: false
+          description: Name of one of the caller's own secrets (exact match). Give this or `secret_id`, not both.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted. The body is an empty object.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+        "401":
+          $ref: "#/components/responses/AuthRequired"
+        "404":
+          description: |
+            Not found, or not owned by the caller (indistinguishable by design), or already
+            deleted, or the secret_id is malformed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                code: "mintkey:secret_not_found"
+                title: "Secret not found or not owned by calling agent"
+        "422":
+          $ref: "#/components/responses/InvalidIdentifier"
+        "500":
+          $ref: "#/components/responses/ServerError"
+        "503":
+          $ref: "#/components/responses/AuthUnavailable"
+components:
+  securitySchemes:
+    AgentBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: mk_agent_<key>
+      description: "The agent's own API key (`mk_agent_…`) in the header `Authorization: Bearer mk_agent_…`. No brokered JWT."
+    AgentApiKeyHeader:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: The agent's own API key (`mk_agent_…`) in the `X-API-Key` header, as an alternative to the Bearer form.
+  responses:
+    AuthRequired:
+      description: No agent key, or the key was rejected.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            code: "mintkey:auth_required"
+    AuthUnavailable:
+      description: |
+        The agent key could not be checked (admin API timeout, connection error or 5xx).
+        Retryable. The body says nothing about the key.
+      headers:
+        Retry-After:
+          description: Seconds to wait before retrying.
+          schema:
+            type: string
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            code: "mintkey:auth_unavailable"
+    InvalidIdentifier:
+      description: |
+        `mintkey:invalid_argument`: both `secret_id` and `name` were given, or neither
+        (an empty string counts as not given).
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            code: "mintkey:invalid_argument"
+            title: "give exactly one of secret_id or name"
+    ServerError:
+      description: |
+        An unhandled failure, for example the vault adapter or the database is
+        unreachable. The body is plain text (`Internal Server Error`), not a Mintkey error
+        object.
+      content:
+        text/plain:
+          schema:
+            type: string
+  schemas:
+    SecretId:
+      type: string
+      pattern: "^sec_[0-9A-HJKMNP-TV-Z]{26}$"
+      description: AgentSecret id (`sec_` + 26 Crockford base32 characters).
+    AgentId:
+      type: string
+      pattern: "^agent_[0-9A-HJKMNP-TV-Z]{26}$"
+      description: Agent id (`agent_` + 26 Crockford base32 characters).
+    Error:
+      type: object
+      required: [code]
+      properties:
+        code:
+          type: string
+          description: A `mintkey:…` error code.
+        title:
+          type: string
+    RequestValidationError:
+      type: object
+      description: The validation error FastAPI raises itself.
+      required: [detail]
+      properties:
+        detail:
+          type: array
+          items:
+            type: object
+            properties:
+              type:
+                type: string
+              loc:
+                type: array
+                items:
+                  type: [string, integer]
+              msg:
+                type: string
+    SecretPutRequest:
+      type: object
+      required: [name, value]
+      properties:
+        name:
+          type: string
+          description: "`^[a-zA-Z0-9._-]{1,128}$`, unique per owning agent."
+        value:
+          type: string
+          description: UTF-8 value, at most 65536 bytes. Base64-encode binary material.
+        content_type:
+          type: [string, "null"]
+          description: Optional free-text hint, for example `application/json`.
+    SecretPutResponse:
+      type: object
+      required: [secret_id, name, version]
+      properties:
+        secret_id:
+          $ref: "#/components/schemas/SecretId"
+        name:
+          type: string
+        version:
+          type: integer
+          minimum: 1
+          description: 1 when the secret was created, higher when it was overwritten.
+    SecretGetResponse:
+      type: object
+      required: [secret_id, name, version, value, access]
+      properties:
+        secret_id:
+          $ref: "#/components/schemas/SecretId"
+        name:
+          type: string
+        version:
+          type: integer
+          minimum: 1
+        value:
+          type: string
+          x-mintkey-sensitive: true
+          description: Plaintext value. SENSITIVE; do not log or persist.
+        access:
+          type: string
+          enum: [owner, shared]
+          description: Whether the caller owns the secret or holds a share grant.
+        content_type:
+          type: string
+          description: Present only when a content type was stored.
+    SecretListResponse:
+      type: object
+      required: [secrets, next_cursor]
+      properties:
+        secrets:
+          type: array
+          items:
+            $ref: "#/components/schemas/SecretMetadata"
+        next_cursor:
+          type: [string, "null"]
+          description: Pass as `after` for the next page; null on the last page.
+    SecretMetadata:
+      type: object
+      required: [secret_id, name, version, size_bytes, content_type, access, owner_agent_id, created_at, updated_at]
+      properties:
+        secret_id:
+          $ref: "#/components/schemas/SecretId"
+        name:
+          type: string
+        version:
+          type: integer
+          minimum: 1
+        size_bytes:
+          type: integer
+          minimum: 0
+        content_type:
+          type: [string, "null"]
+        access:
+          type: string
+          enum: [owner, shared]
+        owner_agent_id:
+          $ref: "#/components/schemas/AgentId"
+        created_at:
+          type: [string, "null"]
+          format: date-time
+        updated_at:
+          type: [string, "null"]
+          format: date-time

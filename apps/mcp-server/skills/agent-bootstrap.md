@@ -52,9 +52,9 @@ The proxy injects the real upstream credential. NEVER add the upstream's own Aut
 ## Agent secret — 2 steps (no token needed)
 ```
 secret_put({ "name": "db-password", "value": "s3cr3t" })  -> { "secret_id": "sec_01HX...", "version": 1 }
-secret_get({ "secret_id": "sec_01HX..." })               -> { "value": "s3cr3t", "access": "owner" }
+secret_get({ "name": "db-password" })                    -> { "value": "s3cr3t", "access": "owner" }   (or { "secret_id": "sec_01HX..." }; give exactly one)
 ```
-Secret tools use your API key directly — do NOT call request_token for them.
+Secret tools use your API key directly — do NOT call request_token for them. They live on the MCP server (`mcp_url` from bootstrap, env `MINTKEY_MCP_URL`; `:8082` locally), not the admin API.
 
 ## Email — read one message (REST tool; uses your API key)
 ```
@@ -611,16 +611,18 @@ secrets an operator has shared with you. No permission grant is needed.
 
 | Tool | Who may call | REST endpoint | Description |
 |---|---|---|---|
-| `secret_put` | owner (you) | `POST /v1/tools/secret_put` | Store or overwrite a named secret (creates version=1; increments on overwrite) |
-| `secret_get` | owner or shared-with | `GET /v1/tools/secret_get?secret_id=sec_...` | Read the plaintext value (note: query parameter, not path segment) |
-| `secret_list` | owner or shared-with | `GET /v1/tools/secret_list` | List metadata for owned + shared secrets (no values; cursor pagination) |
-| `secret_delete` | owner (you) | `DELETE /v1/tools/secret_delete?secret_id=sec_...` | Delete an owned secret and all its grants |
+| `secret_put` | owner (you) | `POST /v1/tools/secret_put` | Store or overwrite a named secret (200 either way; `version: 1` means created, higher means overwritten) |
+| `secret_get` | owner or shared-with | `GET /v1/tools/secret_get?secret_id=sec_...` or `?name=...` | Read the plaintext value (query parameter, not path segment). Give exactly one of `secret_id` / `name`; a name finds only your own secrets |
+| `secret_list` | owner or shared-with | `GET /v1/tools/secret_list[?name=...]` | List metadata for owned + shared secrets (no values; cursor pagination; optional exact-match `name` filter; each item has `owner_agent_id`) |
+| `secret_delete` | owner (you) | `DELETE /v1/tools/secret_delete?secret_id=sec_...` or `?name=...` | Delete an owned secret and all its grants. Safe to repeat: the second call changes nothing and answers `404 secret_not_found` |
 
 **Name validation.** Secret names must match `^[a-zA-Z0-9._-]{1,128}$`. Names outside this pattern are rejected with `422 invalid_argument`.
 
 **Value size limit.** Secret values must be ≤ 65,536 bytes (UTF-8 encoded). Larger values are rejected with `422 invalid_argument`.
 
-**Anti-enumeration.** `secret_get` and `secret_delete` return the same `404 mintkey:secret_not_found` response whether the secret does not exist OR exists but is not visible to the caller. This prevents agents from probing for secrets they were not granted access to.
+**Anti-enumeration.** `secret_get` and `secret_delete` return the same `404 mintkey:secret_not_found` response whether the secret does not exist OR exists but is not visible to the caller (by id or by name). This prevents agents from probing for secrets they were not granted access to.
+
+**By name or by id.** `secret_get` and `secret_delete` take exactly one of `secret_id` or `name`; both, or neither, is `422 invalid_argument`. A `name` resolves only among your OWN secrets — a secret shared with you is read by `secret_id`.
 
 **Copy-pasteable example invocations:**
 
@@ -631,19 +633,21 @@ Content-Type: application/json
 {"name": "db-password", "value": "s3cr3t"}
 # → { "secret_id": "sec_01...", "name": "db-password", "version": 1 }
 
-# Read a secret (owner or shared)
+# Read a secret (owner or shared); by id, or by name for your own secrets
 GET /v1/tools/secret_get?secret_id=sec_01...
+GET /v1/tools/secret_get?name=db-password
 # → { "secret_id": "sec_01...", "name": "db-password", "version": 1, "value": "s3cr3t", "access": "owner" }
 
-# List secrets (owned + shared, no values)
+# List secrets (owned + shared, no values); ?name=... keeps only that exact name
 GET /v1/tools/secret_list
-# → { "secrets": [{"secret_id": "sec_01...", "name": "db-password", "version": 1, "access": "owner", ...}], "next_cursor": null }
+# → { "secrets": [{"secret_id": "sec_01...", "name": "db-password", "version": 1, "access": "owner", "owner_agent_id": "agent_01...", ...}], "next_cursor": null }
 
 # Paginate
 GET /v1/tools/secret_list?after=sec_01...&limit=20
 
-# Delete a secret (owner only)
+# Delete a secret (owner only); by id or by name. A second delete answers 404 secret_not_found
 DELETE /v1/tools/secret_delete?secret_id=sec_01...
+DELETE /v1/tools/secret_delete?name=db-password
 # → {} (200)
 ```
 
@@ -653,13 +657,13 @@ As MCP tool calls (for MCP clients):
 { "tool": "secret_put", "arguments": { "name": "db-password", "value": "s3cr3t" } }
 // → { "secret_id": "sec_01...", "name": "db-password", "version": 1 }
 
-{ "tool": "secret_get", "arguments": { "secret_id": "sec_01..." } }
+{ "tool": "secret_get", "arguments": { "name": "db-password" } }   // or { "secret_id": "sec_01..." }: exactly one
 // → { "secret_id": "sec_01...", "name": "db-password", "version": 1, "value": "s3cr3t", "access": "owner" }
 
 { "tool": "secret_list", "arguments": {} }
 // → { "secrets": [...], "next_cursor": null }
 
-{ "tool": "secret_delete", "arguments": { "secret_id": "sec_01..." } }
+{ "tool": "secret_delete", "arguments": { "name": "db-password" } }   // or { "secret_id": "sec_01..." }: exactly one
 // → {}
 ```
 
