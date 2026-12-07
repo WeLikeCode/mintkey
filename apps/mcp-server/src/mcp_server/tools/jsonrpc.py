@@ -738,6 +738,19 @@ def _secret_identifier(args: dict) -> dict:
     return {k: args[k] for k in ("secret_id", "name") if args.get(k)}
 
 
+def _identifier_not_string(args: dict, *keys: str) -> "_synthetic_error_response | None":
+    """A 422 invalid_argument when one of `keys` is given but is not a string, else None."""
+    if any(args.get(k) is not None and not isinstance(args[k], str) for k in keys):
+        return _synthetic_error_response(
+            422,
+            {
+                "code": "mintkey:invalid_argument",
+                "title": "secret_id and name must be strings",
+            },
+        )
+    return None
+
+
 async def _dispatch_tool(
     client: httpx.AsyncClient,
     name: str,
@@ -821,6 +834,9 @@ async def _dispatch_tool(
 
     if name == "secret_get":
         # Forward what was given; the REST handler enforces "exactly one".
+        not_string = _identifier_not_string(args, "secret_id", "name")
+        if not_string is not None:
+            return not_string
         return await client.get(
             "/v1/tools/secret_get", headers=auth_header, params=_secret_identifier(args)
         )
@@ -831,6 +847,9 @@ async def _dispatch_tool(
             params["after"] = args["after"]
         if args.get("limit") is not None:
             params["limit"] = args["limit"]
+        not_string = _identifier_not_string(args, "name")
+        if not_string is not None:
+            return not_string
         if args.get("name"):
             params["name"] = args["name"]
         return await client.get(
@@ -838,6 +857,9 @@ async def _dispatch_tool(
         )
 
     if name == "secret_delete":
+        not_string = _identifier_not_string(args, "secret_id", "name")
+        if not_string is not None:
+            return not_string
         return await client.delete(
             "/v1/tools/secret_delete", headers=auth_header, params=_secret_identifier(args)
         )

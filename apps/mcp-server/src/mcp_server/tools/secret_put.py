@@ -33,7 +33,7 @@ from mcp_server.vault.agent_secrets_client import get_agent_secrets_vault_client
 
 router = APIRouter(prefix="/v1/tools")
 
-_NAME_RE = re.compile(r"^[a-zA-Z0-9._-]{1,128}$")
+NAME_RE = re.compile(r"^[a-zA-Z0-9._-]{1,128}$")
 _MAX_VALUE_BYTES = 65536
 
 
@@ -69,7 +69,7 @@ async def secret_put(
     tenant_id: str = agent_ctx["tenant_id"]
 
     # Validate name
-    if not _NAME_RE.match(body.name):
+    if not NAME_RE.match(body.name):
         return JSONResponse(
             status_code=422,
             content={

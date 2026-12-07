@@ -27,6 +27,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from mintkey_models.tenant_ctx import set_tenant_context
 from mcp_server.db.session import get_db_session
 from mcp_server.tools.discovery import get_agent_context
+from mcp_server.tools.secret_put import NAME_RE
 from mcp_server.utils.wire_ids import db_uuid_to_wire, wire_to_db_uuid
 
 router = APIRouter(prefix="/v1/tools")
@@ -81,6 +82,11 @@ async def secret_list(
                     "title": "after cursor is malformed",
                 },
             )
+
+    # A name secret_put could never have stored matches nothing: the empty page,
+    # without touching the database. An empty name means no filter.
+    if name and not NAME_RE.fullmatch(name):
+        return JSONResponse(status_code=200, content={"secrets": [], "next_cursor": None})
 
     await set_tenant_context(session, tenant_id)
 

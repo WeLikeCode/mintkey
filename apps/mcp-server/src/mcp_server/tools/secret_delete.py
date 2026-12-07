@@ -30,6 +30,7 @@ from mintkey_models.audit import audit_emit
 from mintkey_models.tenant_ctx import set_tenant_context
 from mcp_server.db.session import get_db_session
 from mcp_server.tools.discovery import get_agent_context
+from mcp_server.tools.secret_put import NAME_RE
 from mcp_server.utils.wire_ids import db_uuid_to_wire, wire_to_db_uuid
 from mcp_server.vault.agent_secrets_client import get_agent_secrets_vault_client
 
@@ -81,6 +82,9 @@ async def secret_delete(
         return _EXACTLY_ONE
 
     if name:
+        # A name secret_put could never have stored cannot match: answer before the database
+        if not NAME_RE.fullmatch(name):
+            return _SECRET_NOT_FOUND
         await set_tenant_context(session, tenant_id)
 
         # By name: the caller's OWN secrets only (tenant, caller, name)
