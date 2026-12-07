@@ -25,25 +25,45 @@ An agent authenticated with its `mk_agent_` API key SHALL be able to store a nam
 - **THEN** the system returns 401 `mintkey:auth_required`
 
 ### Requirement: Owning agent can read its secret back in plaintext
-The owning agent SHALL be able to read the plaintext value of its own secret via the `secret_get` MCP tool. Every successful plaintext read MUST emit an `agent_secret.read` audit event carrying the secret ID, version, and reader agent ID — never the value. The plaintext value MUST NOT appear in any log line, OTel span attribute, audit payload, or change-event payload.
+The owning agent SHALL be able to read the plaintext value of its own secret via the `secret_get` MCP tool, identified by exactly one of `secret_id` or `name`. A `name` resolves only among the calling agent's own secrets (tenant, caller, name); a secret that is shared with the caller is read by `secret_id` only. Giving both, or neither, MUST be rejected with 422 `mintkey:invalid_argument` (an empty string counts as not given); authentication is checked before the arguments. Every successful plaintext read MUST emit an `agent_secret.read` audit event carrying the secret ID, version, and reader agent ID — never the value. The plaintext value MUST NOT appear in any log line, OTel span attribute, audit payload, or change-event payload.
 
 #### Scenario: Owner reads own secret
 - **WHEN** the owning agent calls `secret_get` for a secret it stored
 - **THEN** the system returns the plaintext value, name, and version, and emits `agent_secret.read`
+
+#### Scenario: Owner reads own secret by name
+- **WHEN** the owning agent calls `secret_get` with `name` set to the name it stored and no `secret_id`
+- **THEN** the system returns the same body as a read by `secret_id` for that secret and emits `agent_secret.read` with the same payload shape
+
+#### Scenario: Both or neither identifier is rejected
+- **WHEN** an authenticated agent calls `secret_get` with both `secret_id` and `name`, or with neither (or with empty strings)
+- **THEN** the system returns 422 `mintkey:invalid_argument` and reads nothing
 
 #### Scenario: Plaintext never leaks to telemetry
 - **WHEN** a secret with a known canary value is stored and read back
 - **THEN** grepping service logs, audit event payloads, and exported span attributes for the canary value yields zero matches
 
 ### Requirement: Agent can list secrets visible to it
-The `secret_list` MCP tool SHALL return metadata (ID, name, version, size, timestamps, access mode `owner` or `shared`) for all secrets the calling agent owns plus all secrets shared with it. It MUST NOT return secret values, and MUST NOT return other agents' unshared secrets even within the same tenant.
+The `secret_list` MCP tool SHALL return metadata (ID, name, version, size, timestamps, access mode `owner` or `shared`, and `owner_agent_id`, the `agent_` wire ID of the owning agent) for all secrets the calling agent owns plus all secrets shared with it. It MUST NOT return secret values, and MUST NOT return other agents' unshared secrets even within the same tenant. An optional exact-match `name` argument SHALL limit the listing to secrets with that name (owned and shared); it combines with `after` and `limit`, and the order and the cursor do not change.
 
 #### Scenario: List returns own and shared secrets
 - **WHEN** agent B owns one secret and has a share grant on one of agent A's secrets
-- **THEN** `secret_list` called by B returns exactly those two entries, marked `owner` and `shared` respectively, with no values
+- **THEN** `secret_list` called by B returns exactly those two entries, marked `owner` and `shared` respectively, with no values, and each entry's `owner_agent_id` is the wire ID of the agent that owns it (B for the first, A for the second)
+
+#### Scenario: List filtered by name
+- **WHEN** agent B calls `secret_list` with `name` equal to a name it owns, with or without `after` and `limit`
+- **THEN** only secrets named exactly so are returned, in the same order and with the same cursor rules as an unfiltered listing
 
 ### Requirement: Owning agent can delete its secret
-The `secret_delete` MCP tool SHALL allow only the owning agent to delete a secret. Deletion removes the encrypted material and metadata and cascades any share grants. Deletion MUST be idempotent and MUST emit `agent_secret.deleted`.
+The `secret_delete` MCP tool SHALL allow only the owning agent to delete a secret. Deletion removes the encrypted material and metadata and cascades any share grants. The secret is identified by exactly one of `secret_id` or `name`; a `name` resolves only among the caller's own secrets, and giving both or neither is rejected with 422 `mintkey:invalid_argument`. Deleting is safe to repeat: the second call changes nothing and answers the uniform not-found error (404 `mintkey:secret_not_found`), never a success for a secret that was not found. A delete that removes a secret MUST emit `agent_secret.deleted`.
+
+#### Scenario: Owner deletes a secret by name
+- **WHEN** the owning agent calls `secret_delete` with `name` set to the name of one of its secrets
+- **THEN** that secret and its share grants are removed and `agent_secret.deleted` is emitted, exactly as for a delete by `secret_id`
+
+#### Scenario: Second delete answers not-found
+- **WHEN** the owning agent deletes the same secret a second time, by `secret_id` or by `name`
+- **THEN** the system returns 404 `mintkey:secret_not_found`, changes nothing and emits no audit event
 
 #### Scenario: Owner deletes a secret with an active share
 - **WHEN** the owning agent deletes a secret that is shared with another agent
@@ -55,6 +75,10 @@ A secret MUST NOT be readable, modifiable, or deletable by any agent other than 
 #### Scenario: Non-owner read is indistinguishable from missing secret
 - **WHEN** agent B calls `secret_get` on agent A's unshared secret, and separately on a random nonexistent ID
 - **THEN** both responses have the same status code and error shape
+
+#### Scenario: Lookup by name never reaches another agent's secret
+- **WHEN** agent B calls `secret_get` or `secret_delete` with `name` equal to the name of a secret that agent A owns (shared with B or not), and B owns no secret of that name
+- **THEN** the response has the same status and body as for a name that does not exist, and A's secret is neither returned nor deleted
 
 #### Scenario: Recipient cannot write or delete
 - **WHEN** an agent holding a read share grant calls `secret_put` (same name) or `secret_delete` on the shared secret
