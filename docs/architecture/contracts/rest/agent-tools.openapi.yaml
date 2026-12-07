@@ -102,7 +102,8 @@ paths:
 
         `name` resolves only among the caller's OWN secrets. A secret that is shared with
         the caller is read by `secret_id` only; asking for it by name answers exactly like
-        a name that does not exist (`404 mintkey:secret_not_found`).
+        a name that does not exist (`404 mintkey:secret_not_found`), as does a name that
+        does not match `^[a-zA-Z0-9._-]{1,128}$`.
 
         A secret that does not exist and a secret that is not visible to the caller get the
         same 404 (anti-enumeration, ADR-0025 D5). A malformed `secret_id` also answers 404.
@@ -178,7 +179,10 @@ paths:
         - name: name
           in: query
           required: false
-          description: Exact-match filter on the secret name.
+          description: |
+            Exact-match filter on the secret name. An empty string means no filter.
+            A name that does not match `^[a-zA-Z0-9._-]{1,128}$` (what `secret_put`
+            accepts) matches nothing: the answer is an empty page.
           schema:
             type: string
       responses:

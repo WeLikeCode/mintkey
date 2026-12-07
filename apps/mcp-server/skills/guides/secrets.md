@@ -87,7 +87,8 @@ changes nothing and answers `404 secret_not_found` (the same answer as an id tha
 never existed or is not yours).
 
 ## Validation & limits
-- `name` must match `^[a-zA-Z0-9._-]{1,128}$`; else `422 invalid_argument`.
+- `name` must match `^[a-zA-Z0-9._-]{1,128}$`; else `422 invalid_argument`. A name travels in the URL query and can show up in access logs: do NOT put sensitive text in a secret's name.
+- A `name` that does not match that pattern, given to `secret_get` / `secret_delete`, is a plain `404 secret_not_found`; given to `secret_list` it returns an empty page. An empty `name` on `secret_list` means no filter.
 - `secret_get` / `secret_delete`: both `secret_id` and `name`, or neither (an empty string counts as not given) → `422 invalid_argument`. No key → `401` first. A malformed `secret_id` → `404 secret_not_found`.
 - `value` ≤ 65,536 bytes UTF-8; base64-encode binary yourself; else `422`.
 - `content_type` is an optional free-text hint (e.g. `application/json`).
