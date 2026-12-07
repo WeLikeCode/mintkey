@@ -1552,3 +1552,175 @@ def test_jsonrpc_secret_list_forwards_the_name_filter():
     _stmt, bound = _list_statement(app)
     assert list(bound.values()).count("db-password") == 2
     assert bound["llimit"] == 4
+
+
+# ===========================================================================
+# Fix round 1 — F1 name validation, F2 SQL predicates, F3 JSON-RPC types
+# ===========================================================================
+
+def _assert_predicates(stmt: str, bound: dict, predicates: dict[str, tuple[str, object]]) -> None:
+    """Each `column = :bind` predicate is in the SQL text AND its bind carries the value."""
+    for column, (bind, value) in predicates.items():
+        assert re.search(rf"{column}\s*=\s*:{bind}\b", stmt), f"{column} = :{bind} missing from: {stmt}"
+        assert bound[bind] == value, f"{bind} is {bound[bind]!r}, expected {value!r}"
+
+
+def _tenant_context_precedes(app, lookup_key: str) -> None:
+    """set_tenant_context (set_config app.current_tenant) ran before the by-name lookup."""
+    log = app.state.sql_log
+    lookup_at = next(i for i, (_s, p) in enumerate(log) if lookup_key in p)
+    contexts = [
+        i for i, (s, p) in enumerate(log)
+        if "set_config('app.current_tenant'" in s and p.get("tid") == _TENANT_ID
+    ]
+    assert contexts and contexts[0] < lookup_at, f"tenant context not set before the lookup: {log}"
+
+
+def test_secret_get_by_name_sql_binds_name_agent_and_tenant_and_labels_owner():
+    app = _build_secret_app(store=[_secret(_AGENT_A_ID)])
+    with _vault():
+        resp = _call(app, "GET", _GET, params={"name": "db-password"})
+    assert resp.status_code == 200, resp.text
+    (stmt, bound), = _lookups(app, "gname")
+    _assert_predicates(stmt, bound, {
+        r"s\.name": ("gname", "db-password"),
+        r"s\.agent_id": ("gnagent", _AGENT_A_ID),
+        r"s\.tenant_id": ("gntid", _TENANT_ID),
+    })
+    assert "'owner' AS access" in stmt
+    assert "agent_secret_grants" not in stmt
+    _tenant_context_precedes(app, "gname")
+
+
+def test_secret_delete_by_name_sql_binds_name_agent_and_tenant():
+    app = _build_secret_app(store=[_secret(_AGENT_A_ID)])
+    with _vault():
+        resp = _call(app, "DELETE", _DELETE, params={"name": "db-password"})
+    assert resp.status_code == 200, resp.text
+    (stmt, bound), = _lookups(app, "dname")
+    _assert_predicates(stmt, bound, {
+        r"name": ("dname", "db-password"),
+        r"tenant_id": ("dntid", _TENANT_ID),
+        r"agent_id": ("dnagent", _AGENT_A_ID),
+    })
+    assert "agent_secret_grants" not in stmt
+    _tenant_context_precedes(app, "dname")
+
+
+def test_secret_delete_empty_secret_id_with_a_name_deletes_by_name():
+    mine = _secret(_AGENT_A_ID)
+    app = _build_secret_app(store=[mine])
+    with _vault() as (_get, del_mock):
+        resp = _call(app, "DELETE", _DELETE, params={"secret_id": "", "name": "db-password"})
+    assert resp.status_code == 200, resp.text
+    del_mock.assert_awaited_once_with(tenant_id=_TENANT_ID, secret_id=mine["id"])
+
+
+@pytest.mark.parametrize("params", [{"secret_id": ""}, {"name": ""}])
+def test_secret_delete_one_empty_identifier_alone_is_422(params):
+    app = _build_secret_app(store=[_secret(_AGENT_A_ID)])
+    with _vault() as (_get, del_mock):
+        resp = _call(app, "DELETE", _DELETE, params=params)
+    assert resp.status_code == 422
+    assert resp.json()["code"] == "mintkey:invalid_argument"
+    del_mock.assert_not_awaited()
+
+
+def test_secret_list_labels_owned_and_shared_rows_in_the_sql():
+    app = _build_secret_app(list_rows=[])
+    _call(app, "GET", _LIST)
+    stmt, _bound = _list_statement(app)
+    assert stmt.count("'owner' AS access") == 1
+    assert stmt.count("'shared' AS access") == 1
+
+
+# --- F1: a name that secret_put could never have stored never reaches the database
+
+_BAD_NAMES = ["\x00", "a\x00b", "x" * 129, "pässword", "has space"]
+
+
+@pytest.mark.parametrize("bad_name", _BAD_NAMES)
+@pytest.mark.parametrize("method,path", [("GET", _GET), ("DELETE", _DELETE)])
+def test_secret_get_and_delete_with_an_invalid_name_are_the_uniform_404(method, path, bad_name):
+    app = _build_secret_app(store=[_secret(_AGENT_A_ID)])
+    app_missing = _build_secret_app(store=[])
+    with _vault() as (get_mock, del_mock):
+        resp = _call(app, method, path, params={"name": bad_name})
+        missing = _call(app_missing, method, path, params={"name": "valid-but-missing"})
+
+    assert resp.status_code == 404
+    assert resp.content == missing.content
+    get_mock.assert_not_awaited()
+    del_mock.assert_not_awaited()
+    assert not _lookups(app, "gname") and not _lookups(app, "dname")
+    assert not _delete_statements(app)
+    assert app.state.sql_log == [], "an invalid name must not touch the database"
+
+
+@pytest.mark.parametrize("bad_name", _BAD_NAMES)
+def test_secret_list_with_an_invalid_name_is_the_empty_page(bad_name):
+    app = _build_secret_app(list_rows=[_make_row(id=str(uuid.uuid4()))])
+    resp = _call(app, "GET", _LIST, params={"name": bad_name})
+    assert resp.status_code == 200, resp.text
+    assert resp.json() == {"secrets": [], "next_cursor": None}
+    assert not _lookups(app, "lagent"), "an invalid name must not reach the list query"
+
+
+def test_secret_list_with_an_empty_name_means_no_filter():
+    app = _build_secret_app(list_rows=[])
+    resp = _call(app, "GET", _LIST, params={"name": ""})
+    assert resp.status_code == 200
+    stmt, bound = _list_statement(app)
+    assert not re.search(r"s\.name\s*=", stmt)
+    assert None not in bound.values()
+
+
+@pytest.mark.parametrize("tool", ["secret_get", "secret_delete", "secret_list"])
+def test_jsonrpc_nul_byte_in_name(tool):
+    app = _build_secret_app(store=[_secret(_AGENT_A_ID)], list_rows=[])
+    with _vault() as (get_mock, del_mock):
+        result = _rpc(app, tool, {"name": "\x00"})
+    get_mock.assert_not_awaited()
+    del_mock.assert_not_awaited()
+    if tool == "secret_list":
+        assert result.get("isError") is not True, result
+        assert not _lookups(app, "lagent")
+    else:
+        assert result["isError"] is True
+        assert "mintkey:secret_not_found" in result["content"][0]["text"]
+        assert app.state.sql_log == []
+
+
+# --- F3: JSON-RPC identifiers must be strings
+
+@pytest.mark.parametrize("value", [["a", "b"], 5, {"x": 1}, True])
+@pytest.mark.parametrize("key", ["secret_id", "name"])
+@pytest.mark.parametrize("tool", ["secret_get", "secret_delete"])
+def test_jsonrpc_non_string_identifier_is_422_and_calls_nothing(tool, key, value):
+    app = _build_secret_app(store=[_secret(_AGENT_A_ID, name="b")])
+    with _vault() as (get_mock, del_mock):
+        result = _rpc(app, tool, {key: value})
+    assert result["isError"] is True
+    assert "mintkey:invalid_argument" in result["content"][0]["text"]
+    get_mock.assert_not_awaited()
+    del_mock.assert_not_awaited()
+    assert app.state.sql_log == []
+    assert not _delete_statements(app)
+
+
+def test_jsonrpc_non_string_identifier_next_to_a_valid_one_is_422():
+    app = _build_secret_app(store=[_secret(_AGENT_A_ID)])
+    with _vault() as (_get, del_mock):
+        result = _rpc(app, "secret_delete", {"secret_id": _SOME_SEC, "name": ["db-password"]})
+    assert result["isError"] is True
+    assert "mintkey:invalid_argument" in result["content"][0]["text"]
+    del_mock.assert_not_awaited()
+
+
+@pytest.mark.parametrize("value", [["a", "b"], 5, {"x": 1}])
+def test_jsonrpc_secret_list_non_string_name_is_422_and_lists_nothing(value):
+    app = _build_secret_app(list_rows=[])
+    result = _rpc(app, "secret_list", {"name": value})
+    assert result["isError"] is True
+    assert "mintkey:invalid_argument" in result["content"][0]["text"]
+    assert not _lookups(app, "lagent")
