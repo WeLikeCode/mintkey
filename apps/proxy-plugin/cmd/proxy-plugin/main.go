@@ -26,7 +26,6 @@ import (
 	"io"
 	"log"
 	"net/http"
-	"net/http/httputil"
 	"net/url"
 	"os"
 	"os/signal"
@@ -613,12 +612,9 @@ func (h *proxyHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Prefer target URL from vault (registered base_url); fall back to X-Mintkey-Target header
-	// for backward compatibility with credentials registered before this change.
+	// Target URL comes from the vault (registered base_url), else the operator's
+	// DefaultTarget; the caller-supplied X-Mintkey-Target header is never used.
 	target := credResp.TargetURL
-	if target == "" {
-		target = r.Header.Get("X-Mintkey-Target")
-	}
 	if target == "" {
 		target = h.cfg.DefaultTarget
 	}
@@ -643,7 +639,7 @@ func (h *proxyHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		QueryParam: credResp.QueryParam,
 	}
 
-	proxy := httputil.NewSingleHostReverseProxy(targetURL)
+	proxy := newUpstreamProxy(targetURL)
 	originalDirector := proxy.Director
 	proxy.Director = func(req *http.Request) {
 		// When routed via the /v1/call/ catch-all, Kong strips /v1/call/ but leaves
@@ -800,9 +796,6 @@ func (h *proxyHandler) handleOAuth2ClientCredentials(
 	// Determine target URL.
 	target := credResp.TargetURL
 	if target == "" {
-		target = r.Header.Get("X-Mintkey-Target")
-	}
-	if target == "" {
 		target = h.cfg.DefaultTarget
 	}
 	if target == "" {
@@ -824,7 +817,7 @@ func (h *proxyHandler) handleOAuth2ClientCredentials(
 		Value:      []byte(oauthResult.Token),
 	}
 
-	proxy := httputil.NewSingleHostReverseProxy(targetURL)
+	proxy := newUpstreamProxy(targetURL)
 	originalDirector := proxy.Director
 	proxy.Director = func(req *http.Request) {
 		// Strip the call prefix or the leading /<svc_id> segment before the
@@ -897,7 +890,7 @@ func (h *proxyHandler) handleHTTPDigest(
 	// Build the per-request Digest transport from the stored key pair. On a
 	// malformed payload, fail closed with 502 (admin-api validates at
 	// registration, so this is defensive).
-	digestTransport, err := credential.NewDigestTransport(credResp.Plaintext, nil)
+	digestTransport, err := credential.NewDigestTransport(credResp.Plaintext, upstreamTransport)
 	if err != nil {
 		h.metrics.IncProxyDenied(serviceID, "backend_error")
 		http.Error(w, "bad gateway: invalid digest credential", http.StatusBadGateway)
@@ -906,9 +899,6 @@ func (h *proxyHandler) handleHTTPDigest(
 
 	// Determine target URL.
 	target := credResp.TargetURL
-	if target == "" {
-		target = r.Header.Get("X-Mintkey-Target")
-	}
 	if target == "" {
 		target = h.cfg.DefaultTarget
 	}
@@ -925,7 +915,7 @@ func (h *proxyHandler) handleHTTPDigest(
 		return
 	}
 
-	proxy := httputil.NewSingleHostReverseProxy(targetURL)
+	proxy := newUpstreamProxy(targetURL)
 	// The digest transport performs the RFC 2617 handshake on dial; it MUST NOT
 	// be reused across requests (no plaintext credential cached — ADR-0014.4).
 	proxy.Transport = digestTransport
@@ -1036,9 +1026,6 @@ func (h *proxyHandler) handleOAuth2PasswordGrant(
 	// Determine target URL.
 	target := credResp.TargetURL
 	if target == "" {
-		target = r.Header.Get("X-Mintkey-Target")
-	}
-	if target == "" {
 		target = h.cfg.DefaultTarget
 	}
 	if target == "" {
@@ -1061,7 +1048,7 @@ func (h *proxyHandler) handleOAuth2PasswordGrant(
 	}
 
 	// Build the reverse proxy.
-	proxy := httputil.NewSingleHostReverseProxy(targetURL)
+	proxy := newUpstreamProxy(targetURL)
 	originalDirector := proxy.Director
 	proxy.Director = func(req *http.Request) {
 		// Strip the call prefix or the leading /<svc_id> segment before the
@@ -1197,7 +1184,7 @@ func (h *proxyHandler) handleClassicalKey(w http.ResponseWriter, r *http.Request
 		QueryParam: credResp.QueryParam,
 	}
 
-	proxy := httputil.NewSingleHostReverseProxy(targetURL)
+	proxy := newUpstreamProxy(targetURL)
 	originalDirector := proxy.Director
 	proxy.Director = func(req *http.Request) {
 		originalDirector(req)

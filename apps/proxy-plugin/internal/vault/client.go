@@ -70,7 +70,7 @@ type GetCredentialResponse struct {
 	QueryParam string
 
 	// TargetURL is the service's registered base_url stored at credential registration time.
-	// When non-empty the proxy should prefer this over the X-Mintkey-Target header.
+	// When empty the proxy falls back to the operator DefaultTarget.
 	TargetURL string
 }
 
