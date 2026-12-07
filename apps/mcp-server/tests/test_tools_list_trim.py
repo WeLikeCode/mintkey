@@ -14,9 +14,18 @@ import asyncio
 
 _SECRET_DESCRIPTIONS = {
     "secret_put": "Store (or overwrite) a named secret owned by the calling agent.",
-    "secret_get": "Read the plaintext value of a secret you own or were granted read access to.",
-    "secret_list": "List metadata for secrets you own or that are shared with you. Never returns values.",
-    "secret_delete": "Delete a secret you own. Cascades share grants. Idempotent.",
+    "secret_get": (
+        "Read the plaintext value of a secret you own or were granted read access to. "
+        "Give exactly one of secret_id or name (a name finds only your own secrets)."
+    ),
+    "secret_list": (
+        "List metadata for secrets you own or that are shared with you. Never returns values. "
+        "Optional exact-match name filter."
+    ),
+    "secret_delete": (
+        "Delete a secret you own, by secret_id or name (give exactly one). Cascades share grants. "
+        "Safe to repeat: the second call changes nothing and answers secret_not_found."
+    ),
 }
 
 
@@ -122,3 +131,24 @@ def test_secret_descriptions_trimmed() -> None:
             f"  expected: {expected_desc!r}\n"
             f"  actual:   {actual!r}"
         )
+
+
+def test_secret_get_and_delete_schema_takes_one_of_secret_id_or_name() -> None:
+    """ADR-0035: two optional properties, "exactly one" in the text, no required, no top-level oneOf/anyOf/allOf."""
+    by_name = {t["name"]: t for t in _get_tools_list()}
+    for tool_name in ("secret_get", "secret_delete"):
+        tool = by_name[tool_name]
+        schema = tool["inputSchema"]
+        assert set(schema["properties"]) == {"secret_id", "name"}, tool_name
+        assert "required" not in schema, tool_name
+        for keyword in ("oneOf", "anyOf", "allOf", "not"):
+            assert keyword not in schema, f"{tool_name} inputSchema has top-level {keyword}"
+        assert schema["additionalProperties"] is False
+        assert "exactly one" in tool["description"].lower(), tool_name
+
+
+def test_secret_list_schema_has_a_name_filter() -> None:
+    schema = {t["name"]: t for t in _get_tools_list()}["secret_list"]["inputSchema"]
+    assert set(schema["properties"]) == {"after", "limit", "name"}
+    assert schema["properties"]["name"]["type"] == "string"
+    assert "required" not in schema

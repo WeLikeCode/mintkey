@@ -14,18 +14,24 @@ Key invariants asserted:
   - owner/shared distinction in list and get responses.
   - Idempotent delete.
   - Audit payload contains no plaintext value.
+  - Lookup by name (ADR-0035): exactly one of secret_id / name, own secrets only.
+  - secret_list name filter and owner_agent_id (ADR-0035).
 
-Source: ADR-0025; spec agent-secret-storage; design.md D3, D6, D9.
+Source: ADR-0025, ADR-0035; spec agent-secret-storage; design.md D3, D6, D9.
 """
 from __future__ import annotations
 
 import asyncio
+import re
 import uuid
+from contextlib import contextmanager
 from typing import AsyncGenerator
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from httpx import AsyncClient, ASGITransport
+
+from mcp_server.utils.wire_ids import db_uuid_to_wire
 
 # ---------------------------------------------------------------------------
 # Test constants
@@ -45,6 +51,23 @@ _SECRET_WIRE = "sec_AAAAAAAAAAAAAAAAAAAAAAAAA1"  # placeholder — we'll decode 
 _GRANT_AGENT_UUID = str(uuid.uuid4())
 
 _PLAINTEXT = b"sup3rs3cr3t"
+
+
+@pytest.fixture(autouse=True)
+def _fake_agent_key_validation(monkeypatch):
+    """
+    Judge every mk_agent_ key valid in-process, as test_rest_auth_unavailable
+    does. Without this the middleware asks admin-api and answers 503
+    auth_unavailable when it is unreachable, which depends on test order.
+    """
+    import mcp_server.main as _main_mod
+    import mcp_server.tools.jsonrpc as _jsonrpc_mod
+
+    async def _validate(key):
+        return {"agent_id": _AGENT_A_ID, "tenant_id": _TENANT_ID}, None
+
+    monkeypatch.setattr(_main_mod, "validate_agent_key", _validate)
+    monkeypatch.setattr(_jsonrpc_mod, "validate_agent_key", _validate)
 
 
 # ---------------------------------------------------------------------------
@@ -72,6 +95,7 @@ def _build_secret_app(
     existing_version: int | None = None,
     list_rows: list | None = None,
     vault_plaintext: bytes | None = _PLAINTEXT,
+    store: list | None = None,
 ):
     """
     Build a FastAPI app with mocked agent context + DB session for secret tools.
@@ -80,18 +104,31 @@ def _build_secret_app(
       - params with "stid" + "sagent" + "sname" → owner lookup for secret_put
       - params with "cagent"/"dagent" + "gsecret"/"dsecret" → visibility/ownership for get/delete
       - params with "lagent" → list query
+      - params with "gname" / "dname" → by-name lookup for get / delete; answered
+        from `store` (dicts with id, agent_id, name, version, content_type):
+        a row is found only when its agent_id equals the BOUND caller id and its
+        name equals the BOUND name
       - all other queries (set_tenant_context) → empty result
+
+    Every statement is logged on app.state.sql_log as (sql text, params).
     """
     import mcp_server.main as _main_mod
     from mcp_server.db.session import get_db_session
     from mcp_server.tools.discovery import get_agent_context
 
     app = _main_mod.create_app()
+    app.state.sql_log = []
 
     async def _fake_agent_context():
         return {"agent_id": agent_id, "tenant_id": _TENANT_ID}
 
     app.dependency_overrides[get_agent_context] = _fake_agent_context
+
+    def _by_name(bound_agent, bound_name):
+        for r in store or []:
+            if r["agent_id"] == bound_agent and r["name"] == bound_name:
+                return r
+        return None
 
     async def _fake_db_session() -> AsyncGenerator:
         session = AsyncMock()
@@ -104,9 +141,25 @@ def _build_secret_app(
             p = params or {}
 
             stmt_str = str(stmt)
+            app.state.sql_log.append((stmt_str, dict(p)))
+
+            # secret_get by name — binds gnagent + gname
+            if "gname" in p:
+                r = _by_name(p.get("gnagent"), p["gname"])
+                if r is not None:
+                    result.fetchone.return_value = _make_row(
+                        id=r["id"], name=r["name"], version=r["version"],
+                        content_type=r["content_type"], access="owner",
+                    )
+
+            # secret_delete by name — binds dnagent + dname
+            elif "dname" in p:
+                r = _by_name(p.get("dnagent"), p["dname"])
+                if r is not None:
+                    result.fetchone.return_value = _make_row(id=r["id"], name=r["name"])
 
             # secret_put: check existing row — has stid + sagent + sname
-            if "stid" in p and "sagent" in p and "sname" in p:
+            elif "stid" in p and "sagent" in p and "sname" in p:
                 if existing_version is not None and secret_exists:
                     row = _make_row(id=_SECRET_UUID, version=existing_version)
                     result.fetchone.return_value = row
@@ -205,6 +258,60 @@ def _mock_vault_delete():
             delete_agent_secret=AsyncMock(return_value=True),
         )),
     )
+
+
+@contextmanager
+def _vault(plaintext: bytes | None = _PLAINTEXT):
+    """Patch the vault client of get and delete; yield (get_mock, delete_mock)."""
+    get_mock = AsyncMock(return_value=plaintext)
+    delete_mock = AsyncMock(return_value=True)
+    client = AsyncMock(get_agent_secret=get_mock, delete_agent_secret=delete_mock)
+    with patch(
+        "mcp_server.tools.secret_get.get_agent_secrets_vault_client",
+        new=AsyncMock(return_value=client),
+    ), patch(
+        "mcp_server.tools.secret_delete.get_agent_secrets_vault_client",
+        new=AsyncMock(return_value=client),
+    ):
+        yield get_mock, delete_mock
+
+
+def _secret(agent_id: str, name: str = "db-password", **kw) -> dict:
+    """A stored secret for the by-name fake store."""
+    return {
+        "id": kw.get("id", str(uuid.uuid4())),
+        "agent_id": agent_id,
+        "name": name,
+        "version": kw.get("version", 1),
+        "content_type": kw.get("content_type", "text/plain"),
+    }
+
+
+def _call(app, method: str, path: str, **kw):
+    """One authenticated request through the ASGI app."""
+    async def _inner():
+        async with AsyncClient(
+            transport=ASGITransport(app=app), base_url="http://test"
+        ) as client:
+            return await client.request(
+                method, path,
+                headers={"Authorization": "Bearer mk_agent_test"}, **kw,
+            )
+    return _run(_inner())
+
+
+def _build_unauth_app():
+    """App whose agent context is None (no valid key)."""
+    import mcp_server.main as _main_mod
+    from mcp_server.tools.discovery import get_agent_context
+
+    app = _main_mod.create_app()
+
+    async def _no_ctx():
+        return None
+
+    app.dependency_overrides[get_agent_context] = _no_ctx
+    return app
 
 
 # ---------------------------------------------------------------------------
@@ -505,6 +612,7 @@ def test_secret_list_returns_owned_and_shared():
         size_bytes=10,
         content_type="text/plain",
         access="owner",
+        owner_agent_id=_AGENT_A_ID,
         created_at=datetime.datetime(2026, 1, 1),
         updated_at=datetime.datetime(2026, 1, 2),
     )
@@ -515,6 +623,7 @@ def test_secret_list_returns_owned_and_shared():
         size_bytes=5,
         content_type=None,
         access="shared",
+        owner_agent_id=_AGENT_B_ID,
         created_at=datetime.datetime(2026, 1, 3),
         updated_at=datetime.datetime(2026, 1, 3),
     )
@@ -554,6 +663,7 @@ def test_secret_list_no_values_in_response():
         size_bytes=7,
         content_type=None,
         access="owner",
+        owner_agent_id=_AGENT_A_ID,
         created_at=datetime.datetime(2026, 1, 1),
         updated_at=datetime.datetime(2026, 1, 1),
     )
@@ -696,11 +806,10 @@ def test_secret_delete_anti_enumeration_not_owned_equals_nonexistent():
     )
 
 
-def test_secret_delete_idempotent():
+def test_secret_delete_second_call_is_safe_and_not_found():
     """
-    Idempotent delete: calling delete twice should not raise.
-    (Second call: row already gone → 404, which is the uniform not-found.)
-    This asserts only that no exception is raised and the response is valid JSON.
+    Delete is safe to repeat: the second call changes nothing and answers the
+    uniform not-found (404 secret_not_found), never a success (ADR-0035 D2).
     """
     app_first = _build_secret_app(secret_owned_by_caller=True)
     app_second = _build_secret_app(secret_exists=False)
@@ -720,7 +829,7 @@ def test_secret_delete_idempotent():
     resp2 = _run(_delete(app_second))
 
     assert resp1.status_code == 200
-    # Second call: secret already gone → 404 (idempotent — no crash, valid JSON)
+    # Second call: secret already gone → 404 secret_not_found
     assert resp2.status_code == 404
     assert resp2.json()["code"] == "mintkey:secret_not_found"
 
@@ -998,3 +1107,448 @@ def _validate_payload(event_type: str, payload: dict) -> None:
 def test_mcp_audit_payload_schema_conformance(event_type, payload):
     """Each agent_secret* payload must conform to the canonical schema $defs."""
     _validate_payload(event_type, payload)
+
+
+# ===========================================================================
+# ADR-0035 — lookup by name, name filter on the list, owner_agent_id
+# ===========================================================================
+
+_GET = "/v1/tools/secret_get"
+_DELETE = "/v1/tools/secret_delete"
+_LIST = "/v1/tools/secret_list"
+_SOME_SEC = "sec_" + "A" * 26
+
+
+def _wire(db_id: str, prefix: str = "sec") -> str:
+    return db_uuid_to_wire(db_id, prefix)
+
+
+def _lookups(app, key: str) -> list[tuple[str, dict]]:
+    """Logged statements whose bound parameters include `key`."""
+    return [(s, p) for s, p in app.state.sql_log if key in p]
+
+
+def _delete_statements(app) -> list[dict]:
+    return [
+        p for s, p in app.state.sql_log
+        if s.lstrip().upper().startswith("DELETE FROM AGENT_SECRETS")
+    ]
+
+
+# ---------------------------------------------------------------------------
+# secret_get by name
+# ---------------------------------------------------------------------------
+
+def test_secret_get_by_name_returns_the_callers_own_secret():
+    mine = _secret(_AGENT_A_ID)
+    app = _build_secret_app(store=[mine])
+    with _vault() as (get_mock, _del):
+        resp = _call(app, "GET", _GET, params={"name": "db-password"})
+
+    assert resp.status_code == 200, resp.text
+    data = resp.json()
+    assert data["value"] == _PLAINTEXT.decode()
+    assert data["access"] == "owner"
+    assert data["name"] == "db-password"
+    assert data["version"] == 1
+    assert data["secret_id"] == _wire(mine["id"])
+    get_mock.assert_awaited_once_with(tenant_id=_TENANT_ID, secret_id=mine["id"])
+
+    # The lookup is bound to the caller and the tenant, and never reads grants.
+    (stmt, bound), = _lookups(app, "gname")
+    assert bound["gnagent"] == _AGENT_A_ID
+    assert bound["gntid"] == _TENANT_ID
+    assert bound["gname"] == "db-password"
+    assert "agent_secret_grants" not in stmt
+
+
+def test_secret_get_by_name_two_agents_same_name_returns_the_callers_own():
+    theirs = _secret(_AGENT_A_ID)
+    mine = _secret(_AGENT_B_ID)
+    app = _build_secret_app(agent_id=_AGENT_B_ID, store=[theirs, mine])
+    with _vault() as (get_mock, _del):
+        resp = _call(app, "GET", _GET, params={"name": "db-password"})
+
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["secret_id"] == _wire(mine["id"])
+    get_mock.assert_awaited_once_with(tenant_id=_TENANT_ID, secret_id=mine["id"])
+
+
+def test_secret_get_by_name_of_another_agents_secret_is_404_identical_to_missing():
+    """A shared secret is read by id only: by name it answers like a missing name."""
+    theirs = _secret(_AGENT_A_ID)
+    # B holds a share grant on A's secret (honoured on the by-id path only)
+    app_shared = _build_secret_app(
+        agent_id=_AGENT_B_ID, store=[theirs],
+        secret_owned_by_caller=False, grant_exists=True,
+    )
+    app_missing = _build_secret_app(agent_id=_AGENT_B_ID, store=[])
+    with _vault() as (get_mock, _del):
+        shared = _call(app_shared, "GET", _GET, params={"name": "db-password"})
+        missing = _call(app_missing, "GET", _GET, params={"name": "db-password"})
+
+    assert shared.status_code == 404 and missing.status_code == 404
+    assert shared.json()["code"] == "mintkey:secret_not_found"
+    assert shared.content == missing.content
+    assert shared.headers["content-type"] == missing.headers["content-type"]
+    get_mock.assert_not_awaited()
+
+
+def test_secret_get_by_name_answers_like_by_id_for_a_missing_secret():
+    app = _build_secret_app(secret_exists=False, store=[])
+    with _vault(None):
+        by_name = _call(app, "GET", _GET, params={"name": "nope"})
+        by_id = _call(app, "GET", _GET, params={"secret_id": _SOME_SEC})
+    assert by_name.status_code == by_id.status_code == 404
+    assert by_name.content == by_id.content
+
+
+@pytest.mark.parametrize("params", [
+    {"secret_id": _SOME_SEC, "name": "db-password"},
+    {},
+    {"secret_id": "", "name": ""},
+    {"secret_id": ""},
+    {"name": ""},
+])
+def test_secret_get_requires_exactly_one_identifier(params):
+    app = _build_secret_app(store=[_secret(_AGENT_A_ID)])
+    with _vault() as (get_mock, _del):
+        resp = _call(app, "GET", _GET, params=params)
+
+    assert resp.status_code == 422, resp.text
+    assert resp.json()["code"] == "mintkey:invalid_argument"
+    get_mock.assert_not_awaited()
+    assert not _lookups(app, "gname") and not _lookups(app, "gsecret")
+
+
+def test_secret_get_empty_secret_id_with_a_name_reads_by_name():
+    app = _build_secret_app(store=[_secret(_AGENT_A_ID)])
+    with _vault():
+        resp = _call(app, "GET", _GET, params={"secret_id": "", "name": "db-password"})
+    assert resp.status_code == 200, resp.text
+
+
+@pytest.mark.parametrize("bad_id", ["not-a-secret-id", "sec_!!!", "agent_" + "A" * 26])
+def test_secret_get_malformed_secret_id_is_still_the_uniform_404(bad_id):
+    app = _build_secret_app()
+    with _vault():
+        resp = _call(app, "GET", _GET, params={"secret_id": bad_id})
+    assert resp.status_code == 404
+    assert resp.json()["code"] == "mintkey:secret_not_found"
+
+
+def test_secret_get_by_name_audit_payload_is_identifier_only():
+    mine = _secret(_AGENT_A_ID)
+    app = _build_secret_app(store=[mine])
+    captured: list = []
+
+    async def _capture(**kwargs):
+        captured.append(kwargs)
+
+    with _vault(), patch("mcp_server.tools.secret_get.audit_emit", side_effect=_capture):
+        resp = _call(app, "GET", _GET, params={"name": "db-password"})
+
+    assert resp.status_code == 200, resp.text
+    (call,) = captured
+    assert call["event_type"] == "agent_secret.read"
+    assert call["target_id"] == uuid.UUID(mine["id"])
+    p = call["payload"]
+    assert set(p) == {"secret_id", "version", "reader_agent_id", "access"}
+    assert p["secret_id"] == _wire(mine["id"])
+    assert _PLAINTEXT.decode() not in str(p)
+    _validate_payload("agent_secret.read", p)
+
+
+# ---------------------------------------------------------------------------
+# secret_delete by name
+# ---------------------------------------------------------------------------
+
+def test_secret_delete_by_name_deletes_the_callers_row_only():
+    theirs = _secret(_AGENT_A_ID)
+    mine = _secret(_AGENT_B_ID)
+    app = _build_secret_app(agent_id=_AGENT_B_ID, store=[theirs, mine])
+    captured: list = []
+
+    async def _capture(**kwargs):
+        captured.append(kwargs)
+
+    with _vault() as (_get, del_mock), patch(
+        "mcp_server.tools.secret_delete.audit_emit", side_effect=_capture
+    ):
+        resp = _call(app, "DELETE", _DELETE, params={"name": "db-password"})
+
+    assert resp.status_code == 200, resp.text
+    assert resp.json() == {}
+    # The resolved row's id reaches the vault, the DELETE and the audit event.
+    del_mock.assert_awaited_once_with(tenant_id=_TENANT_ID, secret_id=mine["id"])
+    (deleted,) = _delete_statements(app)
+    assert deleted["dsecret"] == mine["id"]
+    (call,) = captured
+    assert call["event_type"] == "agent_secret.deleted"
+    assert call["target_id"] == uuid.UUID(mine["id"])
+    p = call["payload"]
+    assert p["secret_id"] == _wire(mine["id"])
+    assert p["name"] == "db-password"
+    assert p["agent_id"] == _wire(_AGENT_B_ID, "agent")
+    _validate_payload("agent_secret.deleted", p)
+
+    # The lookup is bound to the caller and the tenant.
+    (_stmt, bound), = _lookups(app, "dname")
+    assert bound["dnagent"] == _AGENT_B_ID
+    assert bound["dntid"] == _TENANT_ID
+
+
+def test_secret_delete_by_name_of_another_agents_secret_is_404_and_deletes_nothing():
+    theirs = _secret(_AGENT_A_ID)
+    app_other = _build_secret_app(agent_id=_AGENT_B_ID, store=[theirs])
+    app_missing = _build_secret_app(agent_id=_AGENT_B_ID, store=[])
+    captured: list = []
+
+    async def _capture(**kwargs):
+        captured.append(kwargs)
+
+    with _vault() as (_get, del_mock), patch(
+        "mcp_server.tools.secret_delete.audit_emit", side_effect=_capture
+    ):
+        other = _call(app_other, "DELETE", _DELETE, params={"name": "db-password"})
+        missing = _call(app_missing, "DELETE", _DELETE, params={"name": "db-password"})
+
+    assert other.status_code == 404 and missing.status_code == 404
+    assert other.json()["code"] == "mintkey:secret_not_found"
+    assert other.content == missing.content
+    del_mock.assert_not_awaited()
+    assert not _delete_statements(app_other)
+    assert captured == []
+
+
+def test_secret_delete_by_name_second_call_is_404_and_emits_nothing():
+    app = _build_secret_app(store=[])
+    captured: list = []
+
+    async def _capture(**kwargs):
+        captured.append(kwargs)
+
+    with _vault() as (_get, del_mock), patch(
+        "mcp_server.tools.secret_delete.audit_emit", side_effect=_capture
+    ):
+        resp = _call(app, "DELETE", _DELETE, params={"name": "db-password"})
+
+    assert resp.status_code == 404
+    assert resp.json()["code"] == "mintkey:secret_not_found"
+    del_mock.assert_not_awaited()
+    assert captured == []
+
+
+@pytest.mark.parametrize("params", [
+    {"secret_id": _SOME_SEC, "name": "db-password"},
+    {},
+    {"secret_id": "", "name": ""},
+])
+def test_secret_delete_requires_exactly_one_identifier(params):
+    app = _build_secret_app(store=[_secret(_AGENT_A_ID)])
+    with _vault() as (_get, del_mock):
+        resp = _call(app, "DELETE", _DELETE, params=params)
+
+    assert resp.status_code == 422, resp.text
+    assert resp.json()["code"] == "mintkey:invalid_argument"
+    del_mock.assert_not_awaited()
+    assert not _delete_statements(app)
+    assert not _lookups(app, "dname") and not _lookups(app, "dsecret")
+
+
+# ---------------------------------------------------------------------------
+# No key = 401, whatever the arguments
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("params", [
+    {"name": "db-password"},
+    {"secret_id": _SOME_SEC},
+    {},
+    {"secret_id": _SOME_SEC, "name": "db-password"},
+])
+@pytest.mark.parametrize("method,path", [("GET", _GET), ("DELETE", _DELETE)])
+def test_secret_get_and_delete_without_a_key_are_401_whatever_the_arguments(
+    method, path, params
+):
+    app = _build_unauth_app()
+
+    async def _inner():
+        async with AsyncClient(
+            transport=ASGITransport(app=app), base_url="http://test"
+        ) as client:
+            return await client.request(method, path, params=params)
+
+    resp = _run(_inner())
+    assert resp.status_code == 401
+    assert resp.json() == {"code": "mintkey:auth_required"}
+
+
+def test_secret_list_with_a_name_but_without_a_key_is_401():
+    app = _build_unauth_app()
+
+    async def _inner():
+        async with AsyncClient(
+            transport=ASGITransport(app=app), base_url="http://test"
+        ) as client:
+            return await client.get(_LIST, params={"name": "db-password"})
+
+    assert _run(_inner()).status_code == 401
+
+
+# ---------------------------------------------------------------------------
+# secret_list: name filter and owner_agent_id
+# ---------------------------------------------------------------------------
+
+def _list_statement(app) -> tuple[str, dict]:
+    (stmt, bound), = _lookups(app, "lagent")
+    return stmt, bound
+
+
+@pytest.mark.parametrize("with_after", [False, True])
+def test_secret_list_name_filter_is_in_both_union_branches(with_after):
+    app = _build_secret_app(list_rows=[])
+    params = {"name": "db-password", "limit": 5}
+    if with_after:
+        params["after"] = _SOME_SEC
+    resp = _call(app, "GET", _LIST, params=params)
+
+    assert resp.status_code == 200, resp.text
+    stmt, bound = _list_statement(app)
+    assert len(re.findall(r"s\.name\s*=\s*:\w+", stmt)) == 2
+    assert len(re.findall(r"s\.id\s*>\s*:\w+", stmt)) == (2 if with_after else 0)
+    assert list(bound.values()).count("db-password") == 2
+    assert bound["llimit"] == 6
+    assert None not in bound.values()
+
+
+def test_secret_list_without_name_has_no_name_predicate_and_binds_no_null():
+    app = _build_secret_app(list_rows=[])
+    resp = _call(app, "GET", _LIST)
+
+    assert resp.status_code == 200, resp.text
+    stmt, bound = _list_statement(app)
+    assert not re.search(r"s\.name\s*=", stmt)
+    assert None not in bound.values()
+
+
+def test_secret_list_selects_the_owner_in_both_branches():
+    app = _build_secret_app(list_rows=[])
+    _call(app, "GET", _LIST)
+    stmt, _bound = _list_statement(app)
+    assert len(re.findall(r"agent_id\s+AS\s+owner_agent_id", stmt)) == 2
+
+
+def test_secret_list_items_carry_owner_agent_id():
+    import datetime
+
+    def _row(owner: str, access: str):
+        return _make_row(
+            id=str(uuid.uuid4()), name="same-name", version=1, size_bytes=3,
+            content_type=None, access=access, owner_agent_id=owner,
+            created_at=datetime.datetime(2026, 1, 1),
+            updated_at=datetime.datetime(2026, 1, 1),
+        )
+
+    third_agent = str(uuid.uuid4())
+    app = _build_secret_app(list_rows=[
+        _row(_AGENT_A_ID, "owner"),
+        _row(_AGENT_B_ID, "shared"),
+        _row(third_agent, "shared"),
+    ])
+    resp = _call(app, "GET", _LIST, params={"name": "same-name"})
+
+    assert resp.status_code == 200, resp.text
+    items = resp.json()["secrets"]
+    assert [i["owner_agent_id"] for i in items] == [
+        _wire(_AGENT_A_ID, "agent"), _wire(_AGENT_B_ID, "agent"), _wire(third_agent, "agent"),
+    ]
+    assert all(i["owner_agent_id"].startswith("agent_") for i in items)
+    assert not any("tenant_id" in i for i in items)
+
+
+# ---------------------------------------------------------------------------
+# JSON-RPC paths (tools/call loops back to the REST handlers above)
+# ---------------------------------------------------------------------------
+
+def _rpc(app, tool: str, arguments: dict) -> dict:
+    async def _inner():
+        async with AsyncClient(
+            transport=ASGITransport(app=app), base_url="http://test"
+        ) as client:
+            return await client.post(
+                "/mcp",
+                json={
+                    "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                    "params": {"name": tool, "arguments": arguments},
+                },
+                headers={"Authorization": "Bearer mk_agent_test"},
+            )
+    body = _run(_inner()).json()
+    assert "result" in body, body
+    return body["result"]
+
+
+def test_jsonrpc_secret_get_by_name():
+    mine = _secret(_AGENT_A_ID)
+    app = _build_secret_app(store=[mine])
+    with _vault() as (get_mock, _del):
+        result = _rpc(app, "secret_get", {"name": "db-password"})
+
+    assert result.get("isError") is not True, result
+    assert _PLAINTEXT.decode() in result["content"][0]["text"]
+    get_mock.assert_awaited_once_with(tenant_id=_TENANT_ID, secret_id=mine["id"])
+
+
+def test_jsonrpc_secret_get_by_secret_id_still_works():
+    app = _build_secret_app(store=[])
+    with _vault() as (get_mock, _del):
+        result = _rpc(app, "secret_get", {"secret_id": _SOME_SEC})
+
+    assert result.get("isError") is not True, result
+    assert _PLAINTEXT.decode() in result["content"][0]["text"]
+
+
+@pytest.mark.parametrize("arguments", [
+    {},
+    {"secret_id": _SOME_SEC, "name": "db-password"},
+    {"secret_id": "", "name": ""},
+])
+@pytest.mark.parametrize("tool", ["secret_get", "secret_delete"])
+def test_jsonrpc_secret_get_and_delete_need_exactly_one_identifier(tool, arguments):
+    app = _build_secret_app(store=[_secret(_AGENT_A_ID)])
+    with _vault() as (get_mock, del_mock):
+        result = _rpc(app, tool, arguments)
+
+    assert result["isError"] is True
+    assert "mintkey:invalid_argument" in result["content"][0]["text"]
+    get_mock.assert_not_awaited()
+    del_mock.assert_not_awaited()
+
+
+def test_jsonrpc_secret_delete_by_name():
+    mine = _secret(_AGENT_A_ID)
+    app = _build_secret_app(store=[mine])
+    with _vault() as (_get, del_mock):
+        result = _rpc(app, "secret_delete", {"name": "db-password"})
+
+    assert result.get("isError") is not True, result
+    del_mock.assert_awaited_once_with(tenant_id=_TENANT_ID, secret_id=mine["id"])
+
+
+def test_jsonrpc_secret_delete_by_secret_id_still_works():
+    app = _build_secret_app(secret_owned_by_caller=True)
+    with _vault() as (_get, del_mock):
+        result = _rpc(app, "secret_delete", {"secret_id": _SOME_SEC})
+
+    assert result.get("isError") is not True, result
+    del_mock.assert_awaited_once()
+
+
+def test_jsonrpc_secret_list_forwards_the_name_filter():
+    app = _build_secret_app(list_rows=[])
+    result = _rpc(app, "secret_list", {"name": "db-password", "limit": 3})
+
+    assert result.get("isError") is not True, result
+    _stmt, bound = _list_statement(app)
+    assert list(bound.values()).count("db-password") == 2
+    assert bound["llimit"] == 4
