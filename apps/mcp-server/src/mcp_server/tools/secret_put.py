@@ -69,7 +69,7 @@ async def secret_put(
     tenant_id: str = agent_ctx["tenant_id"]
 
     # Validate name
-    if not NAME_RE.match(body.name):
+    if not NAME_RE.fullmatch(body.name):
         return JSONResponse(
             status_code=422,
             content={

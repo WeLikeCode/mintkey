@@ -379,8 +379,9 @@ def test_secret_put_oversized_value_rejected():
     assert "invalid_argument" in resp.json()["code"]
 
 
-def test_secret_put_invalid_name_rejected():
-    """secret_put rejects names with invalid characters."""
+@pytest.mark.parametrize("bad_name", ["bad name with spaces!", "trailing-newline\n"])
+def test_secret_put_invalid_name_rejected(bad_name):
+    """secret_put rejects names with invalid characters (the same rule as lookup by name)."""
     app = _build_secret_app()
     with _mock_vault_put():
         async def _inner():
@@ -389,7 +390,7 @@ def test_secret_put_invalid_name_rejected():
             ) as client:
                 return await client.post(
                     "/v1/tools/secret_put",
-                    json={"name": "bad name with spaces!", "value": "x"},
+                    json={"name": bad_name, "value": "x"},
                     headers={"Authorization": "Bearer mk_agent_test"},
                 )
         resp = _run(_inner())
