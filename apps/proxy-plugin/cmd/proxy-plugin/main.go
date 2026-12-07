@@ -612,12 +612,9 @@ func (h *proxyHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Prefer target URL from vault (registered base_url); fall back to X-Mintkey-Target header
-	// for backward compatibility with credentials registered before this change.
+	// Target URL comes from the vault (registered base_url), else the operator's
+	// DefaultTarget; the caller-supplied X-Mintkey-Target header is never used.
 	target := credResp.TargetURL
-	if target == "" {
-		target = r.Header.Get("X-Mintkey-Target")
-	}
 	if target == "" {
 		target = h.cfg.DefaultTarget
 	}
@@ -799,9 +796,6 @@ func (h *proxyHandler) handleOAuth2ClientCredentials(
 	// Determine target URL.
 	target := credResp.TargetURL
 	if target == "" {
-		target = r.Header.Get("X-Mintkey-Target")
-	}
-	if target == "" {
 		target = h.cfg.DefaultTarget
 	}
 	if target == "" {
@@ -905,9 +899,6 @@ func (h *proxyHandler) handleHTTPDigest(
 
 	// Determine target URL.
 	target := credResp.TargetURL
-	if target == "" {
-		target = r.Header.Get("X-Mintkey-Target")
-	}
 	if target == "" {
 		target = h.cfg.DefaultTarget
 	}
@@ -1034,9 +1025,6 @@ func (h *proxyHandler) handleOAuth2PasswordGrant(
 
 	// Determine target URL.
 	target := credResp.TargetURL
-	if target == "" {
-		target = r.Header.Get("X-Mintkey-Target")
-	}
 	if target == "" {
 		target = h.cfg.DefaultTarget
 	}
