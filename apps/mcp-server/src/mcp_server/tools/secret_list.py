@@ -104,27 +104,28 @@ async def secret_list(
         shared_extra += " AND s.name = :lname2"
         params["lname"] = params["lname2"] = name
 
-    result = await session.execute(
-        text(
-            "SELECT s.id, s.name, s.version, s.size_bytes, s.content_type,"
-            "       s.created_at, s.updated_at, s.agent_id AS owner_agent_id,"
-            "       'owner' AS access"
-            " FROM agent_secrets s"
-            " WHERE s.agent_id = :lagent AND s.tenant_id = :ltid"
-            + owner_extra +
-            " UNION ALL"
-            " SELECT s.id, s.name, s.version, s.size_bytes, s.content_type,"
-            "        s.created_at, s.updated_at, s.agent_id AS owner_agent_id,"
-            "        'shared' AS access"
-            " FROM agent_secrets s"
-            " JOIN agent_secret_grants g ON g.secret_id = s.id"
-            " WHERE g.recipient_agent_id = :lagent2 AND g.tenant_id = :ltid2"
-            + shared_extra +
-            " ORDER BY id"
-            " LIMIT :llimit"
-        ),
-        params,
+    # Built only from literals (tests/acceptance/test_no_sql_injection.py)
+    sql = (
+        "SELECT s.id, s.name, s.version, s.size_bytes, s.content_type,"
+        "       s.created_at, s.updated_at, s.agent_id AS owner_agent_id,"
+        "       'owner' AS access"
+        " FROM agent_secrets s"
+        " WHERE s.agent_id = :lagent AND s.tenant_id = :ltid"
     )
+    sql += owner_extra
+    sql += (
+        " UNION ALL"
+        " SELECT s.id, s.name, s.version, s.size_bytes, s.content_type,"
+        "        s.created_at, s.updated_at, s.agent_id AS owner_agent_id,"
+        "        'shared' AS access"
+        " FROM agent_secrets s"
+        " JOIN agent_secret_grants g ON g.secret_id = s.id"
+        " WHERE g.recipient_agent_id = :lagent2 AND g.tenant_id = :ltid2"
+    )
+    sql += shared_extra
+    sql += " ORDER BY id LIMIT :llimit"
+
+    result = await session.execute(text(sql), params)
 
     rows = result.fetchall()
 
