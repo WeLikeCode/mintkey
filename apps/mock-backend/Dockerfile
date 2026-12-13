@@ -1,7 +1,7 @@
 # Mock Backend — Python 3.15 + FastAPI
 # Build context is mock-backend/ directory.
 # Pinned 2026-11-22; re-pin every quarter.
-FROM python:3.15-slim-bookworm@sha256:96599df822d0e1c6bb700014a05c7f3c8cabc6e0f7ff3c4f9f69cee033b4b5d9
+FROM python:3.15-slim-bookworm@sha256:498829c717b1e59fc42f0e7865eafe4e04ca0f70a3769d4ae70ba218df54507c
 
 WORKDIR /app
 
