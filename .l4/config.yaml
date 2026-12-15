@@ -21,11 +21,13 @@ gates:
   - uv sync --frozen --directory apps/mcp-server
   - sh .l4/gates/setup-go.sh                              # the go.work modules, golangci-lint and gotestsum
   - pnpm --dir apps/admin-ui install --frozen-lockfile
+  - sh .l4/gates/setup-ael.sh                             # AEL 0.3.0-rc.1, pinned by SHA-256, into .l4-out/bin (architecture-boundary trial)
   lint:
   - uv run --frozen --directory apps/admin-api ruff check src/
   - uv run --frozen --directory packages/python/mintkey-models ruff check mintkey_models/
   - uv run --frozen --directory apps/mcp-server ruff check src/
   - sh .l4/gates/lint-go.sh                               # go vet and golangci-lint, every go.work module
+  - sh .l4/gates/lint-ael.sh                              # ael check: the boundaries in .ael/system.k (phase 1 trial, 2026-12-15)
   typecheck:
   - uv run --frozen --directory apps/admin-api mypy --strict src/admin_api/
   - uv run --frozen --directory packages/python/mintkey-models mypy --strict mintkey_models/
@@ -44,6 +46,9 @@ gates:
     - .l4-out/junit-go-ssh-proxy.xml
     - .l4-out/junit-go-vault-adapter.xml
     - .l4-out/junit-admin-ui.xml
+tdd:
+  extra_gate_config_globs:  # .ael/ configures the lint-ael gate: L4 puts it back after every step, as it does for the linters' own files
+  - ".ael/**"
 profiles:
   deepseek:                 # OpenCode Go, the key in OPENCODE_API_KEY
     adapter: opencode
