@@ -40,7 +40,8 @@ func serviceIDFromContext(ctx context.Context) string {
 
 // upstreamTransport carries the upstream request. It removes the caller's
 // Accept-Encoding before the call so the Go transport asks for gzip itself and
-// decodes it, and calls base (or http.DefaultTransport when base is nil).
+// decodes it, and calls base (or dialGuardTransport when base is nil, so no
+// request leaves the proxy without the dial-time address check).
 type upstreamTransport struct {
 	base http.RoundTripper
 }
@@ -54,13 +55,15 @@ func (t *upstreamTransport) RoundTrip(req *http.Request) (*http.Response, error)
 
 	base := t.base
 	if base == nil {
-		base = http.DefaultTransport
+		base = dialGuardTransport
 	}
 	return base.RoundTrip(clone)
 }
 
 // newUpstreamProxy returns the reverse proxy of one request. base is the
-// transport that carries the request (nil: the default transport). The proxy's
+// transport that carries the request (nil: dialGuardTransport, which refuses
+// loopback, link-local, unspecified, multicast and reserved addresses at dial
+// time). The proxy's
 // Transport removes the caller's Accept-Encoding header and calls base;
 // ModifyResponse refuses an encoded body, leaves an event stream unbuffered,
 // and otherwise scrubs the response with scrubber.ScrubWith, logging a detected
