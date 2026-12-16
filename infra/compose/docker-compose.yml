@@ -434,7 +434,7 @@ services:
       MINTKEY_ENV: dev
       BROKER_PORT: "8083"
       VAULT_GRPC_ADDR: vault-adapter:8084
-      DATABASE_URL: postgres://mintkey_app:mintkey_app_password@postgres:5432/mintkey
+      DATABASE_URL: postgres://mintkey_app:mintkey_app_password@postgres:5432/mintkey?sslmode=disable
       MINTKEY_MCP_SERVICE_TOKEN: dev-mcp-service-token
       MINTKEY_PROXY_SERVICE_TOKEN: "mk_svctoken_dev_proxy_6eff05779828be47"
       # Audit async emission (#22): broker identity token + admin-api URL.
@@ -541,7 +541,7 @@ services:
       #   (b) X-Mintkey-Service-Token sent to admin-api /v1/internal/audit/emit (#22)
       # Must match the value in admin-api's MINTKEY_PROXY_SERVICE_TOKEN allowlist.
       MINTKEY_PROXY_SERVICE_TOKEN: "mk_svctoken_dev_proxy_6eff05779828be47"
-      DATABASE_URL: postgres://mintkey_app:mintkey_app_password@postgres:5432/mintkey
+      DATABASE_URL: postgres://mintkey_app:mintkey_app_password@postgres:5432/mintkey?sslmode=disable
       # ADR-0004 addendum: permissive in dev (default); operators set strict in production.
       # Override with MINTKEY_AUD_ENFORCEMENT=strict to test strict mode locally.
       MINTKEY_AUD_ENFORCEMENT: permissive
