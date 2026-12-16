@@ -719,15 +719,22 @@ func (h *proxyHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 }
 
 // egressBase returns the transport that carries the flow's upstream request.
-// The empty scope and "any" keep the flow's own base — a nil stays a nil
-// interface, so those credentials connect exactly as before; every other
-// scope gets the handler's shared public transport, whose dial function
-// refuses non-public addresses and ignores the proxy environment (design D2:
-// an unknown value counts as public, fail closed). base is the flow's own
-// transport (the digest transport of the digest flow, nil otherwise).
+// The empty scope and "any" keep the flow's own base, or dialGuardTransport
+// when the flow has none: those credentials may reach private networks but
+// never loopback, link-local, unspecified, multicast or reserved addresses,
+// checked at dial time and dialled by the checked address. Every other scope
+// gets the handler's shared public transport, whose dial function refuses
+// every non-public address (a strict superset of dialGuardTransport's ranges;
+// see TestPublicRangesCoverDialGuardRanges) and ignores the proxy environment
+// (design D2: an unknown value counts as public, fail closed). base is the
+// flow's own transport (the digest transport of the digest flow, nil
+// otherwise).
 func (h *proxyHandler) egressBase(scope string, base http.RoundTripper) http.RoundTripper {
 	switch scope {
 	case "", egress.ScopeAny:
+		if base == nil {
+			return dialGuardTransport
+		}
 		return base
 	default:
 		return h.publicTransport
@@ -908,8 +915,8 @@ func (h *proxyHandler) handleHTTPDigest(
 	// registration, so this is defensive). The egress scope selects the inner
 	// transport that carries the request and its retry after the 401
 	// challenge: for a public credential it is the handler's guarded public
-	// transport, for "" and "any" it is nil (the digest transport then falls
-	// back to http.DefaultTransport, as before).
+	// transport, for "" and "any" it is dialGuardTransport (the dial-time
+	// address check applies to the digest flow too).
 	digestTransport, err := credential.NewDigestTransport(credResp.Plaintext, h.egressBase(credResp.EgressScope, nil))
 	if err != nil {
 		h.metrics.IncProxyDenied(serviceID, "backend_error")

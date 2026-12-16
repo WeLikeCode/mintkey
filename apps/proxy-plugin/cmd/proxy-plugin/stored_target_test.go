@@ -349,13 +349,13 @@ func assertInvalidTargetRefused(t *testing.T, target string) {
 	upstreamC, statsC := countingUpstream(t)
 	h.cfg.DefaultTarget = upstreamC.URL
 
-	saved := http.DefaultTransport
+	saved := dialGuardTransport
 	var attempted []string
-	http.DefaultTransport = testRoundTripper(func(r *http.Request) (*http.Response, error) {
+	dialGuardTransport = testRoundTripper(func(r *http.Request) (*http.Response, error) {
 		attempted = append(attempted, r.URL.String())
 		return nil, io.ErrClosedPipe
 	})
-	defer func() { http.DefaultTransport = saved }()
+	defer func() { dialGuardTransport = saved }()
 
 	recorders := map[string]*httptest.ResponseRecorder{
 		"generic": callGenericFlow(t, h, bearerCredential(target, storedTargetTokenA), upstreamB.URL),
@@ -410,9 +410,11 @@ func TestStoredTargetOfMissingAndPresentCredential_C_d6cbb9f7(t *testing.T) {
 
 	// A stored https URL is parsed and used: the generic flow reaches it, so
 	// the no-target text was empty.
-	saved := http.DefaultTransport
+	// Upstream requests now go through dialGuardTransport (the dial-time address
+	// check), no longer through http.DefaultTransport, so the stand-in replaces it.
+	saved := dialGuardTransport
 	var gotURL string
-	http.DefaultTransport = testRoundTripper(func(r *http.Request) (*http.Response, error) {
+	dialGuardTransport = testRoundTripper(func(r *http.Request) (*http.Response, error) {
 		if r.URL.Host == "api.example.test" {
 			gotURL = r.URL.String()
 			return &http.Response{
@@ -425,7 +427,7 @@ func TestStoredTargetOfMissingAndPresentCredential_C_d6cbb9f7(t *testing.T) {
 		}
 		return saved.RoundTrip(r)
 	})
-	defer func() { http.DefaultTransport = saved }()
+	defer func() { dialGuardTransport = saved }()
 
 	present := callGenericFlow(t, h, bearerCredential("https://api.example.test/base", storedTargetTokenA), "")
 	if present.Code != http.StatusOK {
