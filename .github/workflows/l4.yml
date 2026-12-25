@@ -74,7 +74,7 @@ jobs:
         with:
           version: "11"
       - id: l4
-        uses: ciprianiacobescu/l4/.github/actions/l4@7b025d572cbb7e33a37311aaaac5f3fadb49ef79 # v0.4.63
+        uses: ciprianiacobescu/l4/.github/actions/l4@85a15e820a84965dd6ebe7100132f4a0e3cb073e # v0.4.64
         with:
           self-provision: ${{ vars.L4_SELF_PROVISION || 'true' }}
       - name: doctor
