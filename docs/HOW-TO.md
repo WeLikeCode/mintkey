@@ -1112,7 +1112,12 @@ The architecture decision is [ADR-0025](architecture/01-architecture/adr/0025-ag
 
 ### The four MCP tools
 
-All calls require an `Authorization: Bearer <mk_agent_KEY>` header against `http://localhost:8082`.
+All calls require an `Authorization: Bearer <mk_agent_KEY>` header against the MCP server,
+`http://localhost:8082` locally. That base URL is the `mcp_url` field of the bootstrap answer
+(`GET /v1/tools/bootstrap`, no key needed); a client should read it from the environment
+variable `MINTKEY_MCP_URL`. The REST contract of these four paths is
+[`agent-tools.openapi.yaml`](architecture/contracts/rest/agent-tools.openapi.yaml) (the admin API's
+`openapi.yaml` does not describe them).
 
 #### `secret_put` — store or overwrite
 
@@ -1128,6 +1133,7 @@ Response: `{"secret_id": "sec_...", "name": "my-db-password", "version": 1}`
 - `name` must match `^[a-zA-Z0-9._-]{1,128}$`
 - `value` is UTF-8 plaintext, maximum 65536 bytes
 - Storing to an existing `name` overwrites and increments `version`
+- Answers 200 for both a first store and an overwrite; `"version": 1` in the answer means the secret was created
 - Emits `agent_secret.created` (or `.updated`) audit event — identifier-only payload
 
 #### `secret_get` — read plaintext
@@ -1135,11 +1141,17 @@ Response: `{"secret_id": "sec_...", "name": "my-db-password", "version": 1}`
 ```bash
 curl -s "http://localhost:8082/v1/tools/secret_get?secret_id=sec_..." \
   -H "Authorization: Bearer $MK_AGENT_KEY"
+# or by the name the agent stored it under
+curl -s "http://localhost:8082/v1/tools/secret_get?name=my-db-password" \
+  -H "Authorization: Bearer $MK_AGENT_KEY"
 ```
 
 Response: `{"secret_id": "sec_...", "name": "my-db-password", "version": 1, "value": "s3cr3t", "access": "owner"}`
 
 - Only the owning agent or a recipient with a share grant may call this.
+- Give exactly one of `secret_id` or `name`; both or neither is `422 invalid_argument`.
+  A `name` finds only the caller's own secrets: a shared secret is read by `secret_id`, and by
+  name it answers `404 secret_not_found` like a name that does not exist.
 - `access` is `"owner"` or `"shared"`.
 - Emits `agent_secret.read` audit event — identifier-only payload, value never logged.
 
@@ -1152,19 +1164,25 @@ curl -s "http://localhost:8082/v1/tools/secret_list" \
 
 Response: `{"secrets": [{...metadata only, no value...}], "next_cursor": null}`
 
-- Returns all owned and shared secrets with `access` flag (`"owner"` or `"shared"`).
+- Returns all owned and shared secrets with `access` flag (`"owner"` or `"shared"`) and
+  `owner_agent_id` (the owning agent, so two shared secrets with the same name can be told apart).
 - Values are never returned. Pagination via `?after=sec_...&limit=50`.
+- `?name=my-db-password` keeps only secrets with exactly that name (owned and shared); it combines
+  with `after` and `limit`.
 
 #### `secret_delete` — delete (owner only)
 
 ```bash
 curl -s -X DELETE "http://localhost:8082/v1/tools/secret_delete?secret_id=sec_..." \
   -H "Authorization: Bearer $MK_AGENT_KEY"
+# or by name: ...secret_delete?name=my-db-password
 ```
 
-Response: `{}` (200 — idempotent)
+Response: `{}` (200)
 
-- Only the owning agent may delete.
+- Only the owning agent may delete. Give exactly one of `secret_id` or `name` (a name finds only the
+  caller's own secrets).
+- Safe to repeat: deleting the same secret again changes nothing and answers `404 secret_not_found`.
 - Cascades all share grants. Emits `agent_secret.deleted` audit event.
 
 ### Operator share grants

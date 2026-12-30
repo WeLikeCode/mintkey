@@ -359,6 +359,8 @@ lint-contracts:
 	@echo "── OpenAPI spec ──"
 	$(PYTHON) -c "import yaml,openapi_spec_validator as v; v.validate(yaml.safe_load(open('docs/architecture/contracts/rest/openapi.yaml')))" \
 		&& echo "  OpenAPI: OK" || echo "  OpenAPI: FAILED"
+	$(PYTHON) -c "import yaml,openapi_spec_validator as v; v.validate(yaml.safe_load(open('docs/architecture/contracts/rest/agent-tools.openapi.yaml')))" \
+		&& echo "  Agent tools OpenAPI: OK" || echo "  Agent tools OpenAPI: FAILED"
 	@echo "── JSON Schemas ──"
 	$(PYTHON) -c "import json; from jsonschema import Draft202012Validator as V; \
 		[V.check_schema(json.load(open(p))) for p in [ \

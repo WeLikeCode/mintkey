@@ -841,12 +841,15 @@ def step_agent_secrets(agent_a_key: str, agent_b_key: str, agent_b_uuid: str) ->
     End-to-end agent-secrets golden path.
 
     Covers:
-      A secret_put (canary)          -> A secret_get returns canary
-      secret_list owner marking      -> operator POST grant to B
-      B secret_get returns canary    -> B secret_list shared marking
+      A secret_put (canary, 200 version 1) -> overwrite (200 version 2)
+      A secret_get by id and by name -> both/neither 422
+      secret_list owner marking      -> name filter, owner_agent_id
+      operator POST grant to B       -> B secret_get returns canary
+      B secret_list shared marking   -> B secret_get/delete BY NAME 404 (not B's own)
       operator DELETE grant          -> B secret_get uniform 404
       A secret_delete                -> A secret_get 404
-      idempotent re-delete           -> operator metadata list/get (no canary)
+      second delete (404 only)       -> delete by name round trip (200, then 404)
+      operator metadata list/get (no canary)
       pg_query: audit_events rows    -> docker-compose log grep (no canary)
 
     Gated on MINTKEY_INTEGRATION_TEST=true.
@@ -865,6 +868,19 @@ def step_agent_secrets(agent_a_key: str, agent_b_key: str, agent_b_uuid: str) ->
         bad("agent-secrets: secret_id missing or wrong prefix", put_r.text)
         return
     ok(f"agent-secrets: secret_id={secret_id}")
+    if put_r.json().get("version") == 1:
+        ok("agent-secrets: first secret_put answered 200 with version=1 (created)")
+    else:
+        bad(f"agent-secrets: first secret_put expected version=1, got {put_r.json().get('version')!r}")
+
+    # Overwrite the same name: still 200, version increments
+    put2_r = _mcp("POST", "/v1/tools/secret_put", agent_a_key,
+                  json={"name": "smoke-secret", "value": _AGENT_SECRET_CANARY})
+    assert_status("agent-secrets: A secret_put overwrite", put2_r, 200)
+    if put2_r.status_code == 200 and put2_r.json().get("version") == 2:
+        ok("agent-secrets: overwrite answered 200 with version=2")
+    else:
+        bad(f"agent-secrets: overwrite expected version=2, got {put2_r.text!r}"[:200])
 
     # A secret_get — should return canary
     info("Agent-secrets: GET secret (owner)...")
@@ -882,7 +898,32 @@ def step_agent_secrets(agent_a_key: str, agent_b_key: str, agent_b_uuid: str) ->
         else:
             bad(f"agent-secrets: expected access=owner, got {access!r}")
 
+    # A secret_get BY NAME — same secret, same value
+    info("Agent-secrets: GET secret by name (owner)...")
+    get_name_r = _mcp("GET", "/v1/tools/secret_get?name=smoke-secret", agent_a_key)
+    assert_status("agent-secrets: A secret_get by name", get_name_r, 200)
+    if get_name_r.status_code == 200:
+        body = get_name_r.json()
+        if body.get("secret_id") == secret_id and body.get("value") == _AGENT_SECRET_CANARY:
+            ok("agent-secrets: secret_get by name returned the same secret and canary value")
+        else:
+            bad(f"agent-secrets: secret_get by name mismatch (secret_id={body.get('secret_id')!r})")
+
+    # Both or neither of secret_id / name -> 422 invalid_argument
+    for label, query in (
+        ("both", f"secret_id={secret_id}&name=smoke-secret"),
+        ("neither", ""),
+        ("empty strings", "secret_id=&name="),
+    ):
+        for method, tool in (("GET", "secret_get"), ("DELETE", "secret_delete")):
+            r = _mcp(method, f"/v1/tools/{tool}?{query}", agent_a_key)
+            if r.status_code == 422 and r.json().get("code") == "mintkey:invalid_argument":
+                ok(f"agent-secrets: {tool} with {label} -> 422 invalid_argument")
+            else:
+                bad(f"agent-secrets: {tool} with {label} expected 422 invalid_argument, got {r.status_code}", r.text)
+
     # A secret_list — should show secret with access=owner
+    owner_agent_wire = ""
     list_a_r = _mcp("GET", "/v1/tools/secret_list", agent_a_key)
     assert_status("agent-secrets: A secret_list", list_a_r, 200)
     if list_a_r.status_code == 200:
@@ -892,6 +933,11 @@ def step_agent_secrets(agent_a_key: str, agent_b_key: str, agent_b_uuid: str) ->
             ok("agent-secrets: secret_list contains secret with access=owner")
         else:
             bad(f"agent-secrets: secret_list missing owner entry for {secret_id} ({len(secrets)} entries)")
+        owner_agent_wire = owner_entries[0].get("owner_agent_id", "") if owner_entries else ""
+        if owner_agent_wire.startswith("agent_"):
+            ok("agent-secrets: secret_list entry carries owner_agent_id (agent_ wire form)")
+        else:
+            bad(f"agent-secrets: secret_list entry owner_agent_id missing or malformed: {owner_agent_wire!r}")
         # Values must NOT be present in list response
         for s in secrets:
             if "value" in s:
@@ -899,6 +945,27 @@ def step_agent_secrets(agent_a_key: str, agent_b_key: str, agent_b_uuid: str) ->
             else:
                 ok("agent-secrets: secret_list entry has no value field")
             break  # check first entry only
+
+    # Name filter: exact match, combines with the cursor
+    info("Agent-secrets: secret_list name filter...")
+    filt_r = _mcp("GET", "/v1/tools/secret_list?name=smoke-secret", agent_a_key)
+    assert_status("agent-secrets: A secret_list ?name=", filt_r, 200)
+    if filt_r.status_code == 200:
+        names = {x.get("name") for x in filt_r.json().get("secrets", [])}
+        if names == {"smoke-secret"}:
+            ok("agent-secrets: name filter returned only the named secret")
+        else:
+            bad(f"agent-secrets: name filter returned names {sorted(map(str, names))}")
+    none_r = _mcp("GET", "/v1/tools/secret_list?name=no-such-secret-name", agent_a_key)
+    if none_r.status_code == 200 and none_r.json().get("secrets") == []:
+        ok("agent-secrets: name filter with no match returns an empty page")
+    else:
+        bad(f"agent-secrets: name filter with no match expected an empty page, got {none_r.status_code}", none_r.text)
+    after_r = _mcp("GET", f"/v1/tools/secret_list?name=smoke-secret&after={secret_id}&limit=5", agent_a_key)
+    if after_r.status_code == 200 and all(x.get("secret_id") != secret_id for x in after_r.json().get("secrets", [])):
+        ok("agent-secrets: name filter combines with the after cursor (exclusive)")
+    else:
+        bad(f"agent-secrets: name filter with after expected 200 without {secret_id}", after_r.text)
 
     # Operator grants B read access
     info("Agent-secrets: operator POST grant to B...")
@@ -935,6 +1002,24 @@ def step_agent_secrets(agent_a_key: str, agent_b_key: str, agent_b_uuid: str) ->
             ok("agent-secrets: B secret_list shows shared entry")
         else:
             bad(f"agent-secrets: B secret_list missing shared entry for {secret_id} ({len(b_secrets)} entries)")
+        if shared_entries and shared_entries[0].get("owner_agent_id") == owner_agent_wire:
+            ok("agent-secrets: B's shared entry names A as owner_agent_id")
+        else:
+            bad("agent-secrets: B's shared entry owner_agent_id does not match A's owner id")
+
+    # B by NAME: a shared secret is read by id only, so by name it is a plain 404
+    info("Agent-secrets: B secret_get/delete by name of A's shared secret (expect 404)...")
+    b_name_r = _mcp("GET", "/v1/tools/secret_get?name=smoke-secret", agent_b_key)
+    b_missing_r = _mcp("GET", "/v1/tools/secret_get?name=no-such-secret-name", agent_b_key)
+    assert_status("agent-secrets: B secret_get by name of a shared secret -> 404", b_name_r, 404)
+    if b_name_r.status_code == 404 and b_name_r.content == b_missing_r.content:
+        ok("agent-secrets: shared-secret-by-name 404 body identical to a missing name's")
+    else:
+        bad("agent-secrets: shared-secret-by-name 404 differs from a missing name's", b_name_r.text)
+    b_del_r = _mcp("DELETE", "/v1/tools/secret_delete?name=smoke-secret", agent_b_key)
+    assert_status("agent-secrets: B secret_delete by name of A's secret -> 404", b_del_r, 404)
+    still_r = _mcp("GET", f"/v1/tools/secret_get?secret_id={secret_id}", agent_a_key)
+    assert_status("agent-secrets: A's secret survived B's delete by name", still_r, 200)
 
     # Operator DELETE grant — revoke B's access
     info("Agent-secrets: operator DELETE grant (revoke)...")
@@ -968,14 +1053,27 @@ def step_agent_secrets(agent_a_key: str, agent_b_key: str, agent_b_uuid: str) ->
     get_after_delete_r = _mcp("GET", f"/v1/tools/secret_get?secret_id={secret_id}", agent_a_key)
     assert_status("agent-secrets: A secret_get post-delete → 404", get_after_delete_r, 404)
 
-    # Idempotent re-delete — should return same success shape (not 500)
-    info("Agent-secrets: idempotent re-delete...")
+    # Second delete: safe to repeat, changes nothing, answers 404 secret_not_found (ADR-0035)
+    info("Agent-secrets: second delete (expect 404 secret_not_found)...")
     re_delete_r = _mcp("DELETE", f"/v1/tools/secret_delete?secret_id={secret_id}", agent_a_key)
-    # Idempotent: 200 (not-found treated as success per ADR-0025.D5) or 404 uniformly
-    if re_delete_r.status_code in (200, 404):
-        ok(f"agent-secrets: idempotent re-delete → {re_delete_r.status_code} (expected)")
+    if re_delete_r.status_code == 404 and re_delete_r.json().get("code") == "mintkey:secret_not_found":
+        ok("agent-secrets: second delete -> 404 secret_not_found")
     else:
-        bad(f"agent-secrets: idempotent re-delete unexpected status {re_delete_r.status_code}", re_delete_r.text)
+        bad(f"agent-secrets: second delete expected 404 secret_not_found, got {re_delete_r.status_code}", re_delete_r.text)
+
+    # Delete by name: put, read by name, delete by name, then 404 twice
+    info("Agent-secrets: delete by name round trip...")
+    put3_r = _mcp("POST", "/v1/tools/secret_put", agent_a_key,
+                  json={"name": "smoke-secret-by-name", "value": _AGENT_SECRET_CANARY})
+    if assert_status("agent-secrets: A secret_put (by-name round trip)", put3_r, 200):
+        del_name_r = _mcp("DELETE", "/v1/tools/secret_delete?name=smoke-secret-by-name", agent_a_key)
+        assert_status("agent-secrets: A secret_delete by name", del_name_r, 200)
+        for label in ("get", "second delete"):
+            if label == "get":
+                r = _mcp("GET", "/v1/tools/secret_get?name=smoke-secret-by-name", agent_a_key)
+            else:
+                r = _mcp("DELETE", "/v1/tools/secret_delete?name=smoke-secret-by-name", agent_a_key)
+            assert_status(f"agent-secrets: {label} by name after delete -> 404", r, 404)
 
     # Operator metadata endpoints — list and get — must not contain canary
     info("Agent-secrets: operator metadata list/get (no canary)...")

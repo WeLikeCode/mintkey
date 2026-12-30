@@ -33,9 +33,12 @@ func newTargetRecorder(t *testing.T) *targetRecorder {
 	return r
 }
 
-// The upstream target comes from the vault, else the operator's DefaultTarget.
-// The caller-supplied X-Mintkey-Target header is never used, on every auth path
-// that used to fall back to it. The fake vault returns an EMPTY target URL.
+// The upstream target comes from the vault only. Neither the caller-supplied
+// X-Mintkey-Target header nor the operator's DefaultTarget is used, on every
+// auth path that used to fall back to them. The fake vault returns an EMPTY
+// target URL. (Main's version of this test let DefaultTarget win; the merge
+// keeps staging's stricter rule of the stored-target-only spec, so a DefaultTarget
+// does not rescue a credential with no stored target either.)
 func TestUpstreamTargetIgnoresCallerTargetHeader(t *testing.T) {
 	tokenSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -101,20 +104,17 @@ func TestUpstreamTargetIgnoresCallerTargetHeader(t *testing.T) {
 				t.Fatalf("header-named server received %d requests, want 0", n)
 			}
 		})
-		t.Run(tc.name+"/default target wins over header", func(t *testing.T) {
+		t.Run(tc.name+"/default target and header are both ignored", func(t *testing.T) {
 			a, b := newTargetRecorder(t), newTargetRecorder(t)
 			rw := serve(t, tc.resp, a.srv.URL, b.srv.URL)
-			if rw.Code != http.StatusOK {
-				t.Fatalf("status = %d, want 200", rw.Code)
+			if rw.Code != http.StatusBadGateway {
+				t.Fatalf("status = %d, want 502 (no stored target)", rw.Code)
 			}
-			if n := a.hits.Load(); n != 1 {
-				t.Fatalf("default target received %d requests, want 1", n)
+			if n := a.hits.Load(); n != 0 {
+				t.Fatalf("default target received %d requests, want 0", n)
 			}
 			if n := b.hits.Load(); n != 0 {
 				t.Fatalf("header-named server received %d requests, want 0", n)
-			}
-			if got := a.hdr.Load().(string); got != "" {
-				t.Fatalf("default target received X-Mintkey-Target %q, want none", got)
 			}
 		})
 	}

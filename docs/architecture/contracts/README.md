@@ -14,6 +14,7 @@ Stability tier: **experimental** for v1. All artifacts use
 | ----------------------------- | --------------------------------------------------- | ---------------------------- |
 | Admin REST API (operators)    | [`rest/openapi.yaml`](rest/openapi.yaml)            | OpenAPI 3.1                  |
 | MCP tools (agents)            | [`mcp/tools.yaml`](mcp/tools.yaml)                  | MCP `2024-11-05` + JSON Schema 2020-12 |
+| Agent tools REST (secret tools) | [`rest/agent-tools.openapi.yaml`](rest/agent-tools.openapi.yaml) | OpenAPI 3.1 (MCP server, not admin-api) |
 | Audit events                  | [`events/audit-event.schema.json`](events/audit-event.schema.json) | JSON Schema 2020-12          |
 | Change-channel events         | [`events/change-event.schema.json`](events/change-event.schema.json) | JSON Schema 2020-12          |
 | OTel span attributes          | [`events/span-attributes.md`](events/span-attributes.md) | Prose + closed allowlist     |

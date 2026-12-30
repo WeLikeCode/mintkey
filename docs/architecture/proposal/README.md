@@ -18,7 +18,7 @@ Every proposal MUST have:
 - **Implications** — what changes downstream once decided.
 
 ## Currently open
-*(none)*
+- [`P-012-agent-tools-token.md`](P-012-agent-tools-token.md) — A short-lived token for the agent's own tools (`/v1/tools/*`): subset of tools, short TTL, separate audience, revoked with the agent key. Open; no code. Tracked as [OQ‑027](../01-architecture/open-questions.md).
 
 ## Accepted
 - [`P-001-product-name-candidates.md`](P-001-product-name-candidates.md) → [ADR‑0002](../01-architecture/adr/0002-product-name-mintkey.md). Product name: **Mintkey**.

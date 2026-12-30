@@ -101,9 +101,9 @@ Legend:
 | /v1/tenants/{tenant_id}/agent-secrets/{secret_id}/grants | GET | both | tests/unit/admin_api/test_agent_secrets.py | 200, 404 | 🟡 |
 | /v1/tenants/{tenant_id}/agent-secrets/{secret_id}/grants/{grant_id} | DELETE | both | scripts/e2e_smoke.py::step_agent_secrets (operator revoke, idempotent 204) | 204 | 🟡 |
 | /v1/tools/secret_put | POST | both (MCP server) | scripts/e2e_smoke.py::step_agent_secrets (A put canary) | 200, 401, 422 | 🟡 |
-| /v1/tools/secret_get | GET | both (MCP server) | scripts/e2e_smoke.py::step_agent_secrets (A owner read, B shared read, B post-revocation 404) | 200, 401, 404 | 🟡 |
-| /v1/tools/secret_list | GET | both (MCP server) | scripts/e2e_smoke.py::step_agent_secrets (A owner list, B shared list) | 200, 401 | 🟡 |
-| /v1/tools/secret_delete | DELETE | both (MCP server) | scripts/e2e_smoke.py::step_agent_secrets (A delete, idempotent re-delete) | 200, 401 | 🟡 |
+| /v1/tools/secret_get | GET | both (MCP server) | scripts/e2e_smoke.py::step_agent_secrets (A owner read by id and by name, B shared read by id, B by name 404, both/neither 422, B post-revocation 404); apps/mcp-server/tests/test_secret_tools.py | 200, 401, 404, 422 | 🟡 |
+| /v1/tools/secret_list | GET | both (MCP server) | scripts/e2e_smoke.py::step_agent_secrets (A owner list, name filter, owner_agent_id, B shared list); apps/mcp-server/tests/test_secret_tools.py | 200, 401 | 🟡 |
+| /v1/tools/secret_delete | DELETE | both (MCP server) | scripts/e2e_smoke.py::step_agent_secrets (A delete by name, second delete 404, both/neither 422); apps/mcp-server/tests/test_secret_tools.py | 200, 401, 404, 422 | 🟡 |
 
 ---
 

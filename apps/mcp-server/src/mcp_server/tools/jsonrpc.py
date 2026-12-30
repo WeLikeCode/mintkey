@@ -34,7 +34,13 @@ import httpx
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, Response
 
-from mcp_server.auth.agent_key import validate_agent_key
+from mcp_server.auth.agent_key import agent_key_from_request, validate_agent_key
+from mcp_server.policy.roles import (
+    ROLE_FORBIDDEN_RPC_CODE,
+    agent_role,
+    tool_allowed,
+)
+from mcp_server.tools.access_requests import validate_tool_arguments
 from mcp_server.tools.bootstrap import (
     _RESOURCE_URI,
     _SKILL_MARKDOWN as _BOOTSTRAP_FULL_MD,
@@ -210,22 +216,31 @@ TOOLS: list[dict] = [
     },
     {
         "name": "secret_get",
-        "description": "Read the plaintext value of a secret you own or were granted read access to.",
+        "description": (
+            "Read the plaintext value of a secret you own or were granted read access to. "
+            "Give exactly one of secret_id or name (a name finds only your own secrets)."
+        ),
         "inputSchema": {
             "type": "object",
             "properties": {
                 "secret_id": {
                     "type": "string",
-                    "description": "sec_ wire form of the secret ID.",
-                }
+                    "description": "sec_ wire form of the secret ID. Give this or name, not both.",
+                },
+                "name": {
+                    "type": "string",
+                    "description": "Name of one of your own secrets (exact match). Give this or secret_id, not both.",
+                },
             },
-            "required": ["secret_id"],
             "additionalProperties": False,
         },
     },
     {
         "name": "secret_list",
-        "description": "List metadata for secrets you own or that are shared with you. Never returns values.",
+        "description": (
+            "List metadata for secrets you own or that are shared with you. Never returns values. "
+            "Optional exact-match name filter."
+        ),
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -238,26 +253,228 @@ TOOLS: list[dict] = [
                     "description": "Page size (1–200, default 50).",
                     "default": 50,
                 },
+                "name": {
+                    "type": "string",
+                    "description": "Only secrets with exactly this name (owned and shared).",
+                },
             },
             "additionalProperties": False,
         },
     },
     {
         "name": "secret_delete",
-        "description": "Delete a secret you own. Cascades share grants. Idempotent.",
+        "description": (
+            "Delete a secret you own, by secret_id or name (give exactly one). Cascades share grants. "
+            "Safe to repeat: the second call changes nothing and answers secret_not_found."
+        ),
         "inputSchema": {
             "type": "object",
             "properties": {
                 "secret_id": {
                     "type": "string",
-                    "description": "sec_ wire form of the secret ID.",
-                }
+                    "description": "sec_ wire form of the secret ID. Give this or name, not both.",
+                },
+                "name": {
+                    "type": "string",
+                    "description": "Name of one of your own secrets (exact match). Give this or secret_id, not both.",
+                },
             },
-            "required": ["secret_id"],
+            "additionalProperties": False,
+        },
+    },
+    # Publisher service tools (agent-service-tools)
+    {
+        "name": "mintkey_service_create",
+        "description": "Create a service you own and can publish credentials for.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string"},
+                "base_url": {"type": "string"},
+                "auth_scheme": {"type": "string"},
+                "display_name": {"type": "string"},
+                "description": {"type": "string"},
+                "openapi_url": {"type": "string"},
+            },
+            "required": ["name", "base_url", "auth_scheme"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "mintkey_service_update",
+        "description": "Update metadata on one of your services.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "service_id": {"type": "string"},
+                "base_url": {"type": "string"},
+                "auth_scheme": {"type": "string"},
+                "display_name": {"type": "string"},
+                "description": {"type": "string"},
+                "openapi_url": {"type": "string"},
+            },
+            "required": ["service_id"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "mintkey_service_set_credential",
+        "description": "Write the credential your service is called with.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "service_id": {"type": "string"},
+                "value": {"type": "string"},
+                "header_name": {"type": "string"},
+                "query_param": {"type": "string"},
+            },
+            "required": ["service_id", "value"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "mintkey_list_my_services",
+        "description": "List the services you own.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": False,
+        },
+    },
+    # Publisher grant tools (agent-granted-access)
+    {
+        "name": "mintkey_grant_access",
+        "description": "Give another agent of your tenant time-boxed access to a service you own.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "service_id": {"type": "string"},
+                "agent_id": {"type": "string"},
+                "ttl_seconds": {"type": "integer"},
+                "action": {"type": "string", "default": "call"},
+                "constraints": {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "properties": {
+                        "rate_limit": {"type": "object"},
+                        "time_window": {"type": "object"},
+                        "request_path_prefix": {"type": "object"},
+                        "source_ip_allowlist": {"type": "object"},
+                        "budget": {"type": "object"},
+                    },
+                },
+            },
+            "required": ["service_id", "agent_id", "ttl_seconds"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "mintkey_revoke_access",
+        "description": "Revoke a grant on a service you own.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "grant_id": {"type": "string"},
+            },
+            "required": ["grant_id"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "mintkey_list_service_grants",
+        "description": "List the live grants of a service you own.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "service_id": {"type": "string"},
+            },
+            "required": ["service_id"],
+            "additionalProperties": False,
+        },
+    },
+    # Access-request tools (agent-access-requests)
+    {
+        "name": "mintkey_request_access",
+        "description": (
+            "Ask a service owner for time-boxed access to one of its services."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "service_id": {"type": "string"},
+                "ttl_seconds": {"type": "integer"},
+                "action": {"type": "string", "default": "call"},
+                "reason": {"type": "string"},
+            },
+            "required": ["service_id", "ttl_seconds"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "mintkey_list_my_access_requests",
+        "description": "List the access requests you made.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "status": {"type": "string"},
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "mintkey_cancel_access_request",
+        "description": "Cancel one of your pending access requests.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "request_id": {"type": "string"},
+            },
+            "required": ["request_id"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "mintkey_list_incoming_access_requests",
+        "description": (
+            "List the access requests for the services you own."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "status": {"type": "string"},
+                "service_id": {"type": "string"},
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "mintkey_decide_access_request",
+        "description": (
+            "Approve or deny an access request for a service you own."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "request_id": {"type": "string"},
+                "decision": {"type": "string"},
+                "ttl_seconds": {"type": "integer"},
+                "note": {"type": "string"},
+            },
+            "required": ["request_id", "decision"],
             "additionalProperties": False,
         },
     },
 ]
+
+_ACCESS_REQUEST_TOOLS: frozenset[str] = frozenset(
+    {
+        "mintkey_request_access",
+        "mintkey_list_my_access_requests",
+        "mintkey_cancel_access_request",
+        "mintkey_list_incoming_access_requests",
+        "mintkey_decide_access_request",
+    }
+)
 
 # ---------------------------------------------------------------------------
 # MCP Resource descriptors + handlers (FR-7)
@@ -410,16 +627,7 @@ async def _require_agent(request: Request) -> tuple[dict | None, str | None, str
     Mirrors the prefix logic in main.py:agent_key_middleware so both paths
     always agree on which header takes precedence and which prefix is required.
     """
-    token: str | None = None
-    auth = request.headers.get("Authorization", "")
-    if auth.startswith("Bearer "):
-        candidate = auth[len("Bearer "):]
-        if candidate.startswith("mk_agent_"):
-            token = candidate
-    if token is None:
-        x_api_key = request.headers.get("X-API-Key", "")
-        if x_api_key.startswith("mk_agent_"):
-            token = x_api_key
+    token = agent_key_from_request(request)
     if token is None:
         return None, None, "unauthorized"
     ctx, err = await validate_agent_key(token)
@@ -453,9 +661,11 @@ def _handle_initialize(request_id: Any, _params: dict) -> JSONResponse:
     )
 
 
-def _handle_tools_list(request_id: Any) -> JSONResponse:
-    """Return the static list of Mintkey tools."""
-    return _jsonrpc_result(request_id, {"tools": TOOLS})
+def _handle_tools_list(request_id: Any, agent_ctx: dict) -> JSONResponse:
+    """Return the tools the caller's role may call."""
+    role = agent_role(agent_ctx)
+    visible = [tool for tool in TOOLS if tool_allowed(role, tool["name"])]
+    return _jsonrpc_result(request_id, {"tools": visible})
 
 
 async def _handle_tools_call(
@@ -505,7 +715,40 @@ async def _handle_tools_call(
             },
         )
 
+    if upstream.status_code == 403:
+        try:
+            refused_body = upstream.json()
+        except Exception:
+            refused_body = {}
+        if isinstance(refused_body, dict) and (
+            refused_body.get("code") == "mintkey:role_forbidden"
+        ):
+            return _jsonrpc_error(
+                request_id,
+                ROLE_FORBIDDEN_RPC_CODE,
+                refused_body.get("title", "Role not allowed"),
+                data=refused_body,
+            )
+
     return _jsonrpc_result(request_id, _upstream_to_tool_result(upstream))
+
+
+def _secret_identifier(args: dict) -> dict:
+    """The secret_id / name arguments that were given (an empty string is not given)."""
+    return {k: args[k] for k in ("secret_id", "name") if args.get(k)}
+
+
+def _identifier_not_string(args: dict, *keys: str) -> "_synthetic_error_response | None":
+    """A 422 invalid_argument when one of `keys` is given but is not a string, else None."""
+    if any(args.get(k) is not None and not isinstance(args[k], str) for k in keys):
+        return _synthetic_error_response(
+            422,
+            {
+                "code": "mintkey:invalid_argument",
+                "title": "secret_id and name must be strings",
+            },
+        )
+    return None
 
 
 async def _dispatch_tool(
@@ -590,14 +833,12 @@ async def _dispatch_tool(
         )
 
     if name == "secret_get":
-        secret_id = args.get("secret_id")
-        if not secret_id:
-            return _synthetic_error_response(
-                422,
-                {"code": "mintkey:invalid_params", "detail": "'secret_id' argument is required"},
-            )
+        # Forward what was given; the REST handler enforces "exactly one".
+        not_string = _identifier_not_string(args, "secret_id", "name")
+        if not_string is not None:
+            return not_string
         return await client.get(
-            "/v1/tools/secret_get", headers=auth_header, params={"secret_id": secret_id}
+            "/v1/tools/secret_get", headers=auth_header, params=_secret_identifier(args)
         )
 
     if name == "secret_list":
@@ -606,19 +847,111 @@ async def _dispatch_tool(
             params["after"] = args["after"]
         if args.get("limit") is not None:
             params["limit"] = args["limit"]
+        not_string = _identifier_not_string(args, "name")
+        if not_string is not None:
+            return not_string
+        if args.get("name"):
+            params["name"] = args["name"]
         return await client.get(
             "/v1/tools/secret_list", headers=auth_header, params=params
         )
 
     if name == "secret_delete":
-        secret_id = args.get("secret_id")
-        if not secret_id:
+        not_string = _identifier_not_string(args, "secret_id", "name")
+        if not_string is not None:
+            return not_string
+        return await client.delete(
+            "/v1/tools/secret_delete", headers=auth_header, params=_secret_identifier(args)
+        )
+
+    # Publisher service tools (agent-service-tools)
+    if name == "mintkey_service_create":
+        return await client.post(
+            "/v1/tools/service_create", headers=auth_header, json=args
+        )
+
+    if name == "mintkey_service_update":
+        return await client.post(
+            "/v1/tools/service_update", headers=auth_header, json=args
+        )
+
+    if name == "mintkey_service_set_credential":
+        return await client.post(
+            "/v1/tools/service_set_credential", headers=auth_header, json=args
+        )
+
+    if name == "mintkey_list_my_services":
+        return await client.get("/v1/tools/list_my_services", headers=auth_header)
+
+    # Publisher grant tools (agent-granted-access)
+    if name == "mintkey_grant_access":
+        return await client.post(
+            "/v1/tools/grant_access", headers=auth_header, json=args
+        )
+
+    if name == "mintkey_revoke_access":
+        return await client.post(
+            "/v1/tools/revoke_access", headers=auth_header, json=args
+        )
+
+    if name == "mintkey_list_service_grants":
+        query_params: dict = {}
+        if args.get("service_id") is not None:
+            query_params["service_id"] = args["service_id"]
+        return await client.get(
+            "/v1/tools/list_service_grants",
+            headers=auth_header,
+            params=query_params,
+        )
+
+    # Access-request tools (agent-access-requests)
+    if name in _ACCESS_REQUEST_TOOLS:
+        invalid = validate_tool_arguments(name, args)
+        if invalid is not None:
             return _synthetic_error_response(
                 422,
-                {"code": "mintkey:invalid_params", "detail": "'secret_id' argument is required"},
+                {
+                    "code": "mintkey:invalid_params",
+                    "title": "Invalid parameters",
+                    "detail": invalid,
+                },
             )
-        return await client.delete(
-            "/v1/tools/secret_delete", headers=auth_header, params={"secret_id": secret_id}
+
+    if name == "mintkey_request_access":
+        return await client.post(
+            "/v1/tools/request_access", headers=auth_header, json=args
+        )
+
+    if name == "mintkey_list_my_access_requests":
+        query_params = {}
+        if "status" in args:
+            query_params["status"] = args["status"]
+        return await client.get(
+            "/v1/tools/list_my_access_requests",
+            headers=auth_header,
+            params=query_params,
+        )
+
+    if name == "mintkey_cancel_access_request":
+        return await client.post(
+            "/v1/tools/cancel_access_request", headers=auth_header, json=args
+        )
+
+    if name == "mintkey_list_incoming_access_requests":
+        query_params = {}
+        if "status" in args:
+            query_params["status"] = args["status"]
+        if "service_id" in args:
+            query_params["service_id"] = args["service_id"]
+        return await client.get(
+            "/v1/tools/list_incoming_access_requests",
+            headers=auth_header,
+            params=query_params,
+        )
+
+    if name == "mintkey_decide_access_request":
+        return await client.post(
+            "/v1/tools/decide_access_request", headers=auth_header, json=args
         )
 
     return None  # unknown tool
@@ -737,7 +1070,7 @@ async def _dispatch(request: Request) -> Response:
                 -32001,
                 "Unauthorized: Bearer mk_agent_<key> required",
             )
-        return _handle_tools_list(request_id)
+        return _handle_tools_list(request_id, agent_ctx)
 
     if method == "resources/list":
         return _handle_resources_list(request_id)

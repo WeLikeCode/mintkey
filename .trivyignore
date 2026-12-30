@@ -1,4 +1,4 @@
-# Mintkey Trivy allow-list — review by 2027-02-22 (3 months from last update)
+# Mintkey Trivy allow-list — review by 2027-03-29 (3 months from last update)
 #
 # ── Secret scanning suppressions ─────────────────────────────────────────────
 # gcp-service-account: Trivy secret scanner was firing on the format hint template
@@ -18,17 +18,18 @@ gcp-service-account
 # Updated: 2026-11-22 (fix/trivy-gate-2026-11) — the 2026-11 findings that have no fix: five Debian 12 CVEs
 #   (linux-pam, zlib, SQLite x3) and one TinyMCE CVE whose fixed 7.x release is not on npm; every finding with a
 #   fix was fixed in the images instead (Go modules and builders, Python locks, Debian/Ubuntu apt, pnpm overrides).
+# Updated: 2026-12-29 (fix/trivy-gate-2026-12) — new findings without a usable fix: glibc, dpkg, SQLite x3 (Debian 12)
+#   and react-router 6 in AdminJS; every finding with a usable fix was fixed in the images instead. Removed the entries
+#   whose fix the images now carry (util-linux, linux-pam, zlib, OpenSSL).
 # Every CVE here is individually listed; no blanket severity downgrade.
 # Re-evaluate at expiry: upgrade base images or accept renewed allowance.
 
-# ── seed-job (python:3.12-slim / Debian 13) ──────────────────────────────────
+# ── ncurses (Debian images) and two older seed-job entries ──────────────────
 
-# CVE-2025-69720  ncurses (libncursesw6, libtinfo6, ncurses-base, ncurses-bin) 6.5+20250216-2
-#   Buffer overflow in ncurses terminal library.
-#   seed-job is a one-shot init container that does not use a terminal or any
-#   ncurses-linked code path; ncurses is a transitive dep of the Debian base
-#   image.  Debian 13 has no fix available yet.  No exploitable path in
-#   container context (no TTY, no interactive session).
+# CVE-2025-69720  ncurses (libncursesw6, libtinfo6, ncurses-base, ncurses-bin) 6.4-4 (Debian 12 images)
+#   Stack buffer overflow in analyze_string() of the infocmp(1) command line tool.
+#   The flaw is in the tool, not the libraries. infocmp is present in the images (ncurses-bin) but nothing runs it:
+#   no image entrypoint, healthcheck, compose/Helm command or service source starts it (checked 2026-12-29).
 CVE-2025-69720
 
 # CVE-2026-29111  systemd (libsystemd0, libudev1) 257.9-1~deb13u1
@@ -442,13 +443,6 @@ CVE-2026-11822
 #   Same context and mitigation as CVE-2026-11822 above.
 CVE-2026-11824
 
-# CVE-2026-45447  libssl3 (Debian 12 base images) HIGH
-#   OpenSSL: Heap Use-After-Free in PKCS7_verify(). Fixed in 3.0.20-1~deb12u2.
-#   Installed version is 3.0.18-1~deb12u2 or 3.0.20-1~deb12u1 (pre-pin).
-#   Mintkey services do not call PKCS7_verify(); TLS is terminated at Kong.
-#   Will be resolved in next quarterly base-image re-pin (by 2026-09-20).
-CVE-2026-45447
-
 # CVE-2026-42504  stdlib v1.25.9 (jaeger-auth / oauth2-proxy v7.15.2 binary) HIGH
 #   Decoding a maliciously-crafted MIME header causes excessive memory usage.
 #   Fixed in stdlib 1.25.11, 1.26.4. The oauth2-proxy v7.15.2 binary in jaeger-auth
@@ -563,38 +557,7 @@ CVE-2026-27145
 # Images: admin-api, mcp-server (python:3.12-slim-bookworm), seed-job, mock-backend (python:3.15-slim-bookworm),
 # admin-ui (node:26-bookworm-slim), all at Debian 12.15. Trivy reports no FixedVersion (status affected or
 # fix_deferred) for each. Drop an entry once Debian ships a fix: the quarterly base re-pin then picks it up.
-# The services run as non-root (admin-ui as `node`); seed-job runs as root but, like every service, without
-# CAP_SYS_ADMIN (Docker's default), so mount(8) and nsenter(1) cannot act.
-
-# CVE-2026-53613  util-linux (mount, libmount1, libblkid1, …) 1:2.38.1-5+deb12u3
-#   TOCTOU in mount(8) via an ancestor directory swap on the target path.
-#   No service runs mount(8); it needs CAP_SYS_ADMIN, which no container has.
-CVE-2026-53613
-
-# CVE-2026-53615  util-linux (libblkid1, …) 1:2.38.1-5+deb12u3
-#   Integer overflow in the DOS partition-table parser.
-#   No service probes block devices or partition tables (no blkid/fdisk/lsblk call).
-CVE-2026-53615
-
-# CVE-2026-76642  util-linux (mount) 1:2.38.1-5+deb12u3
-#   A failed external mount helper still runs privileged X-mount post-hooks.
-#   mount(8) is never run (see CVE-2026-53613).
-CVE-2026-76642
-
-# CVE-2026-78408  util-linux (nsenter) 1:2.38.1-5+deb12u3
-#   nsenter --join-cgroup leaks root cgroup migration authority.
-#   No service runs nsenter(1); it needs CAP_SYS_ADMIN, which no container has.
-CVE-2026-78408
-
-# CVE-2026-78409  util-linux (mount) 1:2.38.1-5+deb12u3
-#   X-mount.subdir detached-tree resolution can escape through intermediate symlinks.
-#   mount(8) is never run (see CVE-2026-53613).
-CVE-2026-78409
-
-# CVE-2026-78410  util-linux (mount) 1:2.38.1-5+deb12u3
-#   Restricted bind mounts do not pin the source (X-mount.owner/group/mode redirection).
-#   mount(8) is never run (see CVE-2026-53613).
-CVE-2026-78410
+# The services run as non-root (admin-ui as `node`); seed-job runs as root.
 
 # CVE-2026-41992  gzip 1.12-1 (Debian: fix deferred)
 #   Information disclosure through a global buffer overflow in LZH decompression.
@@ -606,11 +569,6 @@ CVE-2026-41992
 #   No service calls the ACL API or runs ACL-aware tools (setfacl, cp -a) at run time.
 CVE-2026-54369
 
-# CVE-2026-84782  openssl (libssl3, openssl) 3.0.22-1~deb12u1
-#   Information disclosure through DTLS handshake retransmission.
-#   The services use TLS over TCP (Python ssl, Node tls); none speaks DTLS (UDP).
-CVE-2026-84782
-
 # CVE-2026-16742  systemd (libsystemd0, libudev1) 252.39-1~deb12u2 (Debian: fix deferred)
 #   systemd-homed local privilege escalation via a missing home-record signature check.
 #   Only the libraries are present; no systemd or systemd-homed runs in the containers.
@@ -620,18 +578,6 @@ CVE-2026-16742
 # Debian 12 (bookworm) 12.15 images: admin-api, mcp-server, seed-job, mock-backend (python:3.15-slim-bookworm) and
 # admin-ui (node:26-bookworm-slim). The Debian security tracker lists each source package below as "vulnerable" for
 # bookworm (checked 2026-11-22). Drop an entry once Debian ships a fix: the quarterly base re-pin picks it up.
-
-# CVE-2025-6020  linux-pam (libpam0g, libpam-modules, libpam-modules-bin, libpam-runtime) 1.5.2-6+deb12u2
-#   pam_namespace follows user-controlled paths: local privilege escalation through symlink and race attacks.
-#   Needs a local PAM session that loads pam_namespace; no container runs login, sshd, su or any PAM-based
-#   service, and none configures pam_namespace. The libraries are only present as Debian base packages.
-CVE-2025-6020
-
-# CVE-2026-85091  zlib (zlib1g) 1:1.2.13.dfsg-1
-#   Heap buffer overflow in gz_vacate(): the gzFile write API (gzwrite and friends) after a failed write().
-#   Python's gzip/zlib modules and Node's zlib use the deflate/inflate stream API, not the gz* file API, and no
-#   service writes gzip files through the C gz* functions. Fixed upstream in zlib 1.3.2-4 (Debian unstable only).
-CVE-2026-85091
 
 # CVE-2026-119373  sqlite3 (libsqlite3-0) 3.40.1-2+deb12u2 (Python images only)
 #   Heap overflow in FTS5 fts5MergeRowidLists() for detail=none tables with negative rowids and prefix MATCH.
@@ -659,3 +605,52 @@ CVE-2026-119379
 #   default) only for `richtext` properties; no Mintkey resource declares one (no richtext or tinymce reference in
 #   apps/admin-ui/src), so the editor is never rendered. Remove this entry when 7.9.4 is published.
 CVE-2026-116675
+
+# ── 2026-12 additions ───────────────────────────────────────────────────────
+# Debian 12 entries: the security tracker lists each as open for bookworm with no fixed version (checked 2026-12-29).
+
+# CVE-2026-146838  glibc (libc6, libc-bin) 2.36-9+deb12u15
+#   Buffer overflow in wcrtomb()/wcsrtombs(): MB_CUR_MAX is 1 for the CP1255 charset, so a buffer sized with it is too
+#   small. Reaching it needs a process whose LC_CTYPE is a CP1255 locale (only yi_US uses it) and that then converts
+#   wide characters. The Debian images have no such locale and cannot select one: /usr/lib/locale holds only C.utf8,
+#   there is no locale-archive and no /usr/share/i18n to build one from, LANG is unset or C.UTF-8, and no image,
+#   compose file or chart sets LC_*, LANG or LOCPATH. In the built image setlocale() to yi_US fails with "unsupported
+#   locale setting". The CP1255 iconv module is present; the advisory is about locale-based wide character conversion,
+#   not iconv (inferred from the advisory text). Re-check if a locales package is ever added.
+CVE-2026-146838
+
+# CVE-2026-91094  dpkg 1.21.23 (Debian 12 images)
+#   Directory traversal while unpacking a 3.0 (quilt) Debian source package (dpkg-source).
+#   dpkg-source belongs to dpkg-dev, which no image installs, and no service unpacks source packages.
+CVE-2026-91094
+
+# CVE-2026-119586  sqlite3 (libsqlite3-0) 3.40.1-2+deb12u2 (Python images)
+#   Command injection through the .recover command of the sqlite3 command line shell.
+#   The shell (package sqlite3) is not in any image; only the library is.
+CVE-2026-119586
+
+# CVE-2026-154739  sqlite3 (libsqlite3-0) 3.40.1-2+deb12u2 (Python images)
+#   Heap overflow in FTS5 NEAR queries on a table with pgsz=65536; needs attacker-chosen SQL run by SQLite.
+#   No service runs SQLite: they use PostgreSQL, their source does not import sqlite3, and importing each service
+#   loads neither the sqlite3 module nor libsqlite3 (checked 2026-12-29). SQLAlchemy ships a SQLite dialect that
+#   would load it only for a sqlite:// database URL.
+CVE-2026-154739
+
+# CVE-2026-154740  sqlite3 (libsqlite3-0) 3.40.1-2+deb12u2 (Python images)
+#   Heap overflow in FTS5 prefix queries from a malformed index (crafted database file or attacker-chosen SQL).
+#   Same check as CVE-2026-154739: no service opens a SQLite database or runs SQL through SQLite.
+CVE-2026-154740
+
+# CVE-2026-139998  react-router 6.30.4 (npm, admin-ui, via adminjs and @adminjs/design-system) HIGH
+#   Quadratic-time trailing-slash regular expression in matchPath()/matchRoutes(): a very long path costs CPU.
+#   This one IS reachable, in a limited form; it is accepted because no usable fix exists:
+#   - Fixed only in 7.18.3 and 8.3.1. AdminJS 7.8.17 (the newest release) requires react-router ^6.9.0, and no 6.x
+#     release has the fix.
+#   - Overriding the npm package would not change what the browser runs: AdminJS serves its own prebuilt
+#     global.bundle.js with the vulnerable expression compiled in (its development twin names React Router 6.10.0).
+#   - The server loads the npm package but never matches routes with it: Express routes the requests, and no code of
+#     adminjs or @adminjs/express outside the browser components calls matchPath, matchRoutes or useRoutes.
+#   - Matching runs only in the operator's own browser tab, on that tab's path. The worst case is that a crafted link or
+#     navigation stalls the tab of the operator who follows it: no server-side effect and no effect on other users.
+#   Remove this entry when AdminJS moves to a fixed react-router.
+CVE-2026-139998

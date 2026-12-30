@@ -35,6 +35,7 @@ import { CredentialsResource } from "./resources/credentials.js";
 import { AgentsResource } from "./resources/agents.js";
 import { ApiKeysResource } from "./resources/api_keys.js";
 import { PermissionsResource } from "./resources/permissions.js";
+import { AccessRequestsResource } from "./resources/access-requests.js";
 import { AuditResource } from "./resources/audit.js";
 import { TenantsResource } from "./resources/tenants.js";
 import { OperatorsResource } from "./resources/operators.js";
@@ -165,6 +166,7 @@ async function main() {
       { resource: AgentsResource.adminResource, options: AgentsResource.options },
       { resource: AgentSecretsResource.adminResource, options: AgentSecretsResource.options },
       { resource: PermissionsResource.adminResource, options: PermissionsResource.options },
+      { resource: AccessRequestsResource.adminResource, options: AccessRequestsResource.options },
       { resource: ApiKeysResource.adminResource, options: ApiKeysResource.options },
       { resource: CredentialsResource.adminResource, options: CredentialsResource.options },
       { resource: AuditResource.adminResource, options: AuditResource.options },

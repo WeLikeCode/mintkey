@@ -89,3 +89,18 @@ databaseChangeLog:
   - include:
       file: 029-oidc-login-state.yaml
       relativeToChangelogFile: true
+  - include:
+      file: 030-grant-expiry.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: 031-agent-roles-and-ownership.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: 032-service-access-requests.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: 033-credential-target-backfill.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: 034-credential-egress-scope.yaml
+      relativeToChangelogFile: true

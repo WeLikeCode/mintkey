@@ -20,6 +20,7 @@ import (
 	vaultv1 "github.com/mintkey/mintkey/packages/go/vault/v1"
 	"github.com/mintkey/mintkey/services/proxy-plugin/internal/cache"
 	"github.com/mintkey/mintkey/services/proxy-plugin/internal/credential"
+	"github.com/mintkey/mintkey/services/proxy-plugin/internal/egress"
 	"github.com/mintkey/mintkey/services/proxy-plugin/internal/vault"
 	"google.golang.org/grpc"
 )
@@ -283,15 +284,16 @@ func TestUpstreamAtPrivateAddressStillForwards(t *testing.T) {
 	}
 }
 
-// Every forward to a registered upstream must be built by newUpstreamProxy; a
-// bare httputil.NewSingleHostReverseProxy would use the default transport.
+// Every forward to a registered upstream must be built by the handler's
+// newUpstreamProxy (upstream.go); a bare httputil.NewSingleHostReverseProxy
+// anywhere else would use the default transport and skip the dial-time check.
 func TestNoUnguardedReverseProxyConstruction(t *testing.T) {
 	files, err := filepath.Glob("*.go")
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, f := range files {
-		if strings.HasSuffix(f, "_test.go") || f == "upstream_transport.go" {
+		if strings.HasSuffix(f, "_test.go") || f == "upstream.go" {
 			continue
 		}
 		src, err := os.ReadFile(f)
@@ -302,4 +304,80 @@ func TestNoUnguardedReverseProxyConstruction(t *testing.T) {
 			t.Errorf("%s builds a reverse proxy without newUpstreamProxy", f)
 		}
 	}
+}
+
+// A proxy built with no base transport, and the any/empty scopes of egressBase
+// with no flow transport, carry the request through dialGuardTransport; only a
+// public scope gets the public transport. This is what makes the dial-time
+// check apply to every service.
+func TestEveryUpstreamBaseEndsInADialCheck(t *testing.T) {
+	h := testHandler()
+	for _, scope := range []string{"", "any"} {
+		if got := h.egressBase(scope, nil); got != dialGuardTransport {
+			t.Errorf("egressBase(%q, nil) = %T, want dialGuardTransport", scope, got)
+		}
+	}
+	for _, scope := range []string{"public", "bogus"} {
+		if got := h.egressBase(scope, nil); got != h.publicTransport {
+			t.Errorf("egressBase(%q, nil) = %T, want the public transport", scope, got)
+		}
+	}
+
+	// With a nil base the upstreamTransport falls back to dialGuardTransport.
+	upstream, hits := startRecordingUpstream(t)
+	useProductionUpstreamGuard(t, nil, nil)
+	target, _ := url.Parse(upstream.URL)
+	proxy := h.newUpstreamProxy(target, nil)
+	rw := httptest.NewRecorder()
+	proxy.ServeHTTP(rw, httptest.NewRequest(http.MethodGet, "/", nil))
+	if rw.Code != http.StatusBadGateway || hits.Load() != 0 {
+		t.Fatalf("nil-base proxy to loopback: status %d, upstream hits %d, want 502 and 0", rw.Code, hits.Load())
+	}
+}
+
+// Every address range the dial-time check refuses is also refused by the
+// public-scope guard of internal/egress, so a public-scope service gets the
+// union of both checks (the public guard is the stricter one). The ranges are
+// sampled at their first, second, last and a middle address.
+func TestPublicRangesCoverDialGuardRanges(t *testing.T) {
+	for _, p := range upstreamBlockedPrefixes {
+		first := p.Masked().Addr()
+		samples := []netip.Addr{first, first.Next(), lastAddrOf(p), midAddrOf(p)}
+		for _, a := range samples {
+			if !p.Contains(a) {
+				continue
+			}
+			if !isBlockedUpstreamAddr(a) {
+				t.Fatalf("%s in %s is not refused by the dial check itself", a, p)
+			}
+			if egress.IsPublicIP(net.IP(a.AsSlice())) {
+				t.Errorf("%s (in %s, refused by the dial check) counts as public for the public-scope guard", a, p)
+			}
+		}
+	}
+}
+
+func lastAddrOf(p netip.Prefix) netip.Addr {
+	b := p.Masked().Addr().AsSlice()
+	for i := range b {
+		bitsBefore := i * 8
+		switch {
+		case bitsBefore >= p.Bits():
+			b[i] = 0xff
+		case bitsBefore+8 > p.Bits():
+			b[i] |= 0xff >> uint(p.Bits()-bitsBefore)
+		}
+	}
+	a, _ := netip.AddrFromSlice(b)
+	return a
+}
+
+func midAddrOf(p netip.Prefix) netip.Addr {
+	b := p.Masked().Addr().AsSlice()
+	if p.Bits() < len(b)*8 {
+		b[len(b)-1] ^= 0x01
+		b[len(b)-2] |= 0x01
+	}
+	a, _ := netip.AddrFromSlice(b)
+	return a
 }

@@ -5,9 +5,7 @@ import (
 	"errors"
 	"net"
 	"net/http"
-	"net/http/httputil"
 	"net/netip"
-	"net/url"
 	"time"
 )
 
@@ -96,21 +94,23 @@ func guardedUpstreamDial(ctx context.Context, network, addr string) (net.Conn, e
 	return nil, lastErr
 }
 
-// upstreamTransport is the single transport used for every forward to a
-// registered upstream. It starts from http.DefaultTransport's settings; only
-// the dialer is replaced. Proxy is cleared because a proxy hop would make the
-// dial-time check apply to the proxy instead of the upstream.
-var upstreamTransport = func() *http.Transport {
+// dialGuardTransport is the transport every forward to a registered upstream
+// uses unless a flow supplies a stricter or flow-specific one (the public
+// transport of internal/egress, the digest transport that wraps this one). It
+// starts from http.DefaultTransport's settings; only the dialer is replaced.
+// Proxy is cleared because a proxy hop would make the dial-time check apply to
+// the proxy instead of the upstream.
+//
+// It is named dialGuardTransport, not upstreamTransport, because
+// upstreamTransport is the type of upstream.go that strips Accept-Encoding and
+// wraps one of these as its base.
+//
+// It is declared as an http.RoundTripper so a test can stand in for it (the way
+// the other seams above are swapped) to serve an https target without a network;
+// production code never reassigns it.
+var dialGuardTransport http.RoundTripper = func() *http.Transport {
 	t := http.DefaultTransport.(*http.Transport).Clone()
 	t.Proxy = nil
 	t.DialContext = guardedUpstreamDial
 	return t
 }()
-
-// newUpstreamProxy returns a reverse proxy to target that dials through
-// upstreamTransport. Every forward to a registered upstream is built with it.
-func newUpstreamProxy(target *url.URL) *httputil.ReverseProxy {
-	p := httputil.NewSingleHostReverseProxy(target)
-	p.Transport = upstreamTransport
-	return p
-}

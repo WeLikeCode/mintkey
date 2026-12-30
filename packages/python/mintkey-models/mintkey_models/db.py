@@ -392,3 +392,42 @@ class BudgetCounter(Base):
     ceiling: Mapped[int] = mapped_column(Integer, nullable=False)
     used: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     tenant_id: Mapped[UUID] = mapped_column(ForeignKey("tenants.id"), nullable=False)
+
+
+# ---------------------------------------------------------------------------
+# 032-service-access-requests.yaml  (agent-access-requests)
+# ---------------------------------------------------------------------------
+
+
+class ServiceAccessRequest(Base):
+    """
+    Mirror of the service_access_requests table.
+    Source: 032-service-access-requests.yaml; design D2 (one action per request).
+    FK: service_id → services(id) ON DELETE CASCADE.
+    FK: requester_agent_id → agents(id) ON DELETE CASCADE.
+    FK: grant_id → permission_grants(id) ON DELETE SET NULL.
+    """
+
+    __tablename__ = "service_access_requests"
+
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    tenant_id: Mapped[UUID] = mapped_column(ForeignKey("tenants.id"), nullable=False)
+    service_id: Mapped[UUID] = mapped_column(
+        ForeignKey("services.id", ondelete="CASCADE"), nullable=False
+    )
+    requester_agent_id: Mapped[UUID] = mapped_column(
+        ForeignKey("agents.id", ondelete="CASCADE"), nullable=False
+    )
+    actions: Mapped[List[str]] = mapped_column(ARRAY(Text), nullable=False)
+    reason: Mapped[Optional[str]] = mapped_column(Text)
+    requested_ttl_seconds: Mapped[int] = mapped_column(Integer, nullable=False)
+    status: Mapped[str] = mapped_column(Text, nullable=False, default="pending")
+    decided_by_type: Mapped[Optional[str]] = mapped_column(Text)
+    decided_by_id: Mapped[Optional[UUID]] = mapped_column()
+    decided_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    decision_note: Mapped[Optional[str]] = mapped_column(Text)
+    grant_id: Mapped[Optional[UUID]] = mapped_column(
+        ForeignKey("permission_grants.id", ondelete="SET NULL")
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    pending_until: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

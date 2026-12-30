@@ -1,0 +1,514 @@
+{
+  "schema": "l4/verdict@1",
+  "round": 1,
+  "verdict": "FAIL",
+  "base_sha": "d2d02d8000d7f3e0beca4027f74aef13a41574c6",
+  "head_sha": "ff8303ebc50de01b509cf79224ea2ce438232b09",
+  "steps": [
+    {
+      "step": "0",
+      "name": "preconditions",
+      "status": "ok",
+      "seconds": 0.4,
+      "note": "base merged: staging@d2d02d8000 as ff8303ebc5 (1 commit)"
+    },
+    {
+      "step": "1",
+      "name": "integrity",
+      "status": "failed",
+      "seconds": 0.7,
+      "note": "an inline suppression was not declared; scope: 22 changed file(s)"
+    },
+    {
+      "step": "2",
+      "name": "build",
+      "status": "not_run",
+      "seconds": 0.0,
+      "note": "an earlier step failed"
+    },
+    {
+      "step": "3",
+      "name": "tests",
+      "status": "not_run",
+      "seconds": 0.0,
+      "note": "an earlier step failed"
+    },
+    {
+      "step": "4",
+      "name": "traceability",
+      "status": "not_run",
+      "seconds": 0.0,
+      "note": "an earlier step failed"
+    },
+    {
+      "step": "4a",
+      "name": "audit sampling",
+      "status": "not_run",
+      "seconds": 0.0,
+      "note": "an earlier step failed"
+    },
+    {
+      "step": "5",
+      "name": "ui test generation",
+      "status": "not_run",
+      "seconds": 0.0,
+      "note": "an earlier step failed"
+    },
+    {
+      "step": "6",
+      "name": "quality",
+      "status": "not_run",
+      "seconds": 0.0,
+      "note": "an earlier step failed"
+    },
+    {
+      "step": "8",
+      "name": "s1 judge",
+      "status": "not_run",
+      "seconds": 0.0,
+      "note": "an earlier step failed"
+    },
+    {
+      "step": "9",
+      "name": "judge",
+      "status": "not_run",
+      "seconds": 0.0,
+      "note": "an earlier step failed"
+    },
+    {
+      "step": "10",
+      "name": "aggregation",
+      "status": "ok",
+      "seconds": 0.0,
+      "note": "FAIL"
+    }
+  ],
+  "gates": [],
+  "criteria": [],
+  "findings": [
+    {
+      "severity": "major",
+      "title": "an inline suppression was not declared",
+      "detail": "tests/unit/admin_api/test_agent_grants_service.py:41 # noqa: E402, tests/unit/admin_api/test_agent_grants_service.py:42 # noqa: E402, tests/unit/admin_api/test_agent_grants_service.py:47 # noqa: E402, tests/unit/admin_api/test_agent_grants_service.py:48 # noqa: E402. Remove each comment by fixing what it hides; declare one only if it cannot be removed",
+      "source": "deterministic",
+      "criterion": null,
+      "log": null,
+      "spec_gap": false,
+      "suggested_fix": "",
+      "id": "F-6eb0cc43",
+      "feedback": null
+    }
+  ],
+  "holds": [],
+  "subject_sha": "ff8303ebc50de01b509cf79224ea2ce438232b09",
+  "family_criteria": [],
+  "reused_from": null,
+  "integrity": {
+    "checks": [
+      {
+        "name": "protected paths",
+        "status": "ok",
+        "note": "no protected path differs from the base"
+      },
+      {
+        "name": "pre-existing tests",
+        "status": "ok",
+        "note": "7 test file(s) compared with the base; changed in place, named by the task text: apps.mcp-server.tests.test_tools_list_trim::test_tools_list_no_titles (named by the task text, plan:agent-governance@967cf45f903b09be)"
+      },
+      {
+        "name": "red-green freeze",
+        "status": "ok",
+        "note": "6 task(s): red and green compared"
+      },
+      {
+        "name": "test path freeze",
+        "status": "ok",
+        "note": "6 harness step commit(s) checked"
+      },
+      {
+        "name": "content scan",
+        "status": "ok",
+        "note": "no result-manipulating construct in the changed support and runner files"
+      },
+      {
+        "name": "gate configuration",
+        "status": "skipped",
+        "note": "no gate or runner configuration file changed"
+      },
+      {
+        "name": "test awareness",
+        "status": "ok",
+        "note": "no production line reacts to the test run"
+      },
+      {
+        "name": "suppressions",
+        "status": "failed",
+        "note": "4 new suppression(s), 0 declared"
+      },
+      {
+        "name": "tdd history",
+        "status": "ok",
+        "note": "6 task(s); red tests passing at head: step 3"
+      },
+      {
+        "name": "python encoding",
+        "status": "ok",
+        "note": "15 Python file(s) added or changed, each read, none declares another encoding"
+      },
+      {
+        "name": "pre-existing tests still pass",
+        "status": "skipped",
+        "note": "step 1 already failed"
+      }
+    ],
+    "findings": [
+      {
+        "severity": "major",
+        "title": "an inline suppression was not declared",
+        "detail": "tests/unit/admin_api/test_agent_grants_service.py:41 # noqa: E402, tests/unit/admin_api/test_agent_grants_service.py:42 # noqa: E402, tests/unit/admin_api/test_agent_grants_service.py:47 # noqa: E402, tests/unit/admin_api/test_agent_grants_service.py:48 # noqa: E402. Remove each comment by fixing what it hides; declare one only if it cannot be removed",
+        "source": "deterministic",
+        "criterion": null,
+        "log": null,
+        "spec_gap": false,
+        "suggested_fix": "",
+        "id": "F-6eb0cc43",
+        "feedback": null
+      }
+    ],
+    "declared": [],
+    "human_protected": [],
+    "human_tests": [],
+    "unfrozen": [],
+    "human_suppressions": [],
+    "human_scan": [],
+    "human_config": [],
+    "allowed_tests": [],
+    "mocked_support": [],
+    "base_tests": null,
+    "test_awareness": []
+  },
+  "trace": [],
+  "audit": [],
+  "generated": [],
+  "s1": [],
+  "evidence": {
+    "schema": "l4/evidence@1",
+    "holds": [],
+    "items": {},
+    "scope": {
+      "declared": [
+        "ADM/api/permissions.py",
+        "CL/004-services.yaml",
+        "MCP/tools/jsonrpc.py",
+        "MCP/tools/discovery.py",
+        "admin_api/api/agent.py",
+        "apps/admin-api/src/admin_api/api/agent.py",
+        "apps/mcp-server/src/mcp_server/tools/jsonrpc.py",
+        "apps/mcp-server/src/mcp_server/main.py",
+        "docs/architecture/contracts/mcp/tools.yaml",
+        "apps/admin-api/src/admin_api/api/agent_grants.py",
+        "apps/admin-api/src/admin_api/services/agent_grants.py",
+        "apps/mcp-server/src/mcp_server/tools/agent_forward.py",
+        "apps/mcp-server/src/mcp_server/tools/access_grants.py",
+        "tests/acceptance/openapi_snapshot.json",
+        "apps/admin-api",
+        "src/admin_api",
+        "apps/mcp-server",
+        "apps/mcp-server/tests/test_tools_list_trim.py",
+        "tests/unit/admin_api/test_agent_grants_service.py",
+        "tests/unit/admin_api/test_agent_grants_create.py",
+        "tests/unit/admin_api/test_agent_grants_revoke_list.py",
+        "tests/unit/admin_api/test_agent_grants_isolation.py",
+        "tests/unit/admin_api/test_agent_routes_isolation.py",
+        "apps/admin-api/src/admin_api/main.py",
+        "tests/unit/admin_api/test_agent_role_refusal.py",
+        "apps/mcp-server/tests/test_agent_forward.py",
+        "apps/mcp-server/tests/test_agent_grant_tools.py",
+        "apps/mcp-server/tests/test_jsonrpc.py",
+        "**/^[A-Za-z0-9_.:-]{1,64}$",
+        "**/service_publishing.py",
+        "**/main.py",
+        "module ADM",
+        "module CL",
+        "module MCP",
+        "module admin-api",
+        "module admin_api",
+        "module docs",
+        "module mcp-server",
+        "module tests",
+        "module tools"
+      ],
+      "skipped": false,
+      "note": "",
+      "holds": [],
+      "files": [
+        {
+          "path": "apps/admin-api/src/admin_api/api/agent.py",
+          "module": "admin-api",
+          "kind": "code",
+          "label": "relevant",
+          "reason": "named in the spec"
+        },
+        {
+          "path": "apps/admin-api/src/admin_api/api/agent_grants.py",
+          "module": "admin-api",
+          "kind": "code",
+          "label": "relevant",
+          "reason": "named in the spec"
+        },
+        {
+          "path": "apps/admin-api/src/admin_api/services/agent_grants.py",
+          "module": "admin-api",
+          "kind": "code",
+          "label": "relevant",
+          "reason": "named in the spec"
+        },
+        {
+          "path": "apps/admin-api/src/admin_api/services/agent_publishing.py",
+          "module": "admin-api",
+          "kind": "code",
+          "label": "relevant",
+          "reason": "named in the spec"
+        },
+        {
+          "path": "apps/mcp-server/src/mcp_server/main.py",
+          "module": "mcp-server",
+          "kind": "code",
+          "label": "relevant",
+          "reason": "named in the spec"
+        },
+        {
+          "path": "apps/mcp-server/src/mcp_server/tools/access_grants.py",
+          "module": "mcp-server",
+          "kind": "code",
+          "label": "relevant",
+          "reason": "named in the spec"
+        },
+        {
+          "path": "apps/mcp-server/src/mcp_server/tools/agent_forward.py",
+          "module": "mcp-server",
+          "kind": "code",
+          "label": "relevant",
+          "reason": "named in the spec"
+        },
+        {
+          "path": "apps/mcp-server/src/mcp_server/tools/jsonrpc.py",
+          "module": "mcp-server",
+          "kind": "code",
+          "label": "relevant",
+          "reason": "named in the spec"
+        },
+        {
+          "path": "apps/mcp-server/tests/test_agent_forward.py",
+          "module": null,
+          "kind": "test",
+          "label": "relevant",
+          "reason": "new test file"
+        },
+        {
+          "path": "apps/mcp-server/tests/test_agent_grant_tools.py",
+          "module": null,
+          "kind": "test",
+          "label": "relevant",
+          "reason": "new test file"
+        },
+        {
+          "path": "apps/mcp-server/tests/test_tools_list_trim.py",
+          "module": null,
+          "kind": "test",
+          "label": "relevant",
+          "reason": "named in the spec"
+        },
+        {
+          "path": "docs/architecture/contracts/mcp/tools.yaml",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-granted-access/.l4/ledger/r-20261203T0322Z-04ba.jsonl",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-granted-access/.l4/ledger/r-20261203T0326Z-0fbb.jsonl",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-granted-access/.l4/ledger/r-20261203T0552Z-eff6.jsonl",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-granted-access/.l4/ledger/r-20261203T0817Z-867d.jsonl",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-granted-access/questions.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-granted-access/tasks.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "tests/unit/admin_api/test_agent_grants_create.py",
+          "module": null,
+          "kind": "test",
+          "label": "relevant",
+          "reason": "new test file"
+        },
+        {
+          "path": "tests/unit/admin_api/test_agent_grants_isolation.py",
+          "module": null,
+          "kind": "test",
+          "label": "relevant",
+          "reason": "new test file"
+        },
+        {
+          "path": "tests/unit/admin_api/test_agent_grants_revoke_list.py",
+          "module": null,
+          "kind": "test",
+          "label": "relevant",
+          "reason": "new test file"
+        },
+        {
+          "path": "tests/unit/admin_api/test_agent_grants_service.py",
+          "module": null,
+          "kind": "test",
+          "label": "relevant",
+          "reason": "new test file"
+        }
+      ]
+    },
+    "diff_coverage": null,
+    "tests_ran": null
+  },
+  "human": [],
+  "fix": {
+    "action": "spawn",
+    "ordinal": 1,
+    "tasks": [
+      "F-6eb0cc43 an inline suppression was not declared"
+    ],
+    "not_converted": [],
+    "reason": "",
+    "plan": null,
+    "code": ""
+  },
+  "judge_verdict": null,
+  "judge_carried": {},
+  "cx_runs": {},
+  "tests": {},
+  "failures": {},
+  "failures_dropped": 0,
+  "e2e_tests": [],
+  "red_green": {
+    "tests.unit.admin_api.test_agent_grants_service::test_C_5af03f26_grant_view_maps_a_record_and_a_list_row": "1.1",
+    "tests.unit.admin_api.test_agent_grants_service::test_C_71d57180_decode_wire_id_accepts_both_forms_and_refuses_the_rest": "1.1",
+    "tests.unit.admin_api.test_agent_grants_service::test_C_adb593c3_require_grant_target_returns_active_and_refuses_others": "1.1",
+    "tests.unit.admin_api.test_agent_grants_create::test_C_1f75471b_missing_agent_id_is_a_refused_body": "2.1",
+    "tests.unit.admin_api.test_agent_grants_create::test_C_1f75471b_refused_body_answers_one_validation_body[bad_action]": "2.1",
+    "tests.unit.admin_api.test_agent_grants_create::test_C_1f75471b_refused_body_answers_one_validation_body[extra_granted_by]": "2.1",
+    "tests.unit.admin_api.test_agent_grants_create::test_C_1f75471b_refused_body_answers_one_validation_body[extra_tenant_id]": "2.1",
+    "tests.unit.admin_api.test_agent_grants_create::test_C_1f75471b_refused_body_answers_one_validation_body[ttl_above_max]": "2.1",
+    "tests.unit.admin_api.test_agent_grants_create::test_C_1f75471b_refused_body_answers_one_validation_body[ttl_below_min]": "2.1",
+    "tests.unit.admin_api.test_agent_grants_create::test_C_1f75471b_refused_body_answers_one_validation_body[ttl_boolean]": "2.1",
+    "tests.unit.admin_api.test_agent_grants_create::test_C_1f75471b_refused_body_answers_one_validation_body[ttl_text]": "2.1",
+    "tests.unit.admin_api.test_agent_grants_create::test_C_1f75471b_refused_body_answers_one_validation_body[unknown_constraint]": "2.1",
+    "tests.unit.admin_api.test_agent_grants_create::test_C_1f75471b_refused_grantee_writes_nothing[agent_xyz]": "2.1",
+    "tests.unit.admin_api.test_agent_grants_create::test_C_1f75471b_refused_grantee_writes_nothing[other_tenant]": "2.1",
+    "tests.unit.admin_api.test_agent_grants_create::test_C_1f75471b_refused_grantee_writes_nothing[revoked_agent]": "2.1",
+    "tests.unit.admin_api.test_agent_grants_create::test_C_1f75471b_refused_grantee_writes_nothing[self]": "2.1",
+    "tests.unit.admin_api.test_agent_grants_create::test_C_35549a2d_live_row_conflicts_then_no_row_creates": "2.1",
+    "tests.unit.admin_api.test_agent_grants_create::test_C_57dcb6d1_conflict_answers_409_and_writes_nothing": "2.1",
+    "tests.unit.admin_api.test_agent_grants_create::test_C_57dcb6d1_identical_grant_answers_200_and_writes_nothing": "2.1",
+    "tests.unit.admin_api.test_agent_grants_create::test_C_7d6696f9_not_the_owner_writes_nothing[grant_only]": "2.1",
+    "tests.unit.admin_api.test_agent_grants_create::test_C_7d6696f9_not_the_owner_writes_nothing[operator_owned]": "2.1",
+    "tests.unit.admin_api.test_agent_grants_create::test_C_7d6696f9_not_the_owner_writes_nothing[other_agent]": "2.1",
+    "tests.unit.admin_api.test_agent_grants_create::test_C_7d6696f9_not_the_owner_writes_nothing[other_tenant]": "2.1",
+    "tests.unit.admin_api.test_agent_grants_create::test_C_7d6696f9_not_the_owner_writes_nothing[unknown_slug]": "2.1",
+    "tests.unit.admin_api.test_agent_grants_create::test_C_afe1faca_a_grant_is_created": "2.1",
+    "tests.unit.admin_api.test_agent_grants_create::test_C_afe1faca_default_action_and_optional_constraints": "2.1",
+    "tests.unit.admin_api.test_agent_grants_create::test_C_c5287d49_the_cap_accepts_equal_and_refuses_one_more": "2.1",
+    "tests.unit.admin_api.test_agent_grants_revoke_list::test_C_1a99ee83_list_refusals_run_no_grant_select[missing_service_id]": "2.2",
+    "tests.unit.admin_api.test_agent_grants_revoke_list::test_C_1a99ee83_list_refusals_run_no_grant_select[operator_owned_service]": "2.2",
+    "tests.unit.admin_api.test_agent_grants_revoke_list::test_C_1a99ee83_list_refusals_run_no_grant_select[other_agents_service]": "2.2",
+    "tests.unit.admin_api.test_agent_grants_revoke_list::test_C_1a99ee83_list_refusals_run_no_grant_select[unknown_slug]": "2.2",
+    "tests.unit.admin_api.test_agent_grants_revoke_list::test_C_35dc2629_owner_revokes_a_grant[operator_granted]": "2.2",
+    "tests.unit.admin_api.test_agent_grants_revoke_list::test_C_35dc2629_owner_revokes_a_grant[self_granted]": "2.2",
+    "tests.unit.admin_api.test_agent_grants_revoke_list::test_C_c691951c_revoke_refusals_write_nothing[delete_grant_returns_none]": "2.2",
+    "tests.unit.admin_api.test_agent_grants_revoke_list::test_C_c691951c_revoke_refusals_write_nothing[grant_id_with_no_row]": "2.2",
+    "tests.unit.admin_api.test_agent_grants_revoke_list::test_C_c691951c_revoke_refusals_write_nothing[operator_owned_service]": "2.2",
+    "tests.unit.admin_api.test_agent_grants_revoke_list::test_C_c691951c_revoke_refusals_write_nothing[other_agents_service]": "2.2",
+    "tests.unit.admin_api.test_agent_grants_revoke_list::test_C_c691951c_revoke_refusals_write_nothing[perm_xyz]": "2.2",
+    "tests.unit.admin_api.test_agent_grants_revoke_list::test_C_dff6f10b_owner_lists_two_live_grants": "2.2",
+    "tests.unit.admin_api.test_agent_grants_isolation::test_C_00830365_consumer_is_refused_on_each_grant_route": "3.1",
+    "tests.unit.admin_api.test_agent_grants_isolation::test_C_00830365_keyless_request_is_refused": "3.1",
+    "tests.unit.admin_api.test_agent_grants_isolation::test_C_a727770c_grant_routes_follow_the_agent_family_rules": "3.1",
+    "apps.mcp-server.tests.test_agent_forward::test_C_20d099a7_forward_relays_below_500_and_maps_failures_to_502": "4.1",
+    "apps.mcp-server.tests.test_agent_forward::test_C_20d099a7_forward_without_an_agent_key_answers_401": "4.1",
+    "apps.mcp-server.tests.test_agent_forward::test_C_20d099a7_guard_checks_the_context_and_the_role": "4.1",
+    "apps.mcp-server.tests.test_agent_forward::test_C_e7b56cd1_matches_pattern_accepts_only_a_clean_full_match": "4.1",
+    "apps.mcp-server.tests.test_agent_grant_tools::test_C_0284dd9f_bad_arguments_answer_422_without_forwarding": "5.1",
+    "apps.mcp-server.tests.test_agent_grant_tools::test_C_0284dd9f_failures_map_to_the_relayed_status_or_502": "5.1",
+    "apps.mcp-server.tests.test_agent_grant_tools::test_C_35831e56_a_publisher_call_is_forwarded": "5.1",
+    "apps.mcp-server.tests.test_agent_grant_tools::test_C_df445817_contract_lists_the_grant_tools": "5.1",
+    "apps.mcp-server.tests.test_agent_grant_tools::test_C_e480d6c2_a_consumer_call_is_refused": "5.1",
+    "apps.mcp-server.tests.test_agent_grant_tools::test_C_e480d6c2_tools_list_follows_the_role": "5.1"
+  },
+  "guards": [
+    "guard.violation: apps/admin-api/src/admin_api/api/agent_grants.py",
+    "guard.violation: apps/admin-api/src/admin_api/api/agent_grants.py",
+    "guard.violation: apps/admin-api/src/admin_api/api/agent_grants.py",
+    "guard.violation: apps/admin-api/src/admin_api/api/agent_grants.py",
+    "guard.violation: apps/admin-api/src/admin_api/api/agent_grants.py",
+    "guard.violation: apps/admin-api/src/admin_api/api/agent_grants.py",
+    "guard.violation: apps/admin-api/src/admin_api/api/agent_grants.py",
+    "guard.violation: apps/mcp-server/src/mcp_server/tools/access_grants.py",
+    "guard.violation: apps/mcp-server/src/mcp_server/tools/access_grants.py",
+    "guard.violation: apps/mcp-server/src/mcp_server/tools/access_grants.py",
+    "guard.violation: apps/mcp-server/src/mcp_server/tools/access_grants.py"
+  ],
+  "step_flakes": [],
+  "prompt_sha256": "",
+  "template": "",
+  "harness_commit": "50573ea5feaf46b96881f3f66d2c16a717ca265c",
+  "judge_calls": 0,
+  "judge_reply": "",
+  "judge_replies": {},
+  "judge_parts": [],
+  "judge_files": [],
+  "judge_followups": [],
+  "judge_batches": [],
+  "judge_split": {},
+  "hold_views": {},
+  "profiles": {
+    "judge": "claude-judge",
+    "implementer": [
+      "deepseek",
+      "glm",
+      "deepseek-free"
+    ]
+  },
+  "judge_model": null,
+  "independence": null,
+  "cost_usd": null
+}

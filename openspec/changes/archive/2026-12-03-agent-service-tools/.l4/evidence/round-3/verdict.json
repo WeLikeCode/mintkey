@@ -1,0 +1,206 @@
+{
+  "schema": "l4/verdict@1",
+  "round": 3,
+  "verdict": "FAIL",
+  "base_sha": "9ca3263da68a732696ae5b831c2af943280bf0f5",
+  "head_sha": "b3bebbdc937f2965a19574b31a733cd55ed9f1b3",
+  "steps": [
+    {
+      "step": "0",
+      "name": "preconditions",
+      "status": "failed",
+      "seconds": 0.7,
+      "note": "base staging@9ca3263da6 contained; Feedback FB-001 (behaviour): A refused publisher tool call is recorded in the caller's audit chain"
+    },
+    {
+      "step": "1",
+      "name": "integrity",
+      "status": "not_run",
+      "seconds": 0.0,
+      "note": "an earlier step failed"
+    },
+    {
+      "step": "2",
+      "name": "build",
+      "status": "not_run",
+      "seconds": 0.0,
+      "note": "an earlier step failed"
+    },
+    {
+      "step": "3",
+      "name": "tests",
+      "status": "not_run",
+      "seconds": 0.0,
+      "note": "an earlier step failed"
+    },
+    {
+      "step": "4",
+      "name": "traceability",
+      "status": "not_run",
+      "seconds": 0.0,
+      "note": "an earlier step failed"
+    },
+    {
+      "step": "4a",
+      "name": "audit sampling",
+      "status": "not_run",
+      "seconds": 0.0,
+      "note": "an earlier step failed"
+    },
+    {
+      "step": "5",
+      "name": "ui test generation",
+      "status": "not_run",
+      "seconds": 0.0,
+      "note": "an earlier step failed"
+    },
+    {
+      "step": "6",
+      "name": "quality",
+      "status": "not_run",
+      "seconds": 0.0,
+      "note": "an earlier step failed"
+    },
+    {
+      "step": "8",
+      "name": "s1 judge",
+      "status": "not_run",
+      "seconds": 0.0,
+      "note": "an earlier step failed"
+    },
+    {
+      "step": "9",
+      "name": "judge",
+      "status": "not_run",
+      "seconds": 0.0,
+      "note": "an earlier step failed"
+    },
+    {
+      "step": "10",
+      "name": "aggregation",
+      "status": "ok",
+      "seconds": 0.0,
+      "note": "FAIL"
+    }
+  ],
+  "gates": [],
+  "criteria": [],
+  "findings": [
+    {
+      "severity": "major",
+      "title": "Feedback FB-001 (behaviour): A refused publisher tool call is recorded in the caller's audit chain",
+      "detail": "Read in the code: enforce_tool_role (apps/mcp-server/src/mcp_server/policy/roles.py ~75-105) calls audit_emit on the request session from get_db_session without set_tenant_context, while the other audited MCP tools set it first and audit_events has the row security policy tenant_isolation on app.current_tenant (007-audit-events.yaml); the event is written with actor_id, target_id and target_type None and payload agent_id as the raw UUID, while the schema definition requires target_type agent and an agent_ wire id. A failed write is only logged. The tests patch audit_emit.",
+      "source": "feedback",
+      "criterion": null,
+      "log": null,
+      "spec_gap": false,
+      "suggested_fix": "",
+      "id": "F-a9a25cb1",
+      "feedback": {
+        "id": "FB-001",
+        "kind": "behaviour",
+        "title": "A refused publisher tool call is recorded in the caller's audit chain",
+        "text": "Read in the code: enforce_tool_role (apps/mcp-server/src/mcp_server/policy/roles.py ~75-105) calls audit_emit on the request session from get_db_session without set_tenant_context, while the other audited MCP tools set it first and audit_events has the row security policy tenant_isolation on app.current_tenant (007-audit-events.yaml); the event is written with actor_id, target_id and target_type None and payload agent_id as the raw UUID, while the schema definition requires target_type agent and an agent_ wire id. A failed write is only logged. The tests patch audit_emit.",
+        "by": "CiprianSpot, 2026-12-03T02:33:15Z",
+        "places": [],
+        "env": null,
+        "when": "an agent whose role is not publisher calls one of the publisher tools (MCP tools/call or REST /v1/tools/*)",
+        "then": "the answer is the 403 / JSON-RPC refusal as now, and exactly one agent.operation.denied event is stored in the caller's tenant audit chain, written with the caller's tenant as the session's tenant context like the other audited MCP tools, with actor and target the agent and its wire id, and the event validates against ev_agent_operation_denied in audit-event.schema.json; the unit tests assert those fields and the tenant context of the write",
+        "code": "",
+        "sha256": "90ac08235d187fa4475307b870047d2660ece6e16c9e5a8ee22ebd98c87578bd",
+        "retake": false
+      }
+    }
+  ],
+  "holds": [],
+  "subject_sha": "b3bebbdc937f2965a19574b31a733cd55ed9f1b3",
+  "family_criteria": [],
+  "reused_from": null,
+  "integrity": null,
+  "trace": [],
+  "audit": [],
+  "generated": [],
+  "s1": [],
+  "evidence": null,
+  "human": [],
+  "fix": {
+    "action": "spawn",
+    "ordinal": 2,
+    "tasks": [
+      "F-a9a25cb1 Feedback FB-001 (behaviour): A refused publisher tool call is recorded in the caller's audit chain"
+    ],
+    "not_converted": [],
+    "reason": "",
+    "plan": null,
+    "code": ""
+  },
+  "judge_verdict": null,
+  "judge_carried": {},
+  "cx_runs": {},
+  "tests": {},
+  "failures": {},
+  "failures_dropped": 0,
+  "e2e_tests": [],
+  "red_green": {
+    "apps.mcp-server.tests.test_roles_registry::test_C_08af5473_sets_hold_the_consumer_and_publisher_names": "1.1",
+    "apps.mcp-server.tests.test_roles_registry::test_C_97f1af1f_refusal_survives_a_failed_record": "1.1",
+    "apps.mcp-server.tests.test_roles_registry::test_C_d5bfd0f4_allowed_refused_and_unknown": "1.1",
+    "apps.mcp-server.tests.test_service_publishing_tools::test_C_01e2aba7_a_safe_id_is_forwarded": "2.1",
+    "apps.mcp-server.tests.test_service_publishing_tools::test_C_01e2aba7_bad_arguments_answer_422_without_forwarding": "2.1",
+    "apps.mcp-server.tests.test_service_publishing_tools::test_C_01e2aba7_failures_map_to_the_relayed_status_or_502": "2.1",
+    "apps.mcp-server.tests.test_service_publishing_tools::test_C_05228945_a_publisher_call_is_forwarded": "2.1",
+    "apps.mcp-server.tests.test_service_publishing_tools::test_C_08af5473_the_two_sets_name_consumer_and_publisher_tools": "2.1",
+    "apps.mcp-server.tests.test_service_publishing_tools::test_C_8c9c559b_a_detail_never_echoes_a_value": "2.1",
+    "apps.mcp-server.tests.test_service_publishing_tools::test_C_8c9c559b_agent_request_sends_the_bearer_key": "2.1",
+    "apps.mcp-server.tests.test_service_publishing_tools::test_C_8c9c559b_both_key_forms_forward_the_caller_key": "2.1",
+    "apps.mcp-server.tests.test_service_publishing_tools::test_C_97f1af1f_a_failed_audit_write_still_refuses": "2.1",
+    "apps.mcp-server.tests.test_service_publishing_tools::test_C_bb36f149_a_consumer_call_is_refused": "2.1",
+    "apps.mcp-server.tests.test_service_publishing_tools::test_C_bb36f149_tools_list_follows_the_role": "2.1",
+    "apps.mcp-server.tests.test_service_publishing_tools::test_C_d5bfd0f4_publisher_is_allowed_and_consumer_is_refused": "2.1",
+    "apps.mcp-server.tests.test_service_publishing_tools::test_C_fe23d416_rest_without_an_agent_key_answers_401": "2.1",
+    "apps.mcp-server.tests.test_service_publishing_tools::test_agent_key_from_request_reads_bearer_then_x_api_key": "2.1",
+    "apps.mcp-server.tests.test_service_tools_contract::test_C_9af8d1c4_contract_lists_the_four_publisher_tools": "3.1"
+  },
+  "guards": [
+    "guard.violation: apps/mcp-server/src/mcp_server/policy/roles.py",
+    "guard.violation: apps/mcp-server/src/mcp_server/policy/roles.py",
+    "guard.violation: apps/mcp-server/src/mcp_server/policy/roles.py",
+    "guard.violation: apps/mcp-server/src/mcp_server/main.py",
+    "guard.violation: apps/mcp-server/src/mcp_server/tools/service_publishing.py",
+    "guard.violation: apps/mcp-server/src/mcp_server/tools/service_publishing.py",
+    "guard.violation: apps/mcp-server/src/mcp_server/tools/service_publishing.py",
+    "guard.violation: apps/mcp-server/src/mcp_server/tools/service_publishing.py",
+    "guard.violation: apps/mcp-server/src/mcp_server/tools/service_publishing.py",
+    "guard.test_tamper: apps/mcp-server/tests/test_tools_list_trim.py",
+    "guard.violation: apps/mcp-server/src/mcp_server/main.py",
+    "guard.violation: apps/mcp-server/src/mcp_server/tools/service_publishing.py",
+    "guard.violation: apps/mcp-server/src/mcp_server/tools/service_publishing.py",
+    "guard.violation: apps/mcp-server/src/mcp_server/tools/service_publishing.py",
+    "guard.violation: apps/mcp-server/src/mcp_server/tools/service_publishing.py",
+    "guard.violation: apps/mcp-server/src/mcp_server/tools/service_publishing.py"
+  ],
+  "step_flakes": [],
+  "prompt_sha256": "",
+  "template": "",
+  "harness_commit": "50573ea5feaf46b96881f3f66d2c16a717ca265c",
+  "judge_calls": 0,
+  "judge_reply": "",
+  "judge_replies": {},
+  "judge_parts": [],
+  "judge_files": [],
+  "judge_followups": [],
+  "judge_batches": [],
+  "judge_split": {},
+  "hold_views": {},
+  "profiles": {
+    "judge": "claude-judge",
+    "implementer": [
+      "deepseek",
+      "glm",
+      "deepseek-free"
+    ]
+  },
+  "judge_model": null,
+  "independence": null,
+  "cost_usd": null
+}

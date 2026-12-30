@@ -53,6 +53,7 @@ TENANT_SCOPED: frozenset[str] = frozenset(
         "agent_secrets",       # ADR-0025; agent-stored-secrets
         "agent_secret_grants", # ADR-0025; operator-managed read grants
         "budget_counters",     # T-BUD-1.1; NFR-3; design §1
+        "service_access_requests",  # agent-access-requests; T-1.1
     ]
 )
 

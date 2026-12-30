@@ -15,7 +15,9 @@ from __future__ import annotations
 import os
 
 import httpx
+from mintkey_models.roles import normalize_role
 from pydantic import BaseModel
+from typing import Any
 
 _VALIDATE_PATH = "/v1/internal/validate-agent-key"
 
@@ -23,6 +25,7 @@ _VALIDATE_PATH = "/v1/internal/validate-agent-key"
 class AgentContext(BaseModel):
     agent_id: str
     tenant_id: str
+    role: str = "consumer"
 
 
 class AdminApiClient:
@@ -43,4 +46,24 @@ class AdminApiClient:
         if resp.status_code != 200:
             return None
         data = resp.json()
-        return AgentContext(agent_id=data["agent_id"], tenant_id=str(data["tenant_id"]))
+        return AgentContext(
+            agent_id=data["agent_id"],
+            tenant_id=str(data["tenant_id"]),
+            role=normalize_role(data.get("role")),
+        )
+
+    async def agent_request(
+        self,
+        method: str,
+        path: str,
+        api_key: str,
+        json: dict[str, Any] | None = None,
+    ) -> httpx.Response:
+        """Send an agent-authenticated request to admin-api (10 s timeout)."""
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            return await client.request(
+                method,
+                f"{self._base_url}{path}",
+                headers={"Authorization": f"Bearer {api_key}"},
+                json=json,
+            )

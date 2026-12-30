@@ -25,6 +25,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"math"
 	"net/http"
 	"net/url"
 	"os"
@@ -215,6 +216,9 @@ type proxyHandler struct {
 	// revokedJTIs holds the revoked token ids. Never nil after newProxyHandler;
 	// a background loop evicts aged entries.
 	revokedJTIs *revocation.JTIRevocationSet
+	// revokedGrants holds the revoked (agent, service) grant pairs. Never nil
+	// after newProxyHandler; the change subscriber fills it.
+	revokedGrants *revocation.GrantRevocationSet
 	// pubKeys is the in-memory JWKS cache: kid → public key.
 	pubKeys map[string]ed25519.PublicKey
 	// tokenCache is the in-memory cache for OAuth2 password grant exchanged tokens.
@@ -238,6 +242,12 @@ type proxyHandler struct {
 	// budgetResolver resolves budget config for a given (agent, service, tenant).
 	// May be nil when budget enforcement is not active.
 	budgetResolver budget.ConfigResolver
+
+	// publicTransport is the shared transport for credentials whose egress
+	// scope is not "" and not "any" (proxy-public-egress): its dial function
+	// refuses every non-public resolved address and ignores the proxy
+	// environment. Created once in newProxyHandler; it pools connections.
+	publicTransport http.RoundTripper
 }
 
 func newProxyHandler(cfg *config.Config, vaultClient *vault.Client, limiter *proxyjwt.JWKSRefreshLimiter, ck *classicalkey.Handler, aq *auditq.Queue, m *metrics.Metrics) *proxyHandler {
@@ -258,12 +268,14 @@ func newProxyHandler(cfg *config.Config, vaultClient *vault.Client, limiter *pro
 		metrics:          m,
 		revokedAgents:    revocation.NewAgentRevocationSet(),
 		revokedJTIs:      revocation.NewJTIRevocationSet(10_000),
+		revokedGrants:    revocation.NewGrantRevocationSet(),
 		pubKeys:          make(map[string]ed25519.PublicKey),
 		tokenCache:       cache.NewTokenCache(),
 		tokenExchanger:   credential.NewTokenExchanger(),
 		sfGroup:          new(singleflight.Group),
 		budgetMetrics:    budget.NewBudgetMetrics(),
 		budgetThresholds: budget.NewThresholdTracker(),
+		publicTransport:  egress.NewPublicTransport(),
 	}
 }
 
@@ -274,6 +286,7 @@ func (h *proxyHandler) changesSubscriber(dsn string, opts ...changes.SubscriberO
 	if bc, ok := h.budgetResolver.(changes.BudgetCacheInvalidator); ok {
 		opts = append(opts, changes.WithBudgetCache(bc))
 	}
+	opts = append(opts, changes.WithGrantRevocations(h.revokedGrants))
 	return changes.NewSubscriber(dsn, h.revokedAgents, h.revokedJTIs, h.ckHandler, opts...)
 }
 
@@ -354,11 +367,18 @@ func (h *proxyHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Revocation gate: a revoked token id or an agent in the revoked set is
-	// refused before any other gate and before the vault credential fetch.
-	// The body does not reveal which of the two matched (D1).
+	// Revocation gate: a revoked token id, an agent in the revoked set, or a
+	// token of a revoked (agent, service) grant pair issued at or before the
+	// revocation is refused before any other gate and before the vault
+	// credential fetch. The body does not reveal which of them matched (D1).
 	jti, _ := claims["jti"].(string)
 	if (jti != "" && h.revokedJTIs.Contains(jti)) || (agentID != "" && h.revokedAgents.Contains(agentID)) {
+		h.metrics.IncProxyDenied(serviceID, "revoked")
+		http.Error(w, "unauthorized: token revoked", http.StatusUnauthorized)
+		return
+	}
+	iat, hasIAT := iatClaim(claims["iat"])
+	if agentID != "" && h.revokedGrants.Refuses(agentID, serviceID, iat, hasIAT) {
 		h.metrics.IncProxyDenied(serviceID, "revoked")
 		http.Error(w, "unauthorized: token revoked", http.StatusUnauthorized)
 		return
@@ -612,22 +632,12 @@ func (h *proxyHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Target URL comes from the vault (registered base_url), else the operator's
-	// DefaultTarget; the caller-supplied X-Mintkey-Target header is never used.
-	target := credResp.TargetURL
-	if target == "" {
-		target = h.cfg.DefaultTarget
-	}
-	if target == "" {
+	// The upstream is the target stored with the credential only; the
+	// X-Mintkey-Target header and cfg.DefaultTarget take no part (D1).
+	targetURL, targetErrText := resolveTarget(credResp)
+	if targetURL == nil {
 		h.metrics.IncProxyDenied(serviceID, "backend_error")
-		http.Error(w, "bad gateway: no target URL", http.StatusBadGateway)
-		return
-	}
-
-	targetURL, err := url.Parse(target)
-	if err != nil {
-		h.metrics.IncProxyDenied(serviceID, "backend_error")
-		http.Error(w, "bad gateway: invalid target URL", http.StatusBadGateway)
+		http.Error(w, targetErrText, http.StatusBadGateway)
 		return
 	}
 
@@ -639,7 +649,7 @@ func (h *proxyHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		QueryParam: credResp.QueryParam,
 	}
 
-	proxy := newUpstreamProxy(targetURL)
+	proxy := h.newUpstreamProxy(targetURL, h.egressBase(credResp.EgressScope, nil), credResp.Plaintext)
 	originalDirector := proxy.Director
 	proxy.Director = func(req *http.Request) {
 		// When routed via the /v1/call/ catch-all, Kong strips /v1/call/ but leaves
@@ -675,7 +685,7 @@ func (h *proxyHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	jtiClaim, _ := claims["jti"].(string)
 	startTime := time.Now()
 	rw := &statusCapture{ResponseWriter: w}
-	proxy.ServeHTTP(rw, r)
+	proxy.ServeHTTP(rw, r.WithContext(withServiceID(r.Context(), serviceID)))
 
 	// Async audit: proxy.hit / proxy.error (#22).
 	// Emission is O(1) non-blocking; never carries credentials (S-SEC-1).
@@ -705,6 +715,29 @@ func (h *proxyHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				"outcome":             outcome,
 			},
 		})
+	}
+}
+
+// egressBase returns the transport that carries the flow's upstream request.
+// The empty scope and "any" keep the flow's own base, or dialGuardTransport
+// when the flow has none: those credentials may reach private networks but
+// never loopback, link-local, unspecified, multicast or reserved addresses,
+// checked at dial time and dialled by the checked address. Every other scope
+// gets the handler's shared public transport, whose dial function refuses
+// every non-public address (a strict superset of dialGuardTransport's ranges;
+// see TestPublicRangesCoverDialGuardRanges) and ignores the proxy environment
+// (design D2: an unknown value counts as public, fail closed). base is the
+// flow's own transport (the digest transport of the digest flow, nil
+// otherwise).
+func (h *proxyHandler) egressBase(scope string, base http.RoundTripper) http.RoundTripper {
+	switch scope {
+	case "", egress.ScopeAny:
+		if base == nil {
+			return dialGuardTransport
+		}
+		return base
+	default:
+		return h.publicTransport
 	}
 }
 
@@ -793,21 +826,11 @@ func (h *proxyHandler) handleOAuth2ClientCredentials(
 		return
 	}
 
-	// Determine target URL.
-	target := credResp.TargetURL
-	if target == "" {
-		target = h.cfg.DefaultTarget
-	}
-	if target == "" {
+	// The upstream is the target stored with the credential only (D1).
+	targetURL, targetErrText := resolveTarget(credResp)
+	if targetURL == nil {
 		h.metrics.IncProxyDenied(serviceID, "backend_error")
-		http.Error(w, "bad gateway: no target URL", http.StatusBadGateway)
-		return
-	}
-
-	targetURL, err := url.Parse(target)
-	if err != nil {
-		h.metrics.IncProxyDenied(serviceID, "backend_error")
-		http.Error(w, "bad gateway: invalid target URL", http.StatusBadGateway)
+		http.Error(w, targetErrText, http.StatusBadGateway)
 		return
 	}
 
@@ -817,7 +840,7 @@ func (h *proxyHandler) handleOAuth2ClientCredentials(
 		Value:      []byte(oauthResult.Token),
 	}
 
-	proxy := newUpstreamProxy(targetURL)
+	proxy := h.newUpstreamProxy(targetURL, h.egressBase(credResp.EgressScope, nil), []byte(oauthResult.Token))
 	originalDirector := proxy.Director
 	proxy.Director = func(req *http.Request) {
 		// Strip the call prefix or the leading /<svc_id> segment before the
@@ -843,7 +866,7 @@ func (h *proxyHandler) handleOAuth2ClientCredentials(
 	// Wrap ResponseWriter to capture status for audit.
 	startTime := time.Now()
 	rw := &statusCapture{ResponseWriter: w}
-	proxy.ServeHTTP(rw, r)
+	proxy.ServeHTTP(rw, r.WithContext(withServiceID(r.Context(), serviceID)))
 
 	// Async audit: proxy.hit / proxy.error.
 	if h.audit != nil {
@@ -889,36 +912,31 @@ func (h *proxyHandler) handleHTTPDigest(
 ) {
 	// Build the per-request Digest transport from the stored key pair. On a
 	// malformed payload, fail closed with 502 (admin-api validates at
-	// registration, so this is defensive).
-	digestTransport, err := credential.NewDigestTransport(credResp.Plaintext, upstreamTransport)
+	// registration, so this is defensive). The egress scope selects the inner
+	// transport that carries the request and its retry after the 401
+	// challenge: for a public credential it is the handler's guarded public
+	// transport, for "" and "any" it is dialGuardTransport (the dial-time
+	// address check applies to the digest flow too).
+	digestTransport, err := credential.NewDigestTransport(credResp.Plaintext, h.egressBase(credResp.EgressScope, nil))
 	if err != nil {
 		h.metrics.IncProxyDenied(serviceID, "backend_error")
 		http.Error(w, "bad gateway: invalid digest credential", http.StatusBadGateway)
 		return
 	}
 
-	// Determine target URL.
-	target := credResp.TargetURL
-	if target == "" {
-		target = h.cfg.DefaultTarget
-	}
-	if target == "" {
+	// The upstream is the target stored with the credential only (D1).
+	targetURL, targetErrText := resolveTarget(credResp)
+	if targetURL == nil {
 		h.metrics.IncProxyDenied(serviceID, "backend_error")
-		http.Error(w, "bad gateway: no target URL", http.StatusBadGateway)
+		http.Error(w, targetErrText, http.StatusBadGateway)
 		return
 	}
 
-	targetURL, err := url.Parse(target)
-	if err != nil {
-		h.metrics.IncProxyDenied(serviceID, "backend_error")
-		http.Error(w, "bad gateway: invalid target URL", http.StatusBadGateway)
-		return
-	}
-
-	proxy := newUpstreamProxy(targetURL)
 	// The digest transport performs the RFC 2617 handshake on dial; it MUST NOT
 	// be reused across requests (no plaintext credential cached — ADR-0014.4).
-	proxy.Transport = digestTransport
+	// It is the base transport of the upstream proxy and nothing is injected:
+	// the digest flow sends a hash, so only the pattern rules apply.
+	proxy := h.newUpstreamProxy(targetURL, digestTransport)
 	originalDirector := proxy.Director
 	proxy.Director = func(req *http.Request) {
 		// Strip the call prefix or the leading /<svc_id> segment before the
@@ -942,7 +960,7 @@ func (h *proxyHandler) handleHTTPDigest(
 	// Wrap ResponseWriter to capture status for audit.
 	startTime := time.Now()
 	rw := &statusCapture{ResponseWriter: w}
-	proxy.ServeHTTP(rw, r)
+	proxy.ServeHTTP(rw, r.WithContext(withServiceID(r.Context(), serviceID)))
 
 	// Async audit: proxy.hit / proxy.error.
 	if h.audit != nil {
@@ -1023,21 +1041,11 @@ func (h *proxyHandler) handleOAuth2PasswordGrant(
 		return
 	}
 
-	// Determine target URL.
-	target := credResp.TargetURL
-	if target == "" {
-		target = h.cfg.DefaultTarget
-	}
-	if target == "" {
+	// The upstream is the target stored with the credential only (D1).
+	targetURL, targetErrText := resolveTarget(credResp)
+	if targetURL == nil {
 		h.metrics.IncProxyDenied(serviceID, "backend_error")
-		http.Error(w, "bad gateway: no target URL", http.StatusBadGateway)
-		return
-	}
-
-	targetURL, err := url.Parse(target)
-	if err != nil {
-		h.metrics.IncProxyDenied(serviceID, "backend_error")
-		http.Error(w, "bad gateway: invalid target URL", http.StatusBadGateway)
+		http.Error(w, targetErrText, http.StatusBadGateway)
 		return
 	}
 
@@ -1048,7 +1056,7 @@ func (h *proxyHandler) handleOAuth2PasswordGrant(
 	}
 
 	// Build the reverse proxy.
-	proxy := newUpstreamProxy(targetURL)
+	proxy := h.newUpstreamProxy(targetURL, h.egressBase(credResp.EgressScope, nil), []byte(oauthResult.Token))
 	originalDirector := proxy.Director
 	proxy.Director = func(req *http.Request) {
 		// Strip the call prefix or the leading /<svc_id> segment before the
@@ -1076,7 +1084,7 @@ func (h *proxyHandler) handleOAuth2PasswordGrant(
 	// Wrap ResponseWriter to capture status for audit.
 	startTime := time.Now()
 	rw := &statusCapture{ResponseWriter: w}
-	proxy.ServeHTTP(rw, r)
+	proxy.ServeHTTP(rw, r.WithContext(withServiceID(r.Context(), serviceID)))
 
 	// Async audit: proxy.hit / proxy.error.
 	if h.audit != nil {
@@ -1162,18 +1170,10 @@ func (h *proxyHandler) handleClassicalKey(w http.ResponseWriter, r *http.Request
 	}
 	defer clear(credResp.Plaintext)
 
-	target := credResp.TargetURL
-	if target == "" {
-		target = h.cfg.DefaultTarget
-	}
-	if target == "" {
-		http.Error(w, "bad gateway: no target URL", http.StatusBadGateway)
-		return
-	}
-
-	targetURL, err := url.Parse(target)
-	if err != nil {
-		http.Error(w, "bad gateway: invalid target URL", http.StatusBadGateway)
+	// The upstream is the target stored with the credential only (D1).
+	targetURL, targetErrText := resolveTarget(credResp)
+	if targetURL == nil {
+		http.Error(w, targetErrText, http.StatusBadGateway)
 		return
 	}
 
@@ -1184,7 +1184,7 @@ func (h *proxyHandler) handleClassicalKey(w http.ResponseWriter, r *http.Request
 		QueryParam: credResp.QueryParam,
 	}
 
-	proxy := newUpstreamProxy(targetURL)
+	proxy := h.newUpstreamProxy(targetURL, h.egressBase(credResp.EgressScope, nil), credResp.Plaintext)
 	originalDirector := proxy.Director
 	proxy.Director = func(req *http.Request) {
 		originalDirector(req)
@@ -1207,7 +1207,7 @@ func (h *proxyHandler) handleClassicalKey(w http.ResponseWriter, r *http.Request
 		ensureRequestID(req, targetURL)
 	}
 
-	proxy.ServeHTTP(w, r)
+	proxy.ServeHTTP(w, r.WithContext(withServiceID(r.Context(), serviceID)))
 }
 
 // urlServiceID extracts the service UUID from a Kong-routed path of the form
@@ -1287,6 +1287,17 @@ func audCheckResult(mode config.AudEnforcement) string {
 		return "reject"
 	}
 	return "warn"
+}
+
+// iatClaim returns the token's iat as whole seconds and true when it is a
+// usable claim: a finite JSON number greater than zero. A missing, non-numeric,
+// non-finite or non-positive value is unusable (hasIAT false).
+func iatClaim(v any) (int64, bool) {
+	f, ok := v.(float64)
+	if !ok || math.IsNaN(f) || math.IsInf(f, 0) || f <= 0 {
+		return 0, false
+	}
+	return int64(math.Floor(f)), true
 }
 
 // audFirst returns the first element of the aud claim (string or []any).

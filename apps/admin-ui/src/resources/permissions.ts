@@ -13,6 +13,7 @@ import { RestResource } from "../lib/rest-resource.js";
 import { apiWrite, operatorOptsFromAdmin, tenantIdFromAdmin } from "../lib/api-client.js";
 import { recordJSON } from "../lib/record-helpers.js";
 import { Components } from "../components/index.js";
+import { decorateGrantRecord } from "../lib/agent-governance.js";
 
 /**
  * Normalise a bare UUID agent_id to wire-form (agent_<32hex>) per ADR-0017.
@@ -42,7 +43,7 @@ const _permissionsResource = new RestResource({
   listPath: "/v1/tenants/{tenantId}/permissions",
   listKey: "permissions",
   idField: "id",
-  filterKeys: ["q", "service_id"],
+  filterKeys: ["q", "service_id", "agent_id", "grantor_agent_id"],
   properties: [
     { path: "id", type: "string", isId: true },
     { path: "agent_id", type: "string" },
@@ -55,6 +56,14 @@ const _permissionsResource = new RestResource({
     { path: "service_name", type: "string" },
     { path: "service_slug", type: "string" },
     { path: "agent_name", type: "string" },
+    // grant-expiry: server-decided expiry and the grantor (read-only)
+    { path: "expires_at", type: "datetime" },
+    { path: "expired", type: "boolean" },
+    { path: "grantor_type", type: "string" },
+    { path: "grantor_id", type: "string" },
+    { path: "grantor", type: "string" },
+    { path: "expiry", type: "string" },
+    { path: "expiry_state", type: "string" },
     // Virtual filter-only: free-text search on action
     { path: "q", type: "string" },
   ],
@@ -62,7 +71,9 @@ const _permissionsResource = new RestResource({
   // at the BFF boundary so all consumers see consistent wire shapes.
   // Fixes: ApiKeyCreate.tsx service dropdown empty due to agent_id format mismatch
   // between permissions list (UUID) and agents list (wire-form). (R10-redux)
-  recordTransform: normalisePermissionRecord,
+  // grant-expiry: then add the server-decided expiry badge and the grantor label.
+  recordTransform: (item: Record<string, unknown>): Record<string, unknown> =>
+    decorateGrantRecord(normalisePermissionRecord(item)),
 });
 
 export const PermissionsResource: ResourceWithOptions & { adminResource: typeof _permissionsResource } = {
@@ -70,10 +81,10 @@ export const PermissionsResource: ResourceWithOptions & { adminResource: typeof 
   adminResource: _permissionsResource,
   options: {
     navigation: { name: "Permissions", icon: "Shield" },
-    listProperties: ["id", "agent_id", "agent_name", "service_id", "service_name", "action", "created_at"],
-    showProperties: ["id", "agent_id", "agent_name", "service_id", "service_name", "service_slug", "action", "constraints", "created_at", "created_by", "_budgetPanel"],
+    listProperties: ["id", "agent_id", "agent_name", "service_id", "service_name", "action", "expiry", "grantor", "created_at"],
+    showProperties: ["id", "agent_id", "agent_name", "service_id", "service_name", "service_slug", "action", "constraints", "expires_at", "expiry", "grantor_type", "grantor", "created_at", "created_by", "_budgetPanel"],
     editProperties: ["agent_id", "service_id", "action", "constraints"],
-    filterProperties: ["q", "agent_id", "service_id", "action"],
+    filterProperties: ["q", "agent_id", "service_id", "action", "grantor_agent_id"],
     properties: propertyOptions({
       q: {
         isVisible: { list: false, show: false, edit: false, filter: true },
@@ -105,6 +116,48 @@ export const PermissionsResource: ResourceWithOptions & { adminResource: typeof 
         label: "Agent Name",
         isVisible: { list: true, show: true, edit: false, filter: false },
         description: "Denormalised convenience field — the human-readable name of the agent that holds this grant. Populated at list time via JOIN on agents; null if the agent has been deleted.",
+      },
+      // grant-expiry: read-only expiry and grantor fields, decorated by
+      // decorateGrantRecord from the server's `expired` / `expires_at`.
+      expires_at: {
+        label: "Expires At",
+        isVisible: { list: false, show: true, edit: false, filter: false },
+        description: "When this grant stops being usable. Blank means it has no expiry.",
+      },
+      expired: {
+        label: "Expired",
+        isVisible: { list: false, show: false, edit: false, filter: false },
+        description: "The server's decision at read time — the UI never compares the expiry with the browser clock.",
+      },
+      grantor_type: {
+        label: "Grantor Type",
+        isVisible: { list: false, show: true, edit: false, filter: false },
+        description: "Whether the grant was given by an agent or by the platform operators.",
+      },
+      grantor_id: {
+        label: "Grantor ID",
+        isVisible: { list: false, show: false, edit: false, filter: false },
+      },
+      grantor: {
+        label: "Grantor",
+        isVisible: { list: true, show: true, edit: false, filter: false },
+        description: "The agent that gave the grant, or `operator` for a grant made by the platform operators.",
+      },
+      expiry: {
+        label: "Expiry",
+        isVisible: { list: true, show: true, edit: false, filter: false },
+        components: { show: Components.GrantExpiryBadge },
+        description: "The server-decided expiry state — Expired, Expires <date> or No expiry.",
+      },
+      expiry_state: {
+        label: "Expiry State",
+        isVisible: { list: false, show: false, edit: false, filter: false },
+        description: "The expiry state used by the badge: none, active or expired.",
+      },
+      grantor_agent_id: {
+        isVisible: { list: false, show: false, edit: false, filter: true },
+        label: "Grantor Agent (ID)",
+        description: "Filter grants by the agent that gave them. Paste a UUID or agent_… wire ID.",
       },
       // Virtual property: budget status panel rendered on show page (Task 8.2)
       _budgetPanel: {

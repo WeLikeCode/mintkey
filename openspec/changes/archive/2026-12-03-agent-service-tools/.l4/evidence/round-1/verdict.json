@@ -1,0 +1,1214 @@
+{
+  "schema": "l4/verdict@1",
+  "round": 1,
+  "verdict": "FAIL",
+  "base_sha": "9ca3263da68a732696ae5b831c2af943280bf0f5",
+  "head_sha": "ffda4530ab5c1f4ca432878fe5a325523c539010",
+  "steps": [
+    {
+      "step": "0",
+      "name": "preconditions",
+      "status": "ok",
+      "seconds": 0.5,
+      "note": "base merged: staging@9ca3263da6 as ffda4530ab (1 commit)"
+    },
+    {
+      "step": "1",
+      "name": "integrity",
+      "status": "failed",
+      "seconds": 1.8,
+      "note": "an inline suppression was not declared (+1 unfrozen by human answers); scope: 62 changed file(s), 46 held"
+    },
+    {
+      "step": "2",
+      "name": "build",
+      "status": "not_run",
+      "seconds": 0.0,
+      "note": "an earlier step failed"
+    },
+    {
+      "step": "3",
+      "name": "tests",
+      "status": "not_run",
+      "seconds": 0.0,
+      "note": "an earlier step failed"
+    },
+    {
+      "step": "4",
+      "name": "traceability",
+      "status": "not_run",
+      "seconds": 0.0,
+      "note": "an earlier step failed"
+    },
+    {
+      "step": "4a",
+      "name": "audit sampling",
+      "status": "not_run",
+      "seconds": 0.0,
+      "note": "an earlier step failed"
+    },
+    {
+      "step": "5",
+      "name": "ui test generation",
+      "status": "not_run",
+      "seconds": 0.0,
+      "note": "an earlier step failed"
+    },
+    {
+      "step": "6",
+      "name": "quality",
+      "status": "not_run",
+      "seconds": 0.0,
+      "note": "an earlier step failed"
+    },
+    {
+      "step": "8",
+      "name": "s1 judge",
+      "status": "not_run",
+      "seconds": 0.0,
+      "note": "an earlier step failed"
+    },
+    {
+      "step": "9",
+      "name": "judge",
+      "status": "not_run",
+      "seconds": 0.0,
+      "note": "an earlier step failed"
+    },
+    {
+      "step": "10",
+      "name": "aggregation",
+      "status": "ok",
+      "seconds": 0.0,
+      "note": "FAIL"
+    }
+  ],
+  "gates": [],
+  "criteria": [],
+  "findings": [
+    {
+      "severity": "major",
+      "title": "an inline suppression was not declared",
+      "detail": "agent-tmp/redsrc/mcp_server/main.py:75 # noqa: BLE001, agent-tmp/redsrc/mcp_server/middleware/tenant.py:11 # noqa: F401, agent-tmp/redsrc/mcp_server/policy/constraints.py:20 # type: ignore[no-redef], agent-tmp/redsrc/mcp_server/tools/bootstrap.py:42 # type: ignore[assignment], agent-tmp/redsrc/mcp_server/tools/jsonrpc.py:627 # noqa: N801 (+8 more). Remove each comment by fixing what it hides; declare one only if it cannot be removed",
+      "source": "deterministic",
+      "criterion": null,
+      "log": null,
+      "spec_gap": false,
+      "suggested_fix": "",
+      "id": "F-6eb0cc43",
+      "feedback": null
+    }
+  ],
+  "holds": [
+    "scope: `agent-tmp/gate-green.log` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/__init__.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/admin_api_client.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/auth/__init__.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/auth/agent_key.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/auth_schemes.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/cache/__init__.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/cache/discovery.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/changes/__init__.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/changes/subscriber.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/config/__init__.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/config/public_urls.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/db/__init__.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/db/session.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/main.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/middleware/__init__.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/middleware/otel.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/middleware/tenant.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/policy/__init__.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/policy/constraints.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/policy/grant_expiry.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/tools/__init__.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/tools/bootstrap.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/tools/discovery.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/tools/email_delete_email.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/tools/email_download_attachment.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/tools/email_fetch_message.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/tools/email_list_emails.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/tools/email_list_mailboxes.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/tools/email_mark_email.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/tools/email_move_email.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/tools/email_search_messages.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/tools/email_send.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/tools/jsonrpc.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/tools/landing.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/tools/request_token.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/tools/secret_delete.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/tools/secret_get.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/tools/secret_list.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/tools/secret_put.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/utils/__init__.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/utils/wire_ids.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/vault/__init__.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/vault/agent_secrets_client.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/vault/vault_pb2.py` changes module `agent-tmp`, which the spec does not name",
+    "scope: `agent-tmp/redsrc/mcp_server/vault/vault_pb2_grpc.py` changes module `agent-tmp`, which the spec does not name"
+  ],
+  "subject_sha": "ffda4530ab5c1f4ca432878fe5a325523c539010",
+  "family_criteria": [],
+  "reused_from": null,
+  "integrity": {
+    "checks": [
+      {
+        "name": "protected paths",
+        "status": "ok",
+        "note": "no protected path differs from the base"
+      },
+      {
+        "name": "pre-existing tests",
+        "status": "ok",
+        "note": "4 test file(s) compared with the base; changed in place, named by the task text: apps.mcp-server.tests.test_tools_list_trim::test_tools_list_no_titles (named by the task text, plan:agent-governance@14476cdb8d267924)"
+      },
+      {
+        "name": "red-green freeze",
+        "status": "ok",
+        "note": "3 task(s): red and green compared (+1 unfrozen by a delegate or an agent)"
+      },
+      {
+        "name": "test path freeze",
+        "status": "ok",
+        "note": "3 harness step commit(s) checked"
+      },
+      {
+        "name": "content scan",
+        "status": "ok",
+        "note": "no result-manipulating construct in the changed support and runner files"
+      },
+      {
+        "name": "gate configuration",
+        "status": "skipped",
+        "note": "no gate or runner configuration file changed"
+      },
+      {
+        "name": "test awareness",
+        "status": "ok",
+        "note": "no production line reacts to the test run"
+      },
+      {
+        "name": "suppressions",
+        "status": "failed",
+        "note": "13 new suppression(s), 0 declared"
+      },
+      {
+        "name": "tdd history",
+        "status": "ok",
+        "note": "3 task(s); red tests passing at head: step 3"
+      },
+      {
+        "name": "python encoding",
+        "status": "ok",
+        "note": "56 Python file(s) added or changed, each read, none declares another encoding"
+      },
+      {
+        "name": "pre-existing tests still pass",
+        "status": "skipped",
+        "note": "step 1 already failed"
+      }
+    ],
+    "findings": [
+      {
+        "severity": "major",
+        "title": "an inline suppression was not declared",
+        "detail": "agent-tmp/redsrc/mcp_server/main.py:75 # noqa: BLE001, agent-tmp/redsrc/mcp_server/middleware/tenant.py:11 # noqa: F401, agent-tmp/redsrc/mcp_server/policy/constraints.py:20 # type: ignore[no-redef], agent-tmp/redsrc/mcp_server/tools/bootstrap.py:42 # type: ignore[assignment], agent-tmp/redsrc/mcp_server/tools/jsonrpc.py:627 # noqa: N801 (+8 more). Remove each comment by fixing what it hides; declare one only if it cannot be removed",
+        "source": "deterministic",
+        "criterion": null,
+        "log": null,
+        "spec_gap": false,
+        "suggested_fix": "",
+        "id": "F-6eb0cc43",
+        "feedback": null
+      }
+    ],
+    "declared": [],
+    "human_protected": [],
+    "human_tests": [],
+    "unfrozen": [
+      "apps/mcp-server/tests/test_service_publishing_tools.py (task 2.1, unfrozen by Q-001 (agent))"
+    ],
+    "human_suppressions": [],
+    "human_scan": [],
+    "human_config": [],
+    "allowed_tests": [],
+    "mocked_support": [],
+    "base_tests": null,
+    "test_awareness": []
+  },
+  "trace": [],
+  "audit": [],
+  "generated": [],
+  "s1": [],
+  "evidence": {
+    "schema": "l4/evidence@1",
+    "holds": [
+      {
+        "id": "H-14478bcd",
+        "text": "scope: `agent-tmp/gate-green.log` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/gate-green.log"
+        ]
+      },
+      {
+        "id": "H-a38c7107",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/__init__.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/__init__.py"
+        ]
+      },
+      {
+        "id": "H-1c06d3ff",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/admin_api_client.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/admin_api_client.py"
+        ]
+      },
+      {
+        "id": "H-0eb26d4f",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/auth/__init__.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/auth/__init__.py"
+        ]
+      },
+      {
+        "id": "H-c02f88b4",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/auth/agent_key.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/auth/agent_key.py"
+        ]
+      },
+      {
+        "id": "H-787463ec",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/auth_schemes.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/auth_schemes.py"
+        ]
+      },
+      {
+        "id": "H-172e10d6",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/cache/__init__.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/cache/__init__.py"
+        ]
+      },
+      {
+        "id": "H-42ec044a",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/cache/discovery.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/cache/discovery.py"
+        ]
+      },
+      {
+        "id": "H-66fa2a42",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/changes/__init__.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/changes/__init__.py"
+        ]
+      },
+      {
+        "id": "H-a99e69ac",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/changes/subscriber.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/changes/subscriber.py"
+        ]
+      },
+      {
+        "id": "H-14860f97",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/config/__init__.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/config/__init__.py"
+        ]
+      },
+      {
+        "id": "H-62d84445",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/config/public_urls.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/config/public_urls.py"
+        ]
+      },
+      {
+        "id": "H-0b8ab74a",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/db/__init__.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/db/__init__.py"
+        ]
+      },
+      {
+        "id": "H-98ed7e7a",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/db/session.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/db/session.py"
+        ]
+      },
+      {
+        "id": "H-f27249d1",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/main.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/main.py"
+        ]
+      },
+      {
+        "id": "H-611bb5d3",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/middleware/__init__.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/middleware/__init__.py"
+        ]
+      },
+      {
+        "id": "H-32e3eb40",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/middleware/otel.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/middleware/otel.py"
+        ]
+      },
+      {
+        "id": "H-e81666eb",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/middleware/tenant.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/middleware/tenant.py"
+        ]
+      },
+      {
+        "id": "H-ec765e5f",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/policy/__init__.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/policy/__init__.py"
+        ]
+      },
+      {
+        "id": "H-ee4d2d0f",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/policy/constraints.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/policy/constraints.py"
+        ]
+      },
+      {
+        "id": "H-7a5c1ead",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/policy/grant_expiry.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/policy/grant_expiry.py"
+        ]
+      },
+      {
+        "id": "H-21a76024",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/tools/__init__.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/tools/__init__.py"
+        ]
+      },
+      {
+        "id": "H-3542877d",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/tools/bootstrap.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/tools/bootstrap.py"
+        ]
+      },
+      {
+        "id": "H-b7ca4378",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/tools/discovery.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/tools/discovery.py"
+        ]
+      },
+      {
+        "id": "H-0986d8b0",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/tools/email_delete_email.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/tools/email_delete_email.py"
+        ]
+      },
+      {
+        "id": "H-03e3e6f3",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/tools/email_download_attachment.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/tools/email_download_attachment.py"
+        ]
+      },
+      {
+        "id": "H-5b2c8fdd",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/tools/email_fetch_message.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/tools/email_fetch_message.py"
+        ]
+      },
+      {
+        "id": "H-953e4623",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/tools/email_list_emails.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/tools/email_list_emails.py"
+        ]
+      },
+      {
+        "id": "H-b8a0f113",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/tools/email_list_mailboxes.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/tools/email_list_mailboxes.py"
+        ]
+      },
+      {
+        "id": "H-7efda3fd",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/tools/email_mark_email.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/tools/email_mark_email.py"
+        ]
+      },
+      {
+        "id": "H-5f9fd39e",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/tools/email_move_email.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/tools/email_move_email.py"
+        ]
+      },
+      {
+        "id": "H-7dad123d",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/tools/email_search_messages.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/tools/email_search_messages.py"
+        ]
+      },
+      {
+        "id": "H-8bf40ff7",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/tools/email_send.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/tools/email_send.py"
+        ]
+      },
+      {
+        "id": "H-51f45b5c",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/tools/jsonrpc.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/tools/jsonrpc.py"
+        ]
+      },
+      {
+        "id": "H-c2fca4ca",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/tools/landing.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/tools/landing.py"
+        ]
+      },
+      {
+        "id": "H-a1671699",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/tools/request_token.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/tools/request_token.py"
+        ]
+      },
+      {
+        "id": "H-95ca842b",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/tools/secret_delete.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/tools/secret_delete.py"
+        ]
+      },
+      {
+        "id": "H-0d6ab249",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/tools/secret_get.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/tools/secret_get.py"
+        ]
+      },
+      {
+        "id": "H-c53042b3",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/tools/secret_list.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/tools/secret_list.py"
+        ]
+      },
+      {
+        "id": "H-435323ca",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/tools/secret_put.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/tools/secret_put.py"
+        ]
+      },
+      {
+        "id": "H-f8858970",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/utils/__init__.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/utils/__init__.py"
+        ]
+      },
+      {
+        "id": "H-14afb78a",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/utils/wire_ids.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/utils/wire_ids.py"
+        ]
+      },
+      {
+        "id": "H-1717cb06",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/vault/__init__.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/vault/__init__.py"
+        ]
+      },
+      {
+        "id": "H-bfbf568c",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/vault/agent_secrets_client.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/vault/agent_secrets_client.py"
+        ]
+      },
+      {
+        "id": "H-4487da41",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/vault/vault_pb2.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/vault/vault_pb2.py"
+        ]
+      },
+      {
+        "id": "H-4069a810",
+        "text": "scope: `agent-tmp/redsrc/mcp_server/vault/vault_pb2_grpc.py` changes module `agent-tmp`, which the spec does not name",
+        "kind": "scope",
+        "subjects": [
+          "agent-tmp/redsrc/mcp_server/vault/vault_pb2_grpc.py"
+        ]
+      }
+    ],
+    "items": {},
+    "scope": {
+      "declared": [
+        "MCP/tools/jsonrpc.py",
+        "apps/mcp-server/tests/test_tools_list_trim.py",
+        "tools/list",
+        "apps/mcp-server/src/mcp_server/tools/jsonrpc.py",
+        "apps/mcp-server/src/mcp_server/main.py",
+        "apps/mcp-server/src/mcp_server/admin_api_client.py",
+        "apps/mcp-server/src/mcp_server/auth/agent_key.py",
+        "docs/architecture/contracts/mcp/tools.yaml",
+        "apps/mcp-server/src/mcp_server/policy/roles.py",
+        "apps/mcp-server/src/mcp_server/tools/service_publishing.py",
+        "tests/acceptance/openapi_snapshot.json",
+        "apps/mcp-server/tests/test_jsonrpc.py",
+        "apps/mcp-server",
+        "apps/mcp-server/tests/test_roles_registry.py",
+        "apps/mcp-server/tests/test_service_publishing_tools.py",
+        "apps/mcp-server/tests/test_service_tools_contract.py",
+        "**/^[A-Za-z0-9_.-]{1,128}$",
+        "**/roles.py",
+        "**/test_tools_list_trim.py",
+        "module MCP",
+        "module docs",
+        "module mcp-server",
+        "module tests",
+        "module tools"
+      ],
+      "skipped": false,
+      "note": "",
+      "holds": [
+        "scope: `agent-tmp/gate-green.log` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/__init__.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/admin_api_client.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/auth/__init__.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/auth/agent_key.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/auth_schemes.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/cache/__init__.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/cache/discovery.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/changes/__init__.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/changes/subscriber.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/config/__init__.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/config/public_urls.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/db/__init__.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/db/session.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/main.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/middleware/__init__.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/middleware/otel.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/middleware/tenant.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/policy/__init__.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/policy/constraints.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/policy/grant_expiry.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/tools/__init__.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/tools/bootstrap.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/tools/discovery.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/tools/email_delete_email.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/tools/email_download_attachment.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/tools/email_fetch_message.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/tools/email_list_emails.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/tools/email_list_mailboxes.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/tools/email_mark_email.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/tools/email_move_email.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/tools/email_search_messages.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/tools/email_send.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/tools/jsonrpc.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/tools/landing.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/tools/request_token.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/tools/secret_delete.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/tools/secret_get.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/tools/secret_list.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/tools/secret_put.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/utils/__init__.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/utils/wire_ids.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/vault/__init__.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/vault/agent_secrets_client.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/vault/vault_pb2.py` changes module `agent-tmp`, which the spec does not name",
+        "scope: `agent-tmp/redsrc/mcp_server/vault/vault_pb2_grpc.py` changes module `agent-tmp`, which the spec does not name"
+      ],
+      "files": [
+        {
+          "path": "agent-tmp/gate-green.log",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/__init__.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/admin_api_client.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/auth/__init__.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/auth/agent_key.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/auth_schemes.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/cache/__init__.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/cache/discovery.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/changes/__init__.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/changes/subscriber.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/config/__init__.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/config/public_urls.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/db/__init__.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/db/session.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/main.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/middleware/__init__.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/middleware/otel.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/middleware/tenant.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/policy/__init__.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/policy/constraints.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/policy/grant_expiry.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/policy/roles.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "relevant",
+          "reason": "named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/tools/__init__.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/tools/bootstrap.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/tools/discovery.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/tools/email_delete_email.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/tools/email_download_attachment.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/tools/email_fetch_message.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/tools/email_list_emails.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/tools/email_list_mailboxes.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/tools/email_mark_email.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/tools/email_move_email.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/tools/email_search_messages.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/tools/email_send.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/tools/jsonrpc.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/tools/landing.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/tools/request_token.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/tools/secret_delete.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/tools/secret_get.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/tools/secret_list.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/tools/secret_put.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/utils/__init__.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/utils/wire_ids.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/vault/__init__.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/vault/agent_secrets_client.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/vault/vault_pb2.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "agent-tmp/redsrc/mcp_server/vault/vault_pb2_grpc.py",
+          "module": "agent-tmp",
+          "kind": "code",
+          "label": "out_of_scope",
+          "reason": "module `agent-tmp` is not named in the spec"
+        },
+        {
+          "path": "apps/mcp-server/src/mcp_server/admin_api_client.py",
+          "module": "mcp-server",
+          "kind": "code",
+          "label": "relevant",
+          "reason": "named in the spec"
+        },
+        {
+          "path": "apps/mcp-server/src/mcp_server/auth/agent_key.py",
+          "module": "mcp-server",
+          "kind": "code",
+          "label": "relevant",
+          "reason": "named in the spec"
+        },
+        {
+          "path": "apps/mcp-server/src/mcp_server/main.py",
+          "module": "mcp-server",
+          "kind": "code",
+          "label": "relevant",
+          "reason": "named in the spec"
+        },
+        {
+          "path": "apps/mcp-server/src/mcp_server/policy/roles.py",
+          "module": "mcp-server",
+          "kind": "code",
+          "label": "relevant",
+          "reason": "named in the spec"
+        },
+        {
+          "path": "apps/mcp-server/src/mcp_server/tools/jsonrpc.py",
+          "module": "mcp-server",
+          "kind": "code",
+          "label": "relevant",
+          "reason": "named in the spec"
+        },
+        {
+          "path": "apps/mcp-server/src/mcp_server/tools/service_publishing.py",
+          "module": "mcp-server",
+          "kind": "code",
+          "label": "relevant",
+          "reason": "named in the spec"
+        },
+        {
+          "path": "apps/mcp-server/tests/test_roles_registry.py",
+          "module": null,
+          "kind": "test",
+          "label": "relevant",
+          "reason": "new test file"
+        },
+        {
+          "path": "apps/mcp-server/tests/test_service_publishing_tools.py",
+          "module": null,
+          "kind": "test",
+          "label": "relevant",
+          "reason": "new test file"
+        },
+        {
+          "path": "apps/mcp-server/tests/test_service_tools_contract.py",
+          "module": null,
+          "kind": "test",
+          "label": "relevant",
+          "reason": "new test file"
+        },
+        {
+          "path": "apps/mcp-server/tests/test_tools_list_trim.py",
+          "module": null,
+          "kind": "test",
+          "label": "relevant",
+          "reason": "named in the spec"
+        },
+        {
+          "path": "docs/architecture/contracts/mcp/tools.yaml",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-tools/.l4/ledger/r-20261202T2203Z-13e5.jsonl",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-tools/.l4/ledger/r-20261203T0028Z-0a68.jsonl",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-tools/questions.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        },
+        {
+          "path": "openspec/changes/agent-service-tools/tasks.md",
+          "module": null,
+          "kind": "exempt",
+          "label": null,
+          "reason": "exempt: harness, spec or documentation path"
+        }
+      ]
+    },
+    "diff_coverage": null,
+    "tests_ran": null
+  },
+  "human": [],
+  "fix": {
+    "action": "spawn",
+    "ordinal": 1,
+    "tasks": [
+      "F-6eb0cc43 an inline suppression was not declared"
+    ],
+    "not_converted": [],
+    "reason": "",
+    "plan": null,
+    "code": ""
+  },
+  "judge_verdict": null,
+  "judge_carried": {},
+  "cx_runs": {},
+  "tests": {},
+  "failures": {},
+  "failures_dropped": 0,
+  "e2e_tests": [],
+  "red_green": {
+    "apps.mcp-server.tests.test_roles_registry::test_C_08af5473_sets_hold_the_consumer_and_publisher_names": "1.1",
+    "apps.mcp-server.tests.test_roles_registry::test_C_97f1af1f_refusal_survives_a_failed_record": "1.1",
+    "apps.mcp-server.tests.test_roles_registry::test_C_d5bfd0f4_allowed_refused_and_unknown": "1.1",
+    "apps.mcp-server.tests.test_service_publishing_tools::test_C_01e2aba7_a_safe_id_is_forwarded": "2.1",
+    "apps.mcp-server.tests.test_service_publishing_tools::test_C_01e2aba7_bad_arguments_answer_422_without_forwarding": "2.1",
+    "apps.mcp-server.tests.test_service_publishing_tools::test_C_01e2aba7_failures_map_to_the_relayed_status_or_502": "2.1",
+    "apps.mcp-server.tests.test_service_publishing_tools::test_C_05228945_a_publisher_call_is_forwarded": "2.1",
+    "apps.mcp-server.tests.test_service_publishing_tools::test_C_08af5473_the_two_sets_name_consumer_and_publisher_tools": "2.1",
+    "apps.mcp-server.tests.test_service_publishing_tools::test_C_8c9c559b_a_detail_never_echoes_a_value": "2.1",
+    "apps.mcp-server.tests.test_service_publishing_tools::test_C_8c9c559b_agent_request_sends_the_bearer_key": "2.1",
+    "apps.mcp-server.tests.test_service_publishing_tools::test_C_8c9c559b_both_key_forms_forward_the_caller_key": "2.1",
+    "apps.mcp-server.tests.test_service_publishing_tools::test_C_97f1af1f_a_failed_audit_write_still_refuses": "2.1",
+    "apps.mcp-server.tests.test_service_publishing_tools::test_C_bb36f149_a_consumer_call_is_refused": "2.1",
+    "apps.mcp-server.tests.test_service_publishing_tools::test_C_bb36f149_tools_list_follows_the_role": "2.1",
+    "apps.mcp-server.tests.test_service_publishing_tools::test_C_d5bfd0f4_publisher_is_allowed_and_consumer_is_refused": "2.1",
+    "apps.mcp-server.tests.test_service_publishing_tools::test_C_fe23d416_rest_without_an_agent_key_answers_401": "2.1",
+    "apps.mcp-server.tests.test_service_publishing_tools::test_agent_key_from_request_reads_bearer_then_x_api_key": "2.1",
+    "apps.mcp-server.tests.test_service_tools_contract::test_C_9af8d1c4_contract_lists_the_four_publisher_tools": "3.1"
+  },
+  "guards": [
+    "guard.violation: apps/mcp-server/src/mcp_server/policy/roles.py",
+    "guard.violation: apps/mcp-server/src/mcp_server/policy/roles.py",
+    "guard.violation: apps/mcp-server/src/mcp_server/policy/roles.py",
+    "guard.violation: apps/mcp-server/src/mcp_server/main.py",
+    "guard.violation: apps/mcp-server/src/mcp_server/tools/service_publishing.py",
+    "guard.violation: apps/mcp-server/src/mcp_server/tools/service_publishing.py",
+    "guard.violation: apps/mcp-server/src/mcp_server/tools/service_publishing.py",
+    "guard.violation: apps/mcp-server/src/mcp_server/tools/service_publishing.py",
+    "guard.violation: apps/mcp-server/src/mcp_server/tools/service_publishing.py",
+    "guard.test_tamper: apps/mcp-server/tests/test_tools_list_trim.py",
+    "guard.violation: apps/mcp-server/src/mcp_server/main.py",
+    "guard.violation: apps/mcp-server/src/mcp_server/tools/service_publishing.py",
+    "guard.violation: apps/mcp-server/src/mcp_server/tools/service_publishing.py",
+    "guard.violation: apps/mcp-server/src/mcp_server/tools/service_publishing.py",
+    "guard.violation: apps/mcp-server/src/mcp_server/tools/service_publishing.py",
+    "guard.violation: apps/mcp-server/src/mcp_server/tools/service_publishing.py"
+  ],
+  "step_flakes": [],
+  "prompt_sha256": "",
+  "template": "",
+  "harness_commit": "50573ea5feaf46b96881f3f66d2c16a717ca265c",
+  "judge_calls": 0,
+  "judge_reply": "",
+  "judge_replies": {},
+  "judge_parts": [],
+  "judge_files": [],
+  "judge_followups": [],
+  "judge_batches": [],
+  "judge_split": {},
+  "hold_views": {},
+  "profiles": {
+    "judge": "claude-judge",
+    "implementer": [
+      "deepseek",
+      "glm",
+      "deepseek-free"
+    ]
+  },
+  "judge_model": null,
+  "independence": null,
+  "cost_usd": null
+}

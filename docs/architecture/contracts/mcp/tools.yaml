@@ -1381,6 +1381,9 @@ tools:
       The value is envelope-encrypted (AES-256-GCM, fresh DEK per write)
       before reaching storage. Requires `write:secrets` scope.
       Storing to an existing name increments the version.
+      Answers 200 both for a first store and for an overwrite; `version: 1`
+      in the answer means the secret was created, a higher version means it
+      was overwritten.
       REST: POST /v1/tools/secret_put
       Emits audit event: agent_secret.created (first store) or agent_secret.updated (overwrite).
     x-mintkey-scope: "write:secrets"
@@ -1434,10 +1437,13 @@ tools:
   - name: "secret_get"
     description: |
       Read the plaintext value of a secret the calling agent owns or has
-      been granted read access to. Returns the uniform not-found error for
-      both nonexistent and not-visible secrets (anti-enumeration, ADR-0025.D5).
+      been granted read access to. Give exactly one of `secret_id` or `name`
+      (ADR-0035): a `name` resolves only among the caller's OWN secrets, so a
+      secret shared with the caller is read by `secret_id` only. Returns the
+      uniform not-found error for both nonexistent and not-visible secrets
+      (anti-enumeration, ADR-0025.D5).
       Requires `read:secrets` scope.
-      REST: GET /v1/tools/secret_get?secret_id=<sec_…>
+      REST: GET /v1/tools/secret_get?secret_id=<sec_…> or ?name=<name>
       Emits audit event: agent_secret.read (identifier-only payload, no value).
     x-mintkey-scope: "read:secrets"
     x-mintkey-status: "implemented"
@@ -1445,10 +1451,17 @@ tools:
       $schema: "https://json-schema.org/draft/2020-12/schema"
       type: object
       additionalProperties: false
-      required: [secret_id]
       properties:
         secret_id:
           $ref: "#/$defs/secret_id"
+        name:
+          type: string
+          description: |
+            Name of one of the caller's own secrets (exact match). Give this
+            or `secret_id`, never both. An empty string counts as not given.
+      oneOf:
+        - required: [secret_id]
+        - required: [name]
     output_schema:
       $schema: "https://json-schema.org/draft/2020-12/schema"
       type: object
@@ -1480,7 +1493,10 @@ tools:
           Secret does not exist or is not visible to the calling agent
           (uniform not-found — indistinguishable by design, ADR-0025.D5).
       - code: "invalid_argument"
-        message: "`secret_id` is malformed."
+        message: |
+          Both `secret_id` and `name` were given, or neither (an empty string
+          counts as not given). A malformed `secret_id` is not an argument
+          error: it answers `secret_not_found`.
       - code: "not_authorized"
         message: "Agent is not authenticated or has been revoked."
       - code: "unavailable"
@@ -1492,7 +1508,11 @@ tools:
       List metadata for all secrets the calling agent owns plus all secrets
       shared with it. Never returns secret values. Requires `read:secrets` scope.
       REST: GET /v1/tools/secret_list
-      Pagination by ULID cursor (after / limit).
+      Pagination by ULID cursor (after / limit). The optional `name` filter
+      keeps only secrets whose name equals it (owned and shared); it combines
+      with `after` and `limit`, and the order and the cursor do not change.
+      Each item carries `owner_agent_id`, so two shared secrets with the
+      same name can be told apart (ADR-0035).
     x-mintkey-scope: "read:secrets"
     x-mintkey-status: "implemented"
     input_schema:
@@ -1508,6 +1528,12 @@ tools:
           minimum: 1
           maximum: 200
           default: 50
+        name:
+          type: string
+          description: |
+            Optional exact-match filter on the secret name. An empty string
+            means no filter; a name that does not match the secret_put
+            pattern matches nothing (empty page).
     output_schema:
       $schema: "https://json-schema.org/draft/2020-12/schema"
       type: object
@@ -1519,12 +1545,15 @@ tools:
           items:
             type: object
             additionalProperties: false
-            required: [secret_id, name, version, size_bytes, access, created_at, updated_at]
+            required: [secret_id, name, version, size_bytes, access, owner_agent_id, created_at, updated_at]
             properties:
               secret_id:
                 $ref: "#/$defs/secret_id"
               name:
                 type: string
+              owner_agent_id:
+                $ref: "#/$defs/agent_id"
+                description: The agent that owns the secret (the caller for access=owner).
               version:
                 type: integer
                 minimum: 1
@@ -1553,10 +1582,13 @@ tools:
   - name: "secret_delete"
     description: |
       Delete a secret owned by the calling agent. Cascades any share grants.
-      Idempotent: returns success for already-deleted secrets.
-      Returns the uniform not-found error for secrets not owned by the caller
-      (anti-enumeration, ADR-0025.D5). Requires `delete:secrets` scope.
-      REST: DELETE /v1/tools/secret_delete?secret_id=<sec_…>
+      Give exactly one of `secret_id` or `name` (ADR-0035); a `name` resolves
+      only among the caller's own secrets.
+      Safe to repeat: the second call changes nothing and answers
+      `secret_not_found`. The same uniform not-found error is returned for
+      secrets not owned by the caller (anti-enumeration, ADR-0025.D5).
+      Requires `delete:secrets` scope.
+      REST: DELETE /v1/tools/secret_delete?secret_id=<sec_…> or ?name=<name>
       Emits audit event: agent_secret.deleted.
     x-mintkey-scope: "delete:secrets"
     x-mintkey-status: "implemented"
@@ -1564,10 +1596,17 @@ tools:
       $schema: "https://json-schema.org/draft/2020-12/schema"
       type: object
       additionalProperties: false
-      required: [secret_id]
       properties:
         secret_id:
           $ref: "#/$defs/secret_id"
+        name:
+          type: string
+          description: |
+            Name of one of the caller's own secrets (exact match). Give this
+            or `secret_id`, never both. An empty string counts as not given.
+      oneOf:
+        - required: [secret_id]
+        - required: [name]
     output_schema:
       $schema: "https://json-schema.org/draft/2020-12/schema"
       type: object
@@ -1578,12 +1617,350 @@ tools:
         message: |
           Secret does not exist or is not owned by the calling agent
           (uniform not-found — indistinguishable by design, ADR-0025.D5).
+          Also the answer to a second delete of the same secret.
       - code: "invalid_argument"
-        message: "`secret_id` is malformed."
+        message: |
+          Both `secret_id` and `name` were given, or neither (an empty string
+          counts as not given). A malformed `secret_id` answers `secret_not_found`.
       - code: "not_authorized"
         message: "Agent is not authenticated or has been revoked."
       - code: "unavailable"
         message: "Vault Adapter or Postgres unreachable."
+
+  # =========================================================================
+  # Publisher service tools (agent-service-tools)
+  # ---------------------------------------------------------------------------
+  # The publisher role creates, updates and lists its own services and writes
+  # their credential. REST paths follow the /v1/tools/<name without mintkey_>
+  # convention; the MCP server forwards the caller's own agent key to the
+  # admin-api /v1/agent/services routes.
+  # =========================================================================
+
+  # =========================================================================
+  - name: "mintkey_service_create"
+    description: |
+      Create a service the calling publisher agent owns and can publish a
+      credential for.
+      REST: POST /v1/tools/service_create -> POST /v1/agent/services
+    x-mintkey-role: "publisher"
+    x-mintkey-status: "implemented"
+    input_schema:
+      $schema: "https://json-schema.org/draft/2020-12/schema"
+      type: object
+      additionalProperties: false
+      required: [name, base_url, auth_scheme]
+      properties:
+        name:
+          type: string
+        base_url:
+          type: string
+        auth_scheme:
+          type: string
+        display_name:
+          type: string
+        description:
+          type: string
+        openapi_url:
+          type: string
+    errors:
+      - code: "invalid_argument"
+        message: "A required argument is missing, an unknown argument was sent, or `service_id` is malformed."
+      - code: "unavailable"
+        message: "Admin API is unreachable or answered 5xx."
+
+  # =========================================================================
+  - name: "mintkey_service_update"
+    description: |
+      Update metadata on one of the calling publisher agent's services.
+      REST: POST /v1/tools/service_update -> PATCH /v1/agent/services/<service_id>
+    x-mintkey-role: "publisher"
+    x-mintkey-status: "implemented"
+    input_schema:
+      $schema: "https://json-schema.org/draft/2020-12/schema"
+      type: object
+      additionalProperties: false
+      required: [service_id]
+      properties:
+        service_id:
+          type: string
+        base_url:
+          type: string
+        auth_scheme:
+          type: string
+        display_name:
+          type: string
+        description:
+          type: string
+        openapi_url:
+          type: string
+    errors:
+      - code: "invalid_argument"
+        message: "A required argument is missing, an unknown argument was sent, or `service_id` is malformed."
+      - code: "unavailable"
+        message: "Admin API is unreachable or answered 5xx."
+
+  # =========================================================================
+  - name: "mintkey_service_set_credential"
+    description: |
+      Write the credential the calling publisher agent's service is called
+      with. The value is sensitive and is never echoed in a response or log.
+      REST: POST /v1/tools/service_set_credential -> PUT /v1/agent/services/<service_id>/credential
+    x-mintkey-role: "publisher"
+    x-mintkey-status: "implemented"
+    input_schema:
+      $schema: "https://json-schema.org/draft/2020-12/schema"
+      type: object
+      additionalProperties: false
+      required: [service_id, value]
+      properties:
+        service_id:
+          type: string
+        value:
+          type: string
+          x-mintkey-sensitive: true
+        header_name:
+          type: string
+        query_param:
+          type: string
+    errors:
+      - code: "invalid_argument"
+        message: "A required argument is missing, an unknown argument was sent, or `service_id` is malformed."
+      - code: "unavailable"
+        message: "Admin API is unreachable or answered 5xx."
+
+  # =========================================================================
+  - name: "mintkey_list_my_services"
+    description: |
+      List the services the calling publisher agent owns.
+      REST: GET /v1/tools/list_my_services -> GET /v1/agent/services
+    x-mintkey-role: "publisher"
+    x-mintkey-status: "implemented"
+    input_schema:
+      $schema: "https://json-schema.org/draft/2020-12/schema"
+      type: object
+      additionalProperties: false
+      properties: {}
+    errors:
+      - code: "unavailable"
+        message: "Admin API is unreachable or answered 5xx."
+
+  # =========================================================================
+  # Publisher grant tools (agent-granted-access)
+  # ---------------------------------------------------------------------------
+  # The publisher role gives, revokes and lists time-boxed grants on the
+  # services it owns. REST paths follow the /v1/tools/<name without mintkey_>
+  # convention; the MCP server forwards the caller's own agent key to the
+  # admin-api /v1/agent/grants routes.
+  # =========================================================================
+
+  # =========================================================================
+  - name: "mintkey_grant_access"
+    description: |
+      Give another agent of your tenant time-boxed access to a service you own.
+      REST: POST /v1/tools/grant_access -> POST /v1/agent/grants
+    x-mintkey-role: "publisher"
+    x-mintkey-status: "implemented"
+    input_schema:
+      $schema: "https://json-schema.org/draft/2020-12/schema"
+      type: object
+      additionalProperties: false
+      required: [service_id, agent_id, ttl_seconds]
+      properties:
+        service_id:
+          type: string
+        agent_id:
+          type: string
+        ttl_seconds:
+          type: integer
+        action:
+          type: string
+        constraints:
+          type: object
+          additionalProperties: false
+          properties:
+            rate_limit:
+              type: object
+            time_window:
+              type: object
+            request_path_prefix:
+              type: object
+            source_ip_allowlist:
+              type: object
+            budget:
+              type: object
+    errors:
+      - code: "invalid_argument"
+        message: "A required argument is missing, an unknown argument was sent, or an argument is malformed."
+      - code: "unavailable"
+        message: "Admin API is unreachable or answered 5xx."
+
+  # =========================================================================
+  - name: "mintkey_revoke_access"
+    description: |
+      Revoke a grant on a service you own.
+      REST: POST /v1/tools/revoke_access -> POST /v1/agent/grants/<grant_id>/revoke
+    x-mintkey-role: "publisher"
+    x-mintkey-status: "implemented"
+    input_schema:
+      $schema: "https://json-schema.org/draft/2020-12/schema"
+      type: object
+      additionalProperties: false
+      required: [grant_id]
+      properties:
+        grant_id:
+          type: string
+    errors:
+      - code: "invalid_argument"
+        message: "A required argument is missing, an unknown argument was sent, or `grant_id` is malformed."
+      - code: "unavailable"
+        message: "Admin API is unreachable or answered 5xx."
+
+  # =========================================================================
+  - name: "mintkey_list_service_grants"
+    description: |
+      List the live grants of a service you own.
+      REST: GET /v1/tools/list_service_grants -> GET /v1/agent/grants?service_id=<id>
+    x-mintkey-role: "publisher"
+    x-mintkey-status: "implemented"
+    input_schema:
+      $schema: "https://json-schema.org/draft/2020-12/schema"
+      type: object
+      additionalProperties: false
+      required: [service_id]
+      properties:
+        service_id:
+          type: string
+    errors:
+      - code: "invalid_argument"
+        message: "A required argument is missing, an unknown argument was sent, or `service_id` is malformed."
+      - code: "unavailable"
+        message: "Admin API is unreachable or answered 5xx."
+
+  # =========================================================================
+  # Access-request tools (agent-access-requests)
+  # ---------------------------------------------------------------------------
+  # Every agent asks, lists and cancels its own requests; a publisher lists
+  # and decides the requests for the services it owns. REST paths follow the
+  # /v1/tools/<name without mintkey_> convention; the MCP server forwards the
+  # caller's own agent key to the admin-api /v1/agent routes.
+  # =========================================================================
+
+  # =========================================================================
+  - name: "mintkey_request_access"
+    description: |
+      Ask a service owner for time-boxed access to one of its services.
+      REST: POST /v1/tools/request_access -> POST /v1/agent/access-requests
+    x-mintkey-role: "consumer"
+    x-mintkey-status: "implemented"
+    input_schema:
+      $schema: "https://json-schema.org/draft/2020-12/schema"
+      type: object
+      additionalProperties: false
+      required: [service_id, ttl_seconds]
+      properties:
+        service_id:
+          type: string
+        ttl_seconds:
+          type: integer
+        action:
+          type: string
+        reason:
+          type: string
+    errors:
+      - code: "invalid_argument"
+        message: "A required argument is missing, an unknown argument was sent, or an argument is malformed."
+      - code: "unavailable"
+        message: "Admin API is unreachable or answered 5xx."
+
+  # =========================================================================
+  - name: "mintkey_list_my_access_requests"
+    description: |
+      List the access requests the calling agent made.
+      REST: GET /v1/tools/list_my_access_requests -> GET /v1/agent/access-requests
+    x-mintkey-role: "consumer"
+    x-mintkey-status: "implemented"
+    input_schema:
+      $schema: "https://json-schema.org/draft/2020-12/schema"
+      type: object
+      additionalProperties: false
+      properties:
+        status:
+          type: string
+    errors:
+      - code: "invalid_argument"
+        message: "An unknown argument was sent or `status` is not a known status."
+      - code: "unavailable"
+        message: "Admin API is unreachable or answered 5xx."
+
+  # =========================================================================
+  - name: "mintkey_cancel_access_request"
+    description: |
+      Cancel one of the calling agent's pending access requests.
+      REST: POST /v1/tools/cancel_access_request -> POST /v1/agent/access-requests/<id>/cancel
+    x-mintkey-role: "consumer"
+    x-mintkey-status: "implemented"
+    input_schema:
+      $schema: "https://json-schema.org/draft/2020-12/schema"
+      type: object
+      additionalProperties: false
+      required: [request_id]
+      properties:
+        request_id:
+          type: string
+    errors:
+      - code: "invalid_argument"
+        message: "A required argument is missing, an unknown argument was sent, or `request_id` is malformed."
+      - code: "unavailable"
+        message: "Admin API is unreachable or answered 5xx."
+
+  # =========================================================================
+  - name: "mintkey_list_incoming_access_requests"
+    description: |
+      List the access requests for the services the calling publisher owns.
+      REST: GET /v1/tools/list_incoming_access_requests -> GET /v1/agent/incoming-access-requests
+    x-mintkey-role: "publisher"
+    x-mintkey-status: "implemented"
+    input_schema:
+      $schema: "https://json-schema.org/draft/2020-12/schema"
+      type: object
+      additionalProperties: false
+      properties:
+        status:
+          type: string
+        service_id:
+          type: string
+    errors:
+      - code: "invalid_argument"
+        message: "An unknown argument was sent or an argument is malformed."
+      - code: "unavailable"
+        message: "Admin API is unreachable or answered 5xx."
+
+  # =========================================================================
+  - name: "mintkey_decide_access_request"
+    description: |
+      Approve or deny an access request for a service the calling publisher owns.
+      REST: POST /v1/tools/decide_access_request -> POST /v1/agent/incoming-access-requests/<id>/decision
+    x-mintkey-role: "publisher"
+    x-mintkey-status: "implemented"
+    input_schema:
+      $schema: "https://json-schema.org/draft/2020-12/schema"
+      type: object
+      additionalProperties: false
+      required: [request_id, decision]
+      properties:
+        request_id:
+          type: string
+        decision:
+          type: string
+        ttl_seconds:
+          type: integer
+        note:
+          type: string
+    errors:
+      - code: "invalid_argument"
+        message: "A required argument is missing, an unknown argument was sent, or an argument is malformed."
+      - code: "unavailable"
+        message: "Admin API is unreachable or answered 5xx."
 
 # ---------------------------------------------------------------------------
 # Tenant or agent deletion mid-session (per ADR-0016.7)
