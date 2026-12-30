@@ -19,7 +19,7 @@ overrides:
   "uuid": "^14.0.3"
   "qs": "^6.15.2"
   # 2026-10 Trivy HIGH/CRITICAL (container-scan): the first fixed release of each line in the image's tree
-  "axios": "^1.20.0"
+  "axios": "^1.22.0"
   "brace-expansion@^2": "^2.1.6"
   "brace-expansion@^5": "^5.0.11"
   "browserslist": "^4.28.7"
@@ -37,3 +37,5 @@ overrides:
   "body-parser@^1": "^1.20.9"
   "follow-redirects": "^1.16.2"
   "markdown-it@^14": "^14.3.3"
+  # 2026-12 Trivy HIGH: parse5 (via jsdom, dev dependency); axios above moved to 1.22.0 (1.21.0 still has a medium advisory, which dependency review rejects)
+  "parse5@^8": "^8.1.1"

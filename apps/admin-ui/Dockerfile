@@ -1,5 +1,5 @@
-# Pinned 2026-11-22; re-pin every quarter.
-FROM node:26-bookworm-slim@sha256:5df79989ed685e09f0a98019db4cebfb22fb9df1a53c0161664a011f7ff6b0f1
+# Pinned 2026-12-29; re-pin every quarter.
+FROM node:26-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214
 WORKDIR /app
 
 # node:26 images no longer bundle corepack (removed from Node >=25 dists);
@@ -13,6 +13,9 @@ RUN npm install -g corepack@latest && corepack enable
 
 COPY .npmrc .pnpmfile.cjs package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
+# The runtime runs tsx from node_modules and never pnpm. Remove the pnpm that corepack downloaded: its bundled
+# node-tar carries HIGH CVEs (2026-12: CVE-2026-140118 and others, fixed in tar 8.x).
+RUN rm -rf /root/.cache/node/corepack
 # The runtime runs tsx from node_modules and never npm or npx. Remove the npm CLI once corepack and pnpm are
 # in place: its bundled brace-expansion, undici and http-cache-semantics are HIGH in Trivy (2026-10; the last
 # has no fix).
